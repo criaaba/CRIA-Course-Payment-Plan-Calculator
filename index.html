@@ -155,13 +155,13 @@ button.ghost:hover{background:var(--lilac);filter:none}
       <h2>2. Choose Your Supervision Arrangement</h2>
       <p class="note"><b>Please note:</b> Theory/coursework and practical work can finish separately. The practical timeline depends on fieldwork progress and completion of required supervision.</p>
       <div class="fields">
-        <label class="f full">Supervision arrangement<select id="sup">
-          <option value="cria">I will be taking CRIA supervision</option>
-          <option value="own">I am opting for an external approved supervisor</option>
+        <label class="f full">Supervision Arrangement<select id="sup">
+          <option value="cria">I Will Be Taking CRIA Supervision</option>
+          <option value="own">I Am Opting for an External Approved Supervisor</option>
         </select></label>
-        <label class="f full" id="startWrap">When will supervision begin?<select id="supStart"></select></label>
-        <label class="f full" id="durWrap">Practical timeline<select id="dur"></select></label>
-        <label class="f full" id="ownSup" hidden>Supervisor's name (optional)<input type="text" id="supName" maxlength="100"></label>
+        <label class="f full" id="startWrap">When Will Supervision Begin?<select id="supStart"></select></label>
+        <label class="f full" id="durWrap">Practical Timeline<select id="dur"></select></label>
+        <label class="f full" id="ownSup" hidden>Supervisor's Name (Optional)<input type="text" id="supName" maxlength="100"></label>
       </div>
     </section>
 
@@ -186,17 +186,17 @@ button.ghost:hover{background:var(--lilac);filter:none}
         <tbody></tbody>
       </table>
     </div>
-    <button type="button" class="ghost" id="expand" aria-expanded="false">Expand the full month-by-month schedule</button>
+    <button type="button" class="ghost" id="expand" aria-expanded="false">Expand the Full Month-by-Month Schedule</button>
     <p class="fine">Month 1 is the first payment period after registration. Months are relative to enrolment; CRIA confirms calendar dates. Figures are rounded to whole rupees, with the final instalment adjusted. Choosing a plan is a request for review, not confirmed admission or a payment instruction.</p>
 
     <div class="totbox">
-      <div class="lbl" id="totalLbl">Total estimated course fees</div>
+      <div class="lbl" id="totalLbl">Total Estimated Course Fees</div>
       <div class="big" id="total"></div>
       <div class="sub" id="totalSub"></div>
     </div>
     <div class="split">
       <div><span>Theory</span><b id="theoryTot"></b></div>
-      <div><span id="supLbl">Supervision estimate</span><b id="supTot"></b></div>
+      <div><span id="supLbl">Supervision Estimate</span><b id="supTot"></b></div>
     </div>
     <h3>Your Timeline</h3>
     <div class="tl" id="tl"></div>
@@ -232,31 +232,31 @@ button.ghost:hover{background:var(--lilac);filter:none}
     {
       id: 'ABAT', semesters: [3], theoryFee: 44000, registration: 15000, sample: false,
       note: 'ABAT is a separate course.',
-      pay: {semester: {title: 'Payment by course completion', desc: 'Pay the balance by the relevant completion deadline.'}},
+      pay: {semester: {title: 'Payment by Course Completion', desc: 'Pay the balance by the relevant completion deadline.'}},
       sup: {type: 'once', fee: 3000},
-      supStarts: [[0, 'Alongside theory'], [1, '1 month after theory starts'], [3, 'After the 3-month theory course']],
+      supStarts: [[0, 'Alongside Theory'], [1, '1 Month After Theory Starts'], [3, 'After the 3-Month Theory Course']],
       review: 'ABAT uses a working supervision charge of ₹3,000 in total. The calculator does not promise a practical completion date. CRIA confirms the final schedule.'
     },
     {
       id: 'QASP-S', semesters: [3, 4, 5], theoryFee: 215000, registration: 25000, sample: false,
       note: 'QASP-S and QBA share their first semester.',
       sup: {type: 'monthly', fee: 13000, durations: [10, 12, 15, 20, 25, 30]},
-      supStarts: [[0, 'Alongside theory'], [3, '3 months after theory starts'], [6, '6 months after theory starts'], [12, 'After the 12-month theory course']]
+      supStarts: [[0, 'Alongside Theory'], [3, '3 Months After Theory Starts'], [6, '6 Months After Theory Starts'], [12, 'After the 12-Month Theory Course']]
     },
     {
       id: 'QBA', semesters: [3, 5, 5, 5], theoryFee: 265000, registration: 25000, sample: false,
       note: 'QASP-S and QBA share their first semester.',
       sup: {type: 'monthly', fee: 10000, durations: [20, 25, 30]},
       review: 'QBA supervision fees are a working estimate. Semester fees and periods are illustrative allocations for planning; CRIA confirms the final amounts and calendar dates. Practical completion depends on fieldwork progress and required supervision.',
-      supStarts: [[0, 'Alongside theory'], [3, '3 months after theory starts'], [6, '6 months after theory starts'], [18, 'After the 18-month theory course']]
+      supStarts: [[0, 'Alongside Theory'], [3, '3 Months After Theory Starts'], [6, '6 Months After Theory Starts'], [18, 'After the 18-Month Theory Course']]
     }
   ];
   COURSES.forEach(c => { c.theoryMonths = c.semesters.reduce((a, b) => a + b, 0); });
 
   const PAY_OPTIONS = {
-    monthly: {title: 'Monthly instalments', desc: 'Clear fees by course or semester completion.'},
-    semester: {title: 'Semester payments', desc: 'Pay the balance by the relevant completion deadline.'},
-    full: {title: 'Full theory payment', desc: 'Clear the theory fee at registration.'}
+    monthly: {title: 'Monthly Instalments', desc: 'Clear fees by course or semester completion.'},
+    semester: {title: 'Semester Payments', desc: 'Pay the balance by the relevant completion deadline.'},
+    full: {title: 'Full Theory Payment', desc: 'Clear the theory fee at registration.'}
   };
   const DEFAULT_REVIEW = 'The calculator does not promise a practical completion date. CRIA confirms the final schedule.';
 
@@ -298,7 +298,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
     $('pay').value = pay;
     const durs = c.sup.durations || [];
     const dur = +$('dur').value;
-    $('dur').innerHTML = durs.map(d => `<option value="${d}">${d} months</option>`).join('');
+    $('dur').innerHTML = durs.map(d => `<option value="${d}">${d} Months</option>`).join('');
     if (durs.includes(dur)) $('dur').value = String(dur);
     $('supStart').innerHTML = c.supStarts.map(([off, label]) => `<option value="${off}">${esc(label)}</option>`).join('');
     calc();
@@ -337,7 +337,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
 
     if (payKey === 'full') {
       add(th, 0, c.theoryFee);
-      pts.push(['Theory payment', 'Full theory fee paid at registration']);
+      pts.push(['Theory Payment', 'Full theory fee paid at registration']);
       pts.push(['Registration', `${m(reg)} · included in theory, not added to it`]);
     } else {
       add(th, 0, reg);
@@ -345,14 +345,14 @@ button.ghost:hover{background:var(--lilac);filter:none}
         const all = [];
         sems.forEach(x => split(x.due, x.len).forEach((a, i) => { add(th, x.first + i, a); all.push(a); }));
         const lo = Math.min(...all), hi = Math.max(...all);
-        pts.push(['Theory instalments', `${lo === hi ? m(lo) : `${m(lo)}–${m(hi)}`} a month`]);
+        pts.push(['Theory Instalments', `${lo === hi ? m(lo) : `${m(lo)}–${m(hi)}`} a month`]);
       } else {
         sems.forEach((x, k) => {
           add(th, x.end, x.due);
-          marks[x.end] = ns > 1 ? `Semester ${k + 1} theory balance cleared` : 'Theory balance cleared';
+          marks[x.end] = ns > 1 ? `Semester ${k + 1} Theory Balance Cleared` : 'Theory Balance Cleared';
         });
-        pts.push(ns > 1 ? ['Theory payments', 'Each balance cleared by semester completion']
-                        : ['Theory payment', 'Balance cleared by course completion']);
+        pts.push(ns > 1 ? ['Theory Payments', 'Each balance cleared by semester completion']
+                        : ['Theory Payment', 'Balance cleared by course completion']);
       }
       pts.push(['Registration', `${m(reg)} · included in theory, not added to it`]);
     }
@@ -389,18 +389,18 @@ button.ghost:hover{background:var(--lilac);filter:none}
     $('expand').hidden = !expanded && !rows.some(r => r.to > r.from);
     const total = c.theoryFee + supTotal;
     const cell = (v, dash) => v ? m(v) : (dash ? '—' : m(0));
-    const supCell = r => criaSup ? cell(r.s, r.i === 0) : 'Not included';
+    const supCell = r => criaSup ? cell(r.s, r.i === 0) : 'Not Included';
 
     $('pill').textContent = c.id;
     $('sched').tBodies[0].innerHTML = rows.map(r =>
       `<tr${r.mark ? ' class="mk"' : ''}><td>${r.label}${r.mark ? `<small>${esc(r.mark)}</small>` : ''}</td><td class="n${r.t ? '' : ' z'}">${cell(r.t)}</td><td class="n${r.s ? '' : ' z'}">${supCell(r)}</td><td class="n">${m(r.t + r.s)}</td></tr>`).join('');
 
     $('total').textContent = m(total);
-    $('totalLbl').textContent = criaSup ? 'Total estimated course fees' : 'Theory fee only';
+    $('totalLbl').textContent = criaSup ? 'Total Estimated Course Fees' : 'Theory Fee Only';
     $('totalSub').textContent = criaSup ? 'Registration is included in theory.' : 'Supervision fees are separate.';
     $('theoryTot').textContent = m(c.theoryFee);
-    $('supLbl').textContent = 'Supervision estimate';
-    $('supTot').textContent = criaSup ? m(supTotal) : 'Not included';
+    $('supLbl').textContent = 'Supervision Estimate';
+    $('supTot').textContent = criaSup ? m(supTotal) : 'Not Included';
     $('pts').innerHTML = pts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
     $('review').textContent = ' ' + (c.review || DEFAULT_REVIEW);
     $('sampleNote').textContent = c.sample ? `Fees shown for ${c.id} are sample amounts until CRIA confirms the real fees.` : '';
@@ -410,11 +410,11 @@ button.ghost:hover{background:var(--lilac);filter:none}
     const supEnd = criaSup ? off + Math.max(dur, 1) : 0;
     const span = Math.max(c.theoryMonths, supEnd);
     const pct = x => (x / span * 100).toFixed(2) + '%';
-    let tl = `<div class="row"><span>Theory</span><div class="track"><div class="seg th" style="left:0;width:${pct(c.theoryMonths)}">${c.theoryMonths} months</div></div></div>`;
+    let tl = `<div class="row"><span>Theory</span><div class="track"><div class="seg th" style="left:0;width:${pct(c.theoryMonths)}">${c.theoryMonths} Months</div></div></div>`;
     if (criaSup) {
       tl += c.sup.type === 'once'
-        ? `<div class="row"><span>Supervision</span><div class="track"><div class="seg sv" style="left:${pct(off)};right:0">Starts month ${off + 1}</div></div></div>`
-        : `<div class="row"><span>Supervision</span><div class="track"><div class="seg sv" style="left:${pct(off)};width:${pct(dur)}">${dur} months</div></div></div>`;
+        ? `<div class="row"><span>Supervision</span><div class="track"><div class="seg sv" style="left:${pct(off)};right:0">Starts Month ${off + 1}</div></div></div>`
+        : `<div class="row"><span>Supervision</span><div class="track"><div class="seg sv" style="left:${pct(off)};width:${pct(dur)}">${dur} Months</div></div></div>`;
     }
     tl += `<div class="scale"><span>Enrolment</span><span>Month ${span}</span></div>`;
     $('tl').innerHTML = tl;
@@ -427,8 +427,8 @@ button.ghost:hover{background:var(--lilac);filter:none}
     return {
       COURSE: p.c.id,
       PAYMENT: p.pay.title,
-      SUPERVISION: p.criaSup ? 'I will be taking CRIA supervision' : 'I am opting for an external approved supervisor' + ($('supName').value.trim() ? ` (${$('supName').value.trim()})` : ''),
-      SUPDURATION: p.criaSup ? (p.dur ? `${p.dur} months` : 'One-off charge') : '',
+      SUPERVISION: p.criaSup ? 'I Will Be Taking CRIA Supervision' : 'I Am Opting for an External Approved Supervisor' + ($('supName').value.trim() ? ` (${$('supName').value.trim()})` : ''),
+      SUPDURATION: p.criaSup ? (p.dur ? `${p.dur} Months` : 'One-Off Charge') : '',
       SUPSTART: p.criaSup ? p.supStartLabel : '',
       TOTAL: m(p.total),
       SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}${r.to > r.from ? " (each month)" : ""}${r.mark ? ` – ${r.mark}` : ""}: theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}`).join('\n')
@@ -465,7 +465,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
   $('expand').addEventListener('click', () => {
     expanded = !expanded;
     $('expand').setAttribute('aria-expanded', String(expanded));
-    $('expand').textContent = expanded ? 'Show the shorter grouped schedule' : 'Expand the full month-by-month schedule';
+    $('expand').textContent = expanded ? 'Show the Shorter Grouped Schedule' : 'Expand the Full Month-by-Month Schedule';
     calc();
   });
 
