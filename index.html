@@ -43,9 +43,9 @@ form{display:grid;gap:18px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 label.f{display:grid;gap:6px;font-size:14px;font-weight:700;align-content:start}
 .full{grid-column:1/-1}
-input[type=text],input[type=email],input[type=tel],input[type=date],textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
+select,input[type=text],input[type=email],input[type=tel],input[type=date],textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
 textarea{min-height:80px;resize:vertical}
-input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hint{font-size:13px;color:var(--mute);font-weight:400}
 button{font:inherit;font-weight:800;min-height:50px;padding:10px 20px;border-radius:10px;border:0;background:#7B4BB0;color:#fff;cursor:pointer;width:100%}
 button:hover{filter:brightness(1.08)}
@@ -105,7 +105,7 @@ ul.pts li{margin:4px 0}
   <img class="logo" src="cria-logo.png" alt="CRIA">
   <div>
     <h1>QABA Payment Plan Calculator</h1>
-    <p>Choose your course, how you'd like to pay and your supervision, then send it to our accounts team for approval.</p>
+    <p>Choose your course, your supervision and how you'd like to pay, then send it to our accounts team for approval.</p>
   </div>
 </header>
 </div>
@@ -114,35 +114,28 @@ ul.pts li{margin:4px 0}
   <form id="f" class="card" novalidate>
     <section class="step">
       <h2>1. Choose your course</h2>
-      <div class="opts" id="courseOpts"></div>
+      <label class="f">Course<select id="course"></select></label>
       <p class="hint" id="courseNote" style="margin:10px 0 0;font-size:15px"></p>
     </section>
 
     <section class="step">
-      <h2>2. Choose payments</h2>
-      <h3 style="margin-top:4px">Theory payment option</h3>
-      <div class="opts wide" id="payOpts"></div>
+      <h2>2. Choose supervision</h2>
+      <p class="note"><b>Please note:</b> Theory/coursework and practical work can finish separately. The practical timeline depends on fieldwork progress and completion of required supervision.</p>
+      <div class="fields">
+        <label class="f full">Supervision arrangement<select id="sup">
+          <option value="cria">CRIA supervision</option>
+          <option value="own">I have an approved supervisor</option>
+        </select></label>
+        <label class="f full" id="startWrap">When will supervision begin?<select id="supStart"></select></label>
+        <label class="f full" id="durWrap">Practical timeline<select id="dur"></select></label>
+        <label class="f full" id="ownSup" hidden>Supervisor's name (optional)<input type="text" id="supName" maxlength="100"></label>
+      </div>
     </section>
 
     <section class="step">
-      <h2>3. Choose supervision</h2>
-      <p class="note">Theory/coursework and practical work can finish separately. The practical timeline depends on fieldwork progress and completion of required supervision.</p>
-      <h3>Supervision arrangement</h3>
-      <div class="opts" id="supOpts">
-        <label class="opt"><input type="radio" name="sup" value="cria" checked><b>CRIA supervision</b><span>Supervised by the CRIA team</span></label>
-        <label class="opt"><input type="radio" name="sup" value="own"><b>I have an approved supervisor</b><span>Your own approved supervisor</span></label>
-      </div>
-      <div id="criaSup">
-        <div id="durWrap">
-          <h3>Compare a practical timeline</h3>
-          <div class="chips" id="durOpts"></div>
-        </div>
-        <h3>When will supervision begin?</h3>
-        <div class="opts wide" id="startOpts"></div>
-      </div>
-      <div id="ownSup" hidden>
-        <label class="f" style="margin-top:14px">Supervisor's name (optional)<input type="text" id="supName" maxlength="100"></label>
-      </div>
+      <h2>3. Choose payment plan preference</h2>
+      <p>How you'd like to pay the theory/coursework fee.</p>
+      <div class="opts wide" id="payOpts"></div>
     </section>
 
     <section class="step">
@@ -266,11 +259,10 @@ ul.pts li{margin:4px 0}
   const optHtml = (name, value, title, desc, checked) =>
     `<label class="opt"><input type="radio" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''}><b>${esc(title)}</b>${desc ? `<span>${esc(desc)}</span>` : ''}</label>`;
 
-  const course = () => COURSES.find(c => c.id === radio('course'));
+  const course = () => COURSES.find(c => c.id === $('course').value);
   const payInfo = (c, k) => Object.assign({}, PAY_OPTIONS[k], (c.pay || {})[k] || {});
 
-  $('courseOpts').innerHTML = COURSES.map((c, i) =>
-    optHtml("course", c.id, c.id, `Theory ${m(c.theoryFee)} · ${c.theoryMonths} months`, i === 0)).join('');
+  $('course').innerHTML = COURSES.map(c => `<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('');
 
   function onCourse() {
     const c = course();
@@ -281,11 +273,10 @@ ul.pts li{margin:4px 0}
       return optHtml('pay', k, p.title, p.desc, k === pay);
     }).join('');
     const durs = c.sup.durations || [];
-    const dur = +radio('dur');
-    $('durOpts').innerHTML = durs.map((d, i) =>
-      `<label class="opt"><input type="radio" name="dur" value="${d}"${(durs.includes(dur) ? d === dur : i === 0) ? ' checked' : ''}><b>${d} months</b></label>`).join('');
-    $('durWrap').hidden = !durs.length;
-    $('startOpts').innerHTML = c.supStarts.map(([off, label], i) => optHtml('supStart', off, label, '', i === 0)).join('');
+    const dur = +$('dur').value;
+    $('dur').innerHTML = durs.map(d => `<option value="${d}">${d} months</option>`).join('');
+    if (durs.includes(dur)) $('dur').value = String(dur);
+    $('supStart').innerHTML = c.supStarts.map(([off, label]) => `<option value="${off}">${esc(label)}</option>`).join('');
     calc();
   }
 
@@ -295,8 +286,9 @@ ul.pts li{margin:4px 0}
     const c = course();
     const payKey = radio('pay');
     const pay = payInfo(c, payKey);
-    const criaSup = radio('sup') === 'cria';
-    $('criaSup').hidden = !criaSup;
+    const criaSup = $('sup').value === 'cria';
+    $('startWrap').hidden = !criaSup;
+    $('durWrap').hidden = !criaSup || c.sup.type !== 'monthly';
     $('ownSup').hidden = criaSup;
 
     const start = $('start').value ? parseDate($('start').value) : new Date();
@@ -336,14 +328,14 @@ ul.pts li{margin:4px 0}
 
     let supTotal = 0, dur = 0, off = null, supStartLabel = '';
     if (criaSup) {
-      off = +radio('supStart');
+      off = +$('supStart').value;
       supStartLabel = (c.supStarts.find(s => s[0] === off) || [, ''])[1];
       if (c.sup.type === 'once') {
         supTotal = c.sup.fee;
         add(sv, off + 1, c.sup.fee);
         pts.push(`Supervision: working total ${m(c.sup.fee)}, paid once when supervision starts.`);
       } else {
-        dur = +radio('dur') || c.sup.durations[0];
+        dur = +$('dur').value || c.sup.durations[0];
         supTotal = c.sup.fee * dur;
         for (let i = 0; i < dur; i++) add(sv, off + 1 + i, c.sup.fee);
         pts.push(`Supervision: ${m(c.sup.fee)} monthly for ${dur} months${off ? `, starting month ${off + 1}` : ''}.`);
@@ -449,7 +441,7 @@ ul.pts li{margin:4px 0}
   });
 
   // Start up.
-  $('f').addEventListener('change', e => { if (e.target.name === 'course') onCourse(); else calc(); });
+  $('f').addEventListener('change', e => { if (e.target.id === 'course') onCourse(); else calc(); });
   $('f').addEventListener('input', e => { if (e.target.id === 'start') calc(); $('err').textContent = ''; });
   onCourse();
 }
