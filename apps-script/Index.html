@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0b0b10;--mute:#5b6168;--line:#e3e6e8;--mist:#eafaf2;--green:#00a862;--red:#c62828}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05}
+h1{font-size:clamp(30px,5vw,44px);margin:0 0 6px}
+h2{font-size:20px;margin:0 0 14px}
+header,main{max-width:1240px;margin:0 auto;padding:28px 20px 0}
+header p{margin:0;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;padding-bottom:48px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:22px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+legend{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:18px;padding:0 0 4px}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+.full{grid-column:1/-1}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.hint{font-size:13px;color:var(--mute);font-weight:400}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 20px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button[disabled]{opacity:.55;cursor:wait}
+.band{background:var(--green);color:#fff;border-radius:14px;padding:26px 24px}
+.band .lbl{font-size:15px;opacity:.92}
+.big{font-size:clamp(40px,7vw,64px);margin:6px 0}
+.band .sub{font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:22px 0}
+.figs div{padding:14px 12px 14px 0}
+.figs span{display:block;font-size:13px;color:var(--mute)}
+.figs b{font-family:"Space Grotesk",sans-serif;font-size:22px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right}
+tr.dep td{background:var(--mist)}
+.err{color:var(--red);font-size:15px;margin:0}
+.done{max-width:640px;margin:40px auto;padding:0 20px}
+.done .band{margin:18px 0}
+.loading{padding:60px 20px;text-align:center;color:var(--mute)}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}fieldset{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">CRIA QABA Payment Plan Calculator</h1>
+  <p>Choose your course and set up the payment plan that suits you, then submit it to our team.</p>
+</header>
+
+<div id="loading" class="loading">Loading courses…</div>
+
+<main id="app" hidden>
+  <form id="f" autocomplete="on" novalidate>
+    <fieldset>
+      <legend>Your details</legend>
+      <label class="full">Full name<input id="name" name="name" type="text" required maxlength="100" autocomplete="name"></label>
+      <label>Email<input id="email" name="email" type="email" required maxlength="200" autocomplete="email"></label>
+      <label>Phone (optional)<input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+      <label class="trap" aria-hidden="true">Website<input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Course</legend>
+      <label class="full">Course<select id="course" name="course" required></select></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your preferred plan</legend>
+      <label>Deposit<input id="deposit" name="deposit" type="number" min="0" step="0.01" inputmode="decimal"><span class="hint" id="depHint"></span></label>
+      <label>Number of instalments<select id="instalments" name="instalments"></select></label>
+      <label>How often<select id="frequency" name="frequency"></select></label>
+      <label>First instalment date<input id="start" name="start" type="date" required></label>
+      <label class="full">Anything we should know? (optional)<textarea id="notes" name="notes" maxlength="1000"></textarea></label>
+    </fieldset>
+
+    <p class="err" id="err" role="alert"></p>
+    <button type="submit" id="submit">Submit my payment plan</button>
+  </form>
+
+  <section aria-live="polite">
+    <div class="band">
+      <div class="lbl" id="bandLbl">Each instalment</div>
+      <div class="big" id="per">–</div>
+      <div class="sub" id="bandSub"></div>
+    </div>
+    <div class="figs" id="figs"></div>
+    <h2>Your payment schedule</h2>
+    <div class="scroll">
+      <table class="stack" id="sched">
+        <thead><tr><th>Payment</th><th>Due date</th><th class="n">Amount</th><th class="n">Balance left</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="done" class="done" hidden>
+  <h1>Thank you, your plan is submitted</h1>
+  <div class="band">
+    <div class="lbl">Your reference</div>
+    <div class="big" id="doneRef"></div>
+    <div class="sub" id="doneSub"></div>
+  </div>
+  <p id="doneMsg"></p>
+  <button type="button" id="again">Submit another plan</button>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  let cfg = null, money = null;
+
+  const pad = x => String(x).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parseDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const fmtDate = d => d.toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
+  const addPeriod = (d0, i, f) => {
+    if (f === 'Weekly') return new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 7 * i);
+    if (f === 'Fortnightly') return new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 14 * i);
+    const d = new Date(d0.getFullYear(), d0.getMonth() + i, 1);
+    d.setDate(Math.min(d0.getDate(), new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+    return d;
+  };
+  const cents = x => Math.round((parseFloat(x) || 0) * 100);
+  const m = c => money.format(c / 100);
+  const esc = v => String(v).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
+
+  const course = () => cfg.courses[+$('course').value];
+
+  function totals(c) {
+    const net = cents(c.fee) + cents(c.reg);
+    const tax = Math.round(net * cfg.taxPct / 100);
+    return {fee: cents(c.fee), reg: cents(c.reg), tax, total: net + tax};
+  }
+
+  function onCourse() {
+    const c = course();
+    const t = totals(c);
+    const minDep = Math.min(cents(c.minDeposit), t.total);
+    $('deposit').min = (minDep / 100).toFixed(2);
+    $('deposit').max = (t.total / 100).toFixed(2);
+    $('deposit').value = (minDep / 100).toFixed(2);
+    $('depHint').textContent = minDep > 0 ? `Minimum ${m(minDep)}` : 'No deposit required';
+    const prev = +$('instalments').value || Math.min(6, c.maxInstalments);
+    $('instalments').innerHTML = Array.from({length: c.maxInstalments}, (_, i) => `<option>${i + 1}</option>`).join('');
+    $('instalments').value = String(Math.min(prev, c.maxInstalments));
+    calc();
+  }
+
+  function calc() {
+    const c = course();
+    const t = totals(c);
+    const dep = Math.max(0, Math.min(cents($('deposit').value), t.total));
+    const rest = t.total - dep;
+    const n = Math.max(1, +$('instalments').value || 1);
+    const f = $('frequency').value;
+    const each = Math.floor(rest / n);
+    const last = rest - each * (n - 1);
+    const start = $('start').value ? parseDate($('start').value) : new Date();
+
+    const rows = [];
+    let bal = t.total;
+    if (dep > 0) { bal -= dep; rows.push({label: 'Deposit', date: 'On enrolment', amt: dep, bal, dep: true}); }
+    for (let i = 0; i < n; i++) {
+      const a = i === n - 1 ? last : each;
+      bal -= a;
+      rows.push({label: `Instalment ${i + 1} of ${n}`, date: fmtDate(addPeriod(start, i, f)), amt: a, bal});
+    }
+
+    $('bandLbl').textContent = `Each ${f.toLowerCase()} instalment`;
+    $('per').textContent = m(each);
+    $('bandSub').textContent = `${n} ${f.toLowerCase()} payment${n > 1 ? 's' : ''} from ${fmtDate(start)} to ${fmtDate(addPeriod(start, n - 1, f))}` +
+      (last !== each ? ` (last one ${m(last)})` : '');
+
+    $('figs').innerHTML = [
+      ['Course fee', m(t.fee)],
+      t.reg ? ['Registration fee', m(t.reg)] : null,
+      t.tax ? [`Tax (${cfg.taxPct}%)`, m(t.tax)] : null,
+      ['Total payable', m(t.total)],
+      ['Deposit', m(dep)],
+      ['Paid by instalments', m(rest)]
+    ].filter(Boolean).map(([l, v]) => `<div><span>${esc(l)}</span><b>${v}</b></div>`).join('');
+
+    $('sched').tBodies[0].innerHTML = rows.map(r =>
+      `<tr class="${r.dep ? 'dep' : ''}"><td data-l="Payment">${r.label}</td><td data-l="Due date">${r.date}</td><td class="n" data-l="Amount">${m(r.amt)}</td><td class="n" data-l="Balance left">${m(r.bal)}</td></tr>`).join('');
+  }
+
+  function validate() {
+    const c = course(), t = totals(c);
+    if (!$('name').value.trim()) return ['name', 'Please enter your full name.'];
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim())) return ['email', 'Please enter a valid email address.'];
+    const dep = cents($('deposit').value), minDep = Math.min(cents(c.minDeposit), t.total);
+    if (dep < minDep) return ['deposit', `The minimum deposit for this course is ${m(minDep)}.`];
+    if (dep > t.total) return ['deposit', 'The deposit cannot be more than the total payable.'];
+    if (!$('start').value) return ['start', 'Please choose the date of your first instalment.'];
+    if ($('start').value < $('start').min) return ['start', 'The first instalment date cannot be in the past.'];
+    if ($('start').value > $('start').max) return ['start', `The first instalment must be within ${cfg.maxStartDays} days from today.`];
+    return null;
+  }
+
+  function init(c) {
+    cfg = c;
+    try { money = new Intl.NumberFormat(undefined, {style: 'currency', currency: cfg.currency}); }
+    catch (e) { money = new Intl.NumberFormat(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+    document.title = $('title').textContent = `${cfg.org} Payment Plan Calculator`;
+
+    if (!cfg.courses.length) { $('loading').textContent = 'No courses are open for payment plans right now.'; return; }
+    $('course').innerHTML = cfg.courses.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join('');
+    $('frequency').innerHTML = cfg.frequencies.map(f => `<option>${esc(f)}</option>`).join('');
+    if (cfg.frequencies.indexOf('Monthly') >= 0) $('frequency').value = 'Monthly';
+
+    const today = new Date();
+    $('start').min = ymd(today);
+    $('start').max = ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() + cfg.maxStartDays));
+    $('start').value = ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7));
+
+    $('course').addEventListener('change', onCourse);
+    $('f').addEventListener('input', e => { if (e.target.id !== 'course') calc(); $('err').textContent = ''; });
+    $('f').addEventListener('change', e => { if (e.target.id !== 'course') calc(); });
+    $('f').addEventListener('submit', submit);
+    $('again').addEventListener('click', () => { $('done').hidden = true; $('app').hidden = false; window.scrollTo(0, 0); });
+
+    $('loading').hidden = true;
+    $('app').hidden = false;
+    onCourse();
+  }
+
+  function submit(e) {
+    e.preventDefault();
+    const bad = validate();
+    if (bad) { $('err').textContent = bad[1]; $(bad[0]).focus(); return; }
+    $('err').textContent = '';
+    $('submit').disabled = true;
+    $('submit').textContent = 'Submitting…';
+    const data = {
+      name: $('name').value, email: $('email').value, phone: $('phone').value, website: $('website').value,
+      course: course().name, deposit: $('deposit').value, instalments: $('instalments').value,
+      frequency: $('frequency').value, start: $('start').value, notes: $('notes').value
+    };
+    google.script.run
+      .withSuccessHandler(r => {
+        $('submit').disabled = false;
+        $('submit').textContent = 'Submit my payment plan';
+        $('doneRef').textContent = r.ref;
+        $('doneSub').textContent = `${r.instalments} ${r.frequency.toLowerCase()} instalment${r.instalments > 1 ? 's' : ''} of ${m(cents(r.each))} · total ${m(cents(r.total))}`;
+        $('doneMsg').textContent = r.emailed
+          ? `We've emailed a copy of your plan to ${data.email.trim()}. Our team will be in touch to confirm it.`
+          : 'Our team will be in touch to confirm your plan.';
+        $('app').hidden = true;
+        $('done').hidden = false;
+        $('notes').value = '';
+        window.scrollTo(0, 0);
+      })
+      .withFailureHandler(err => {
+        $('submit').disabled = false;
+        $('submit').textContent = 'Submit my payment plan';
+        $('err').textContent = (err && err.message ? err.message : String(err)).replace(/^Error:\s*/, '');
+      })
+      .submitPlan(data);
+  }
+
+  google.script.run
+    .withSuccessHandler(init)
+    .withFailureHandler(err => { $('loading').textContent = 'Sorry, the calculator could not load. ' + (err && err.message ? err.message : ''); })
+    .getConfig();
+}
+</script>
+</body>
+</html>
