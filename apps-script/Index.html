@@ -54,7 +54,7 @@ tr.dep td{background:var(--mist)}
 <body>
 <header>
   <h1 id="title">CRIA QABA Payment Plan Calculator</h1>
-  <p>Choose your course and set up the payment plan that suits you, then submit it to our team.</p>
+  <p>Choose your course and set up the payment plan that suits you, then send it to our accounts team for approval.</p>
 </header>
 
 <div id="loading" class="loading">Loading courses…</div>
@@ -76,6 +76,7 @@ tr.dep td{background:var(--mist)}
 
     <fieldset>
       <legend>Your preferred plan</legend>
+      <p class="hint full" style="margin:0">This is a request. Our accounts team will review it and email you the approved plan.</p>
       <label>Deposit<input id="deposit" name="deposit" type="number" min="0" step="0.01" inputmode="decimal"><span class="hint" id="depHint"></span></label>
       <label>Number of instalments<select id="instalments" name="instalments"></select></label>
       <label>How often<select id="frequency" name="frequency"></select></label>
@@ -84,7 +85,7 @@ tr.dep td{background:var(--mist)}
     </fieldset>
 
     <p class="err" id="err" role="alert"></p>
-    <button type="submit" id="submit">Submit my payment plan</button>
+    <button type="submit" id="submit">Send payment plan request</button>
   </form>
 
   <section aria-live="polite">
@@ -94,7 +95,7 @@ tr.dep td{background:var(--mist)}
       <div class="sub" id="bandSub"></div>
     </div>
     <div class="figs" id="figs"></div>
-    <h2>Your payment schedule</h2>
+    <h2>Your requested schedule</h2>
     <div class="scroll">
       <table class="stack" id="sched">
         <thead><tr><th>Payment</th><th>Due date</th><th class="n">Amount</th><th class="n">Balance left</th></tr></thead>
@@ -105,14 +106,14 @@ tr.dep td{background:var(--mist)}
 </main>
 
 <div id="done" class="done" hidden>
-  <h1>Thank you, your plan is submitted</h1>
+  <h1>Thank you, your request has been sent</h1>
   <div class="band">
-    <div class="lbl">Your reference</div>
+    <div class="lbl">Your request reference</div>
     <div class="big" id="doneRef"></div>
     <div class="sub" id="doneSub"></div>
   </div>
   <p id="doneMsg"></p>
-  <button type="button" id="again">Submit another plan</button>
+  <button type="button" id="again">Send another request</button>
 </div>
 
 <script>
@@ -241,7 +242,7 @@ tr.dep td{background:var(--mist)}
     if (bad) { $('err').textContent = bad[1]; $(bad[0]).focus(); return; }
     $('err').textContent = '';
     $('submit').disabled = true;
-    $('submit').textContent = 'Submitting…';
+    $('submit').textContent = 'Sending…';
     const data = {
       name: $('name').value, email: $('email').value, phone: $('phone').value, website: $('website').value,
       course: course().name, deposit: $('deposit').value, instalments: $('instalments').value,
@@ -250,12 +251,12 @@ tr.dep td{background:var(--mist)}
     google.script.run
       .withSuccessHandler(r => {
         $('submit').disabled = false;
-        $('submit').textContent = 'Submit my payment plan';
+        $('submit').textContent = 'Send payment plan request';
         $('doneRef').textContent = r.ref;
-        $('doneSub').textContent = `${r.instalments} ${r.frequency.toLowerCase()} instalment${r.instalments > 1 ? 's' : ''} of ${m(cents(r.each))} · total ${m(cents(r.total))}`;
+        $('doneSub').textContent = `Requested: ${r.instalments} ${r.frequency.toLowerCase()} instalment${r.instalments > 1 ? 's' : ''} of ${m(cents(r.each))} · total ${m(cents(r.total))}`;
         $('doneMsg').textContent = r.emailed
-          ? `We've emailed a copy of your plan to ${data.email.trim()}. Our team will be in touch to confirm it.`
-          : 'Our team will be in touch to confirm your plan.';
+          ? `Our accounts team will review your request and email your approved payment plan to ${data.email.trim()}. We've sent a copy of your request to that address now.`
+          : `Our accounts team will review your request and email your approved payment plan to ${data.email.trim()}.`;
         $('app').hidden = true;
         $('done').hidden = false;
         $('notes').value = '';
@@ -263,7 +264,7 @@ tr.dep td{background:var(--mist)}
       })
       .withFailureHandler(err => {
         $('submit').disabled = false;
-        $('submit').textContent = 'Submit my payment plan';
+        $('submit').textContent = 'Send payment plan request';
         $('err').textContent = (err && err.message ? err.message : String(err)).replace(/^Error:\s*/, '');
       })
       .submitPlan(data);
