@@ -146,6 +146,8 @@ button.ghost:hover{background:var(--lilac);filter:none}
 .pmsg.warn .ic{background:#C98A12}
 .fromSheet{border:2px solid #2E9E5B!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%232E9E5B'/%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-size:18px!important;background-position:right 12px center!important;padding-right:40px!important}
 .needSheet{border:2px solid #C98A12!important}
+.needStart{border:2px solid var(--red)!important}
+#startHint.bad,#dlNote.bad{color:var(--red);font-weight:700}
 select.fromSheet{background-position:right 34px center!important;padding-right:60px!important}
 .presets{display:grid;grid-template-columns:repeat(4,minmax(86px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px}
 .presets button{min-height:44px;padding:6px 8px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:12.5px;font-weight:700;line-height:1.2;text-align:left;white-space:nowrap;width:auto}
@@ -289,7 +291,7 @@ button.dl svg{width:18px;height:18px}
         <label class="f full">Full Name<input id="lName" type="text" maxlength="100" autocomplete="off"></label>
         <label class="f">Email ID<input id="lEmail" type="email" maxlength="200" autocomplete="off"></label>
         <label class="f">Cell Number<input id="lPhone" type="tel" maxlength="40" autocomplete="off"></label>
-        <label class="f full">Payment Cycle Starts (Optional)<span class="pair"><select id="sMonth" aria-label="Start month"></select><select id="sYear" aria-label="Start year"></select></span><span class="hint">The month of the first instalment (Month 1). Shows calendar months, e.g. Mar 2027, in the schedule and PDF</span></label>
+        <label class="f full">Payment Cycle Starts<span class="pair"><select id="sMonth" aria-label="Start month" aria-required="true"></select><select id="sYear" aria-label="Start year" aria-required="true"></select></span><span class="hint" id="startHint">Required. The month of the first instalment (Month 1). Shows calendar months, e.g. Mar 2027, in the schedule and PDF</span></label>
       </div>
     </section>
     <section class="step">
@@ -740,7 +742,22 @@ button.dl svg{width:18px;height:18px}
   window.addEventListener('afterprint', () => {
     if (printExpanded !== null) { expanded = printExpanded; printExpanded = null; calc(); }
     if (oldTitle === null) return; excl.open = wasOpen; document.title = oldTitle; oldTitle = null; });
+  // Accounts must set Payment Cycle Starts before the PDF, so it shows real calendar months.
+  const DL_NOTE = $('dlNote').textContent, START_HINT = $('startHint').textContent;
+  const startOk = () => {
+    ['sMonth', 'sYear'].forEach(id => $(id).classList.remove('needStart'));
+    $('startHint').classList.remove('bad'); $('startHint').textContent = START_HINT;
+    $('dlNote').classList.remove('bad'); $('dlNote').textContent = DL_NOTE;
+  };
   $('dl').addEventListener('click', () => {
+    if (!startMonth()) {
+      ['sMonth', 'sYear'].forEach(id => { if (!$(id).value) $(id).classList.add('needStart'); });
+      $('startHint').classList.add('bad'); $('startHint').textContent = 'Choose the month and year the payments start, then download the PDF.';
+      $('dlNote').classList.add('bad'); $('dlNote').textContent = 'Set “Payment Cycle Starts” at the top first.';
+      $('sMonth').scrollIntoView({behavior: 'smooth', block: 'center'}); $((!$('sMonth').value ? 'sMonth' : 'sYear')).focus({preventScroll: true});
+      return;
+    }
+    startOk();
     try { window.print(); } catch (e) {}
     if (window.self !== window.top) $('dlNote').textContent = 'If no window opened, open the calculator in its own browser tab and try again.';
   });
@@ -871,7 +888,8 @@ button.dl svg{width:18px;height:18px}
     if (RANGE[b.dataset.why]) { $('disc').focus(); $('disc').select(); }
   });
   $('f').addEventListener('submit', e => { if (isAdmin()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-  $('sMonth').addEventListener('change', calc); $('sYear').addEventListener('change', calc);
+  $('sMonth').addEventListener('change', () => { calc(); if (startMonth()) startOk(); else $('sMonth').classList.toggle('needStart', !$('sMonth').value); });
+  $('sYear').addEventListener('change', () => { calc(); if (startMonth()) startOk(); else $('sYear').classList.toggle('needStart', !$('sYear').value); });
   ['input', 'change'].forEach(ev => { $('disc').addEventListener(ev, syncPresets); $('discWhy').addEventListener(ev, syncPresets); });
   onCourse();
 }
