@@ -52,7 +52,7 @@ form{display:grid;gap:18px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 label.f{display:grid;gap:6px;font-size:13px;font-weight:700;align-content:start}
 .full{grid-column:1/-1}
-select,input[type=text],input[type=email],input[type=tel],input[type=date],textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
+select,input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
 textarea{min-height:80px;resize:vertical}
 select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hint{font-size:13px;color:var(--mute);font-weight:400}
@@ -122,6 +122,12 @@ td .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;bord
 button.ghost{width:auto;min-height:44px;margin-top:12px;padding:8px 16px;background:transparent;color:var(--purple);border:2px solid var(--purple);font-size:15px}
 button.ghost:hover{background:var(--lilac);filter:none}
 [hidden]{display:none!important}
+.adminbar{background:#3B2A55;color:#fff;font-size:14px;font-weight:700;text-align:center;padding:8px 16px}
+.admin{border:2px dashed var(--purple);border-radius:12px;padding:14px 16px;background:var(--lilac)}
+.admin h2{color:var(--purple)}
+.admin .fields{margin-top:10px}
+.pctwrap{position:relative}.pctwrap input{-moz-appearance:textfield}.pctwrap input::-webkit-inner-spin-button,.pctwrap input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.pctwrap input{padding-right:36px}.pctwrap span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:700}
+.was{display:block;font-size:13px;color:var(--mute);font-weight:600;text-decoration:line-through}
 button.dl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
 button.dl svg{width:18px;height:18px}
 .psum{display:none}
@@ -130,7 +136,7 @@ button.dl svg{width:18px;height:18px}
   @page{margin:14mm}
   body{background:#fff;font-size:12px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .how,form,#expand,#dl,#dlNote,.sample,header p{display:none!important}
+  .adminbar,.how,form,#expand,#dl,#dlNote,.sample,header p{display:none!important}
   .top header{padding:0 0 10px}
   .logo{height:44px}
   h1{font-size:22px}
@@ -149,6 +155,7 @@ button.dl svg{width:18px;height:18px}
 </style>
 </head>
 <body>
+<div class="adminbar" id="adminBar" hidden>CRIA Admin View · Internal use only · Do not share this link with learners</div>
 <div class="top">
 <header>
   <img class="logo" src="cria-logo.png" alt="CRIA">
@@ -197,6 +204,15 @@ button.dl svg{width:18px;height:18px}
       <p>How you'd like to pay the theory/coursework fee.</p>
       <select id="pay" aria-label="Payment plan preference"></select>
       <p class="hint" id="payDesc" style="margin:8px 0 0;font-size:13px"></p>
+    </section>
+
+    <section class="step admin" id="adminBox" hidden>
+      <h2>Admin: Coursework Discount</h2>
+      <p class="hint" style="margin:0">Applies to the coursework (theory) fee only. The registration fee and supervision stay the same.</p>
+      <div class="fields">
+        <label class="f">Discount on Coursework<span class="pctwrap"><input id="disc" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="0"><span>%</span></span><span class="hint">Between 5% and 60%</span></label>
+        <label class="f">Reason<select id="discWhy"><option>Approved Concession</option><option>CRIA Employee</option><option>Scholarship</option><option>Other</option></select></label>
+      </div>
     </section>
 
     <p class="err" id="err" role="alert"></p>
@@ -297,7 +313,7 @@ button.dl svg{width:18px;height:18px}
   /* ======================================================== */
 
   // Name, email and phone are asked in the Google Form itself.
-  const FIELDS = ['COURSE', 'PAYMENT', 'SUPERVISION', 'SUPDURATION', 'SUPSTART', 'TOTAL', 'SCHEDULE'];
+  const FIELDS = ['COURSE', 'PAYMENT', 'SUPERVISION', 'SUPDURATION', 'SUPSTART', 'TOTAL', 'SCHEDULE', 'DISCOUNT'];
 
   const $ = id => document.getElementById(id);
   const rs = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR', maximumFractionDigits: 0});
@@ -338,8 +354,20 @@ button.dl svg{width:18px;height:18px}
   let plan = null;
   let expanded = false;
 
+  // Admin view (link ending in #admin): coursework discount, decided case by case.
+  const isAdmin = () => location.hash === '#admin';
+  const discPct = () => {
+    if (!isAdmin()) return 0;
+    const v = Math.round(+$('disc').value || 0);
+    return Math.min(60, Math.max(0, v));
+  };
+
   function calc() {
     const c = course();
+    $('adminBox').hidden = $('adminBar').hidden = !isAdmin();
+    const pct0 = discPct();
+    const fee = Math.round(c.theoryFee * (100 - pct0) / 100);
+    const discAmt = c.theoryFee - fee;
     const payKey = $('pay').value;
     const pay = payInfo(c, payKey);
     $('payDesc').textContent = pay.desc;
@@ -349,7 +377,7 @@ button.dl svg{width:18px;height:18px}
     $('ownSup').hidden = criaSup;
 
     const start = new Date();
-    const reg = Math.min(c.registration, c.theoryFee);
+    const reg = Math.min(c.registration, fee);
 
     // Amounts per period: index 0 = registration, 1..N = month N of the course.
     const th = [], sv = [];
@@ -359,15 +387,15 @@ button.dl svg{width:18px;height:18px}
 
     // Split the theory fee across semesters; registration counts towards semester 1.
     const ns = c.semesters.length;
-    const semFee = Math.round(c.theoryFee / ns);
+    const semFee = Math.round(fee / ns);
     const sems = c.semesters.map((len, k) => {
-      const fee = k === ns - 1 ? c.theoryFee - semFee * (ns - 1) : semFee;
+      const sf = k === ns - 1 ? fee - semFee * (ns - 1) : semFee;
       const first = 1 + c.semesters.slice(0, k).reduce((a, b) => a + b, 0);
-      return {len, first, end: first + len - 1, due: k === 0 ? Math.max(0, fee - reg) : fee};
+      return {len, first, end: first + len - 1, due: k === 0 ? Math.max(0, sf - reg) : sf};
     });
 
     if (payKey === 'full') {
-      add(th, 0, c.theoryFee);
+      add(th, 0, fee);
       pts.push(['Theory Payment', 'Full theory fee paid at registration']);
       pts.push(['Registration Fee', `${m(reg)} · included in theory, not added to it`]);
     } else {
@@ -420,7 +448,8 @@ button.dl svg{width:18px;height:18px}
     }
     // Only offer the button when some months are grouped.
     $('expand').hidden = !expanded && !rows.some(r => r.to > r.from);
-    const total = c.theoryFee + supTotal;
+    if (pct0) pts.unshift(['Discount', `${pct0}% off coursework · ${m(c.theoryFee)} → ${m(fee)} (saves ${m(discAmt)}) · ${$('discWhy').value}`]);
+    const total = fee + supTotal;
     const cell = (v, dash) => v ? m(v) : (dash ? '—' : m(0));
     const supCell = r => criaSup ? cell(r.s, r.i === 0) : 'Not Included';
 
@@ -431,7 +460,7 @@ button.dl svg{width:18px;height:18px}
     $('total').textContent = m(total);
     $('totalLbl').textContent = criaSup ? 'Total Estimated Course Fees' : 'Theory Fee Only';
     $('totalSub').textContent = criaSup ? 'The registration fee is included in theory.' : 'Supervision fees are separate.';
-    $('theoryTot').textContent = m(c.theoryFee);
+    $('theoryTot').innerHTML = pct0 ? `<span class="was">${m(c.theoryFee)}</span>${m(fee)}` : m(fee);
     $('supLbl').textContent = 'Supervision Estimate';
     $('supTot').textContent = criaSup ? m(supTotal) : 'Not Included';
     $('pts').innerHTML = pts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
@@ -452,7 +481,7 @@ button.dl svg{width:18px;height:18px}
     tl += `<div class="scale"><span>Enrolment</span><span>Month ${span}</span></div>`;
     $('tl').innerHTML = tl;
 
-    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows};
+    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, pct: pct0, fee, discAmt, why: $('discWhy').value};
   }
 
   function answers() {
@@ -464,6 +493,7 @@ button.dl svg{width:18px;height:18px}
       SUPDURATION: p.criaSup ? (p.dur ? `${p.dur} Months` : 'One-Off Charge') : '',
       SUPSTART: p.criaSup ? p.supStartLabel : '',
       TOTAL: m(p.total),
+      DISCOUNT: p.pct ? `${p.pct}% off coursework (${m(p.discAmt)}) – ${p.why} – entered in admin view` : '',
       SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}${r.to > r.from ? " (each month)" : ""}${r.mark ? ` – ${r.mark}` : ""}: theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}`).join('\n')
     };
   }
@@ -504,6 +534,7 @@ button.dl svg{width:18px;height:18px}
       ['Supervision', p.criaSup ? 'CRIA Supervision' : 'External Approved Supervisor']];
     if (p.criaSup) items.push(['Supervision Starts', p.supStartLabel]);
     if (p.criaSup && p.dur) items.push(['Practical Timeline', `${p.dur} Months`]);
+    if (p.pct) items.push(['Coursework Discount', `${p.pct}% (${p.why})`]);
     items.push(['Total', m(p.total)]);
     $('psum').innerHTML = '<h2>Your Choices</h2><dl>' + items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') +
       `</dl><p>Estimate generated on ${esc(new Date().toLocaleDateString('en-IN', {day: 'numeric', month: 'long', year: 'numeric'}))}. For planning only; CRIA confirms the final schedule.</p>`;
@@ -526,7 +557,8 @@ button.dl svg{width:18px;height:18px}
 
   // Start up.
   $('f').addEventListener('change', e => { if (e.target.id === 'course') onCourse(); else calc(); });
-  $('f').addEventListener('input', () => { $('err').textContent = ''; });
+  $('f').addEventListener('input', e => { if (e.target.id === 'disc') calc(); $('err').textContent = ''; });
+  window.addEventListener('hashchange', calc);
   onCourse();
 }
 </script>
