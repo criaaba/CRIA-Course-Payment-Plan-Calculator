@@ -105,11 +105,16 @@ td .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;bord
 .facts dt{font-size:13px;color:var(--mute);font-weight:600}
 .facts dd{margin:0;font-size:14px;font-weight:700}
 @media(max-width:600px){.facts div{grid-template-columns:minmax(0,1fr);gap:2px}}
-.excl{background:var(--bg);border-radius:12px;padding:12px 14px;margin:0 0 18px}
-.excl h3{margin:0 0 6px;font-size:14px}
-.excl ul{list-style:none;margin:0;padding:0;font-size:13px;color:var(--mute)}
+.excl{background:var(--bg);border-radius:12px;margin:0 0 18px}
+.excl summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:10px 14px;font-weight:700;font-size:14px;border-radius:12px}
+.excl summary::-webkit-details-marker{display:none}
+.excl summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--purple);border-bottom:2px solid var(--purple);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}
+.excl[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.excl summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.excl ul{list-style:none;margin:0;padding:0 14px 12px;font-size:13px;color:var(--mute)}
 .excl li{position:relative;padding-left:20px;margin:4px 0}
 .excl li::before{content:"✕";position:absolute;left:2px;top:0;color:var(--red);font-weight:700;font-size:12px}
+@media(prefers-reduced-motion:reduce){.excl summary::after{transition:none}}
 .review{background:light-dark(#FBF6EA,#2A2618);border-radius:12px;padding:14px 16px;margin:0 0 4px;font-size:15px}
 .review b{display:block;color:light-dark(#7A5A12,#E7C46A)}
 .fine{font-size:13px;color:var(--mute);margin:12px 0 0;line-height:1.5}
@@ -117,6 +122,28 @@ td .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;bord
 button.ghost{width:auto;min-height:44px;margin-top:12px;padding:8px 16px;background:transparent;color:var(--purple);border:2px solid var(--purple);font-size:15px}
 button.ghost:hover{background:var(--lilac);filter:none}
 [hidden]{display:none!important}
+button.dl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
+button.dl svg{width:18px;height:18px}
+.psum{display:none}
+@media print{
+  :root,:root[data-theme=dark]{color-scheme:light}
+  @page{margin:14mm}
+  body{background:#fff;font-size:12px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .how,form,#expand,#dl,#dlNote,.sample,header p{display:none!important}
+  .top header{padding:0 0 10px}
+  .logo{height:44px}
+  h1{font-size:22px}
+  main{display:block;margin:12px 0 0;padding:0;max-width:none}
+  main>section.card{position:static;max-height:none;overflow:visible;border:0;padding:0}
+  .psum{display:block;margin:0 0 14px}
+  .psum dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;margin:6px 0 0}
+  .psum dt{font-size:11px;color:var(--mute)}
+  .psum dd{margin:0;font-weight:700}
+  .psum p{font-size:11px;color:var(--mute);margin:8px 0 0}
+  tr,.facts div,.totbox,.split,.tl,.excl,.review{break-inside:avoid}
+  .excl summary::after{display:none}
+}
 .scroll{overflow-x:auto}
 @media(max-width:600px){.fields{grid-template-columns:minmax(0,1fr)}table{font-size:14px}}
 </style>
@@ -179,6 +206,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
   </form>
 
   <section class="card" aria-live="polite">
+    <div class="psum" id="psum"></div>
     <div class="rhead"><h2>Review Your Payments</h2><span class="pill" id="pill"></span></div>
     <div class="scroll">
       <table id="sched">
@@ -204,17 +232,19 @@ button.ghost:hover{background:var(--lilac);filter:none}
     <h3>How Your Plan Works</h3>
     <dl class="facts" id="pts"></dl>
 
-    <div class="excl">
-      <h3>Not Included in This Estimate</h3>
+    <details class="excl">
+      <summary>What's Outside This Estimate?</summary>
       <ul>
         <li>QABA application and examination charges, payable separately</li>
         <li>Any charge for an external supervisor</li>
         <li>Optional or additional services, and charged exam retakes if required</li>
       </ul>
-    </div>
+    </details>
 
     <p class="review"><b>For Planning &amp; CRIA Review</b><span id="review"></span></p>
     <p class="sample" id="sampleNote"></p>
+    <button type="button" class="ghost dl" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download PDF</button>
+    <p class="hint" id="dlNote" style="margin:8px 0 0;text-align:center">In the window that opens, choose “Save as PDF”.</p>
   </section>
 </main>
 
@@ -463,6 +493,28 @@ button.ghost:hover{background:var(--lilac);filter:none}
     $('ok').innerHTML = w
       ? 'Your request form has opened in a new tab. Check the details and press <b>Submit</b> there to send it.'
       : `Please <a href="${esc(url)}" target="_blank" rel="noopener">open your request form</a>, check the details and press <b>Submit</b>.`;
+  });
+
+  // Download PDF: the browser's print window, with a print layout of the results.
+  const excl = document.querySelector('.excl');
+  let wasOpen = false, oldTitle = null;
+  window.addEventListener('beforeprint', () => {
+    const p = plan;
+    const items = [['Course', p.c.id], ['Payment Plan', p.pay.title],
+      ['Supervision', p.criaSup ? 'CRIA Supervision' : 'External Approved Supervisor']];
+    if (p.criaSup) items.push(['Supervision Starts', p.supStartLabel]);
+    if (p.criaSup && p.dur) items.push(['Practical Timeline', `${p.dur} Months`]);
+    items.push(['Total', m(p.total)]);
+    $('psum').innerHTML = '<h2>Your Choices</h2><dl>' + items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') +
+      `</dl><p>Estimate generated on ${esc(new Date().toLocaleDateString('en-IN', {day: 'numeric', month: 'long', year: 'numeric'}))}. For planning only; CRIA confirms the final schedule.</p>`;
+    if (oldTitle === null) { wasOpen = excl.open; oldTitle = document.title; }
+    excl.open = true;
+    document.title = `CRIA Payment Plan - ${p.c.id} - ${p.pay.title}`;
+  });
+  window.addEventListener('afterprint', () => { if (oldTitle === null) return; excl.open = wasOpen; document.title = oldTitle; oldTitle = null; });
+  $('dl').addEventListener('click', () => {
+    try { window.print(); } catch (e) {}
+    if (window.self !== window.top) $('dlNote').textContent = 'If no window opened, open the calculator in its own browser tab and try again.';
   });
 
   $('expand').addEventListener('click', () => {
