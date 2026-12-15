@@ -90,8 +90,17 @@ td .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;bord
 .split div+div{border-left:1px solid var(--line);padding-left:20px}
 .split span{display:block;font-size:14px;color:var(--mute)}
 .split b{font-size:25px;font-weight:800}
-ul.pts{margin:14px 0 18px;padding-left:20px}
-ul.pts li{margin:4px 0}
+.facts{margin:0 0 18px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.facts div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.facts div:first-child{border-top:0}
+.facts dt{font-size:13px;color:var(--mute);font-weight:600}
+.facts dd{margin:0;font-size:14px;font-weight:700}
+@media(max-width:600px){.facts div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.excl{background:var(--bg);border-radius:12px;padding:12px 14px;margin:0 0 18px}
+.excl h3{margin:0 0 6px;font-size:14px}
+.excl ul{list-style:none;margin:0;padding:0;font-size:13px;color:var(--mute)}
+.excl li{position:relative;padding-left:20px;margin:4px 0}
+.excl li::before{content:"✕";position:absolute;left:2px;top:0;color:var(--red);font-weight:700;font-size:12px}
 .review{background:light-dark(#FBF6EA,#2A2618);border-radius:12px;padding:14px 16px;margin:0 0 4px;font-size:15px}
 .review b{display:block;color:light-dark(#7A5A12,#E7C46A)}
 .fine{font-size:13px;color:var(--mute);margin:12px 0 0;line-height:1.5}
@@ -180,14 +189,17 @@ button.ghost:hover{background:var(--lilac);filter:none}
       <div><span>Theory</span><b id="theoryTot"></b></div>
       <div><span id="supLbl">Supervision estimate</span><b id="supTot"></b></div>
     </div>
-    <ul class="pts" id="pts"></ul>
+    <h3>How your plan works</h3>
+    <dl class="facts" id="pts"></dl>
 
-    <h3>What is outside this estimate?</h3>
-    <ul class="pts" style="margin-top:0">
-      <li>QABA application and examination charges, payable separately.</li>
-      <li>Any charge for an external supervisor.</li>
-      <li>Optional or additional services and charged exam retakes, if required.</li>
-    </ul>
+    <div class="excl">
+      <h3>Not included in this estimate</h3>
+      <ul>
+        <li>QABA application and examination charges, payable separately</li>
+        <li>Any charge for an external supervisor</li>
+        <li>Optional or additional services, and charged exam retakes if required</li>
+      </ul>
+    </div>
 
     <h3>Your timeline</h3>
     <div class="tl" id="tl"></div>
@@ -317,24 +329,24 @@ button.ghost:hover{background:var(--lilac);filter:none}
 
     if (payKey === 'full') {
       add(th, 0, c.theoryFee);
-      pts.push('The full theory fee is paid at registration.');
-      pts.push(`Registration of ${m(reg)} is included in theory, not added to it.`);
+      pts.push(['Theory payment', 'Full theory fee paid at registration']);
+      pts.push(['Registration', `${m(reg)} · included in theory, not added to it`]);
     } else {
       add(th, 0, reg);
       if (payKey === 'monthly') {
         const all = [];
         sems.forEach(x => split(x.due, x.len).forEach((a, i) => { add(th, x.first + i, a); all.push(a); }));
         const lo = Math.min(...all), hi = Math.max(...all);
-        pts.push(`Theory monthly payments: ${lo === hi ? m(lo) : `${m(lo)}–${m(hi)}`}.`);
+        pts.push(['Theory instalments', `${lo === hi ? m(lo) : `${m(lo)}–${m(hi)}`} a month`]);
       } else {
         sems.forEach((x, k) => {
           add(th, x.end, x.due);
           marks[x.end] = ns > 1 ? `Semester ${k + 1} theory balance cleared` : 'Theory balance cleared';
         });
-        pts.push(ns > 1 ? 'Clear each theory balance by semester completion.'
-                        : 'Clear the theory balance by course completion.');
+        pts.push(ns > 1 ? ['Theory payments', 'Each balance cleared by semester completion']
+                        : ['Theory payment', 'Balance cleared by course completion']);
       }
-      pts.push(`Registration of ${m(reg)} is included in theory, not added to it.`);
+      pts.push(['Registration', `${m(reg)} · included in theory, not added to it`]);
     }
 
     let supTotal = 0, dur = 0, off = null, supStartLabel = '';
@@ -344,16 +356,16 @@ button.ghost:hover{background:var(--lilac);filter:none}
       if (c.sup.type === 'once') {
         supTotal = c.sup.fee;
         add(sv, off + 1, c.sup.fee);
-        pts.push(`Supervision: working total ${m(c.sup.fee)}, paid once when supervision starts.`);
+        pts.push(['Supervision', `${m(c.sup.fee)} working total · paid once when supervision starts`]);
       } else {
         dur = +$('dur').value || c.sup.durations[0];
         supTotal = c.sup.fee * dur;
         for (let i = 0; i < dur; i++) add(sv, off + 1 + i, c.sup.fee);
-        pts.push(`Supervision: ${m(c.sup.fee)} monthly for ${dur} months${off ? `, starting month ${off + 1}` : ''}.`);
-        pts.push(`Practical payment schedule ends around month ${off + dur}; theory lasts ${c.theoryMonths} months.`);
+        pts.push(['Supervision', `${m(c.sup.fee)} a month × ${dur} months${off ? ` · from month ${off + 1}` : ''}`]);
+        pts.push(['Timeline', `Practical payments end around month ${off + dur} · theory lasts ${c.theoryMonths} months`]);
       }
     } else {
-      pts.push('External supervisor costs are not included.');
+      pts.push(['Supervision', 'External supervisor costs are not included']);
     }
 
     const last = Math.max(th.length, sv.length) - 1;
@@ -381,7 +393,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
     $('theoryTot').textContent = m(c.theoryFee);
     $('supLbl').textContent = 'Supervision estimate';
     $('supTot').textContent = criaSup ? m(supTotal) : 'Not included';
-    $('pts').innerHTML = pts.map(x => `<li>${esc(x)}</li>`).join('');
+    $('pts').innerHTML = pts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
     $('review').textContent = ' ' + (c.review || DEFAULT_REVIEW);
     $('sampleNote').textContent = c.sample ? `Fees shown for ${c.id} are sample amounts until CRIA confirms the real fees.` : '';
     $('sampleNote').hidden = !c.sample;
