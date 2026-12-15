@@ -58,18 +58,18 @@ Edit the `COURSES` list near the top of the script in `index.html`. Each course 
 
 `apps-script/` holds a fuller version built on Google Apps Script. It adds automatic approval emails with a PDF, an Approve/Decline menu in the sheet, and per-instalment Paid tracking. Its setup is more involved; see the comments at the top of `apps-script/Code.gs`.
 
-## Admin view (preparing the learner's PDF)
+## Accounts view (preparing the learner's PDF)
 
 Learners can't download a PDF themselves: they submit a request, and CRIA sends the approved plan as a PDF.
 
-Add `#admin` to the end of the calculator link (for example `…/index.html#admin`) to open the internal view:
+Add `#accounts` to the end of the calculator link (for example `…/index.html#accounts`) to open the internal view (`#admin` also works):
 
 1. Open the learner's request in the Google Sheet.
-2. In the admin view, enter the learner's name (and optionally the request date), set the same course, supervision and payment plan as in their request, and add any agreed discount.
+2. In the accounts view, enter the learner's name (and optionally the request date), set the same course, supervision and payment plan as in their request, and add any agreed discount.
 3. Once the plan is approved, press **Download PDF** and email it to the learner.
 
 **Discounts** reduce the coursework (theory) fee only; the registration fee and supervision stay the same. Guide buttons fill in the usual rates (Early Bird 5%, Pair Discount 10%, Group Discount for 3 or more 15%, CRIA Employee 30–60%); staff can still type any percentage from 0 to 60. An optional **Offer Valid Until** date can be added.
 
 The PDF is stamped "Prepared by CRIA · Discount applied: …% (reason) · Valid until …" and shows "Prepared For: [learner's name]". Tip: add **Discount** and **Status** columns to the Sheet to record what was approved.
 
-The admin view is hidden from learners but not secret: anyone who learns the link can open it.
+The accounts view is hidden from learners but not secret: anyone who learns the link can open it.

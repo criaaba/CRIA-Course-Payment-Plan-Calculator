@@ -163,7 +163,7 @@ button.dl svg{width:18px;height:18px}
 </style>
 </head>
 <body>
-<div class="adminbar" id="adminBar" hidden>CRIA Admin View · Internal use only · Do not share this link with learners</div>
+<div class="adminbar" id="adminBar" hidden>CRIA Accounts View · Internal use only · Do not share this link with learners</div>
 <div class="top">
 <header>
   <img class="logo" src="cria-logo.png" alt="CRIA">
@@ -199,7 +199,7 @@ button.dl svg{width:18px;height:18px}
 <main>
   <form id="f" class="card" novalidate>
     <section class="step admin" id="adminTop" hidden>
-      <h2>Admin: Learner Details</h2>
+      <h2>Accounts: Learner Details</h2>
       <div class="fields" style="margin-top:8px">
         <label class="f">Learner's Name<input id="lName" type="text" maxlength="100" autocomplete="off"><span class="hint">Shown on the PDF</span></label>
         <label class="f">Request Date (Optional)<input id="lDate" type="date"><span class="hint">From the request in the Sheet</span></label>
@@ -233,7 +233,7 @@ button.dl svg{width:18px;height:18px}
     </section>
 
     <section class="step admin" id="adminBox" hidden>
-      <h2>Admin: Coursework Discount</h2>
+      <h2>Accounts: Coursework Discount</h2>
       <p class="hint" style="margin:0">Applies to the coursework (theory) fee only. The registration fee and supervision stay the same.</p>
       <p class="hint" style="margin:10px 0 6px;font-weight:700;color:var(--ink)">Guide: tap one to fill it in, then adjust if needed</p>
       <div class="presets" id="presets">
@@ -388,8 +388,8 @@ button.dl svg{width:18px;height:18px}
   let plan = null;
   let expanded = false;
 
-  // Admin view (link ending in #admin): coursework discount, decided case by case.
-  const isAdmin = () => location.hash === '#admin';
+  // Accounts view (link ending in #accounts or #admin): coursework discount, decided case by case.
+  const isAdmin = () => location.hash === "#accounts" || location.hash === "#admin";
   const longDate = d => d.toLocaleDateString('en-IN', {day: 'numeric', month: 'long', year: 'numeric'});
   const validTo = () => { const v = $('validTo').value; if (!isAdmin() || !v) return ''; const [y, mo, d] = v.split('-').map(Number); return longDate(new Date(y, mo - 1, d)); };
   const discPct = () => {
