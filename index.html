@@ -117,6 +117,10 @@ td .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;bord
 @media(prefers-reduced-motion:reduce){.excl summary::after{transition:none}}
 .review{background:light-dark(#FBF6EA,#2A2618);border-radius:12px;padding:14px 16px;margin:0 0 4px;font-size:15px}
 .review b{display:block;color:light-dark(#7A5A12,#E7C46A)}
+.howpay{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 4px}
+.howpay h3{margin:0 0 6px}
+.howpay ul{margin:0;padding-left:18px;font-size:14px}
+.howpay li{margin:3px 0}
 .fine{font-size:13px;color:var(--mute);margin:12px 0 0;line-height:1.5}
 @media(min-width:901px){main>section.card{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain}}
 button.ghost{width:auto;min-height:44px;margin-top:12px;padding:8px 16px;background:transparent;color:var(--purple);border:2px solid var(--purple);font-size:15px}
@@ -127,6 +131,8 @@ button.ghost:hover{background:var(--lilac);filter:none}
 .admin h2{color:var(--purple)}
 .admin .fields{margin-top:12px}
 .admin textarea{min-height:64px;font-size:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#sched small.mn{color:var(--mute);font-weight:600}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
 .seg button{min-height:44px;padding:6px 10px;background:transparent;color:var(--ink);font-size:14px;font-weight:700;line-height:1.25;border-radius:9px}
 .seg button small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
@@ -150,21 +156,55 @@ button.dl svg{width:18px;height:18px}
 .stamp{border:2px solid #7B4BB0;color:#7B4BB0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;margin:0 0 10px}
 @media print{
   :root,:root[data-theme=dark]{color-scheme:light}
-  @page{margin:14mm}
-  body{background:#fff;font-size:12px}
+  @page{size:A4;margin:12mm 13mm 15mm;
+    @bottom-left{content:"CRIA Coursework Payment Plan";font:9px Nunito,sans-serif;color:#6B7280}
+    @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Nunito,sans-serif;color:#6B7280}}
+  body{background:#fff;font-size:11px;line-height:1.4}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .adminbar,.how,form,#expand,#dl,#dlNote,.sample,header p{display:none!important}
-  .top header{padding:0 0 10px}
-  .logo{height:44px}
-  h1{font-size:22px}
-  main{display:block;margin:12px 0 0;padding:0;max-width:none}
-  main>section.card{position:static;max-height:none;overflow:visible;border:0;padding:0}
-  .psum{display:block;margin:0 0 14px}
-  .psum dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;margin:6px 0 0}
-  .psum dt{font-size:11px;color:var(--mute)}
-  .psum dd{margin:0;font-weight:700}
-  .psum p{font-size:11px;color:var(--mute);margin:8px 0 0}
-  tr,.facts div,.totbox,.split,.tl,.excl,.review{break-inside:avoid}
+  .adminbar,.how,form,#expand,#dl,#dlNote,.sample,header p,.totbox,.split,#tlH,.tl,.review{display:none!important}
+  .top{border-bottom-width:3px}
+  .top header{padding:0 0 8px;gap:14px}
+  .logo{height:38px}
+  h1{font-size:20px;margin:0}
+  h2{font-size:15px}
+  h3{font-size:13px;margin:12px 0 5px}
+  main{display:block;margin:10px 0 0;padding:0;max-width:none}
+  main>section.card{position:static;max-height:none;overflow:visible;border:0;padding:0;background:none}
+  .psum{display:block;margin:0 0 10px}
+  .psum h2{margin:0}
+  .psum dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 16px;margin:5px 0 0}
+  .psum dt{font-size:9.5px;color:#6B7280}
+  .psum dd{margin:0;font-weight:700;font-size:11px}
+  .psum p{font-size:9.5px;color:#6B7280;margin:6px 0 0}
+  .stamp{font-size:11px;padding:6px 10px;margin:0 0 8px}
+  .fees{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:8px;margin:10px 0 0}
+  .fees div{border:1px solid #D9DDE5;border-radius:8px;padding:7px 10px}
+  .fees span{display:block;font-size:9.5px;color:#6B7280}
+  .fees b{font-size:15px;font-weight:800}
+  .fees s{color:#6B7280;font-size:10px}
+  .fees em{display:block;font-style:normal;font-size:9.5px;color:#6B7280}
+  .fees .tot{border:2px solid #7B4BB0;color:#7B4BB0}
+  .fees .tot span{color:#7B4BB0;font-weight:700}
+  .fees .tot b{font-size:20px}
+  .rhead{margin:6px 0 6px}
+  .pill{font-size:11px;padding:3px 10px;background:none;border:1px solid #7B4BB0}
+  #sched{font-size:10.5px}
+  #sched th{padding:5px 8px;background:#F3F4F6}
+  #sched td{padding:4px 8px}
+  #sched small{font-size:9px}
+  #sched tr.mk td{background:#F6F1FB}
+  .fine{font-size:9px;margin:5px 0 0}
+  .facts{margin:0 0 10px}
+  .facts div{padding:4px 10px;grid-template-columns:120px minmax(0,1fr)}
+  .facts dt{font-size:9.5px}.facts dd{font-size:10.5px}
+  .excl{margin:0 0 10px;background:none;border:1px solid #D9DDE5}
+  .excl summary{min-height:0;padding:6px 10px 2px;font-size:11px}
+  .excl ul{padding:0 10px 6px;font-size:10px}
+  .howpay{padding:7px 10px}
+  .howpay h3{margin:0 0 3px}
+  .howpay ul{font-size:10px}
+  .howpay li{margin:1px 0}
+  tr,.facts div,.excl,.howpay,.fees{break-inside:avoid}
   .excl summary::after{display:none}
 }
 .scroll{overflow-x:auto}
@@ -219,6 +259,7 @@ button.dl svg{width:18px;height:18px}
         <label class="f full">Full Name<input id="lName" type="text" maxlength="100" autocomplete="off"></label>
         <label class="f">Email ID<input id="lEmail" type="email" maxlength="200" autocomplete="off"></label>
         <label class="f">Cell Number<input id="lPhone" type="tel" maxlength="40" autocomplete="off"></label>
+        <label class="f full">Course Start Month (Optional)<span class="pair"><select id="sMonth" aria-label="Start month"></select><select id="sYear" aria-label="Start year"></select></span><span class="hint">Shows calendar months (e.g. Mar 2027) instead of Month 1, 2, 3 in the schedule and PDF</span></label>
       </div>
     </section>
     <section class="step">
@@ -292,14 +333,14 @@ button.dl svg{width:18px;height:18px}
       <div><span>Theory</span><b id="theoryTot"></b></div>
       <div><span id="supLbl">Supervision Estimate</span><b id="supTot"></b></div>
     </div>
-    <h3>Your Timeline</h3>
+    <h3 id="tlH">Your Timeline</h3>
     <div class="tl" id="tl"></div>
 
     <h3>How Your Plan Works</h3>
     <dl class="facts" id="pts"></dl>
 
     <details class="excl">
-      <summary>What's Outside This Estimate?</summary>
+      <summary id="exclT">What's Outside This Estimate?</summary>
       <ul>
         <li>QABA application and examination charges, payable separately</li>
         <li>Any charge for an external supervisor</li>
@@ -307,7 +348,18 @@ button.dl svg{width:18px;height:18px}
       </ul>
     </details>
 
-    <p class="review"><b>For Planning &amp; CRIA Review</b><span id="review"></span></p>
+    <p class="review" id="reviewBox"><b>For Planning &amp; CRIA Review</b><span id="review"></span></p>
+    <!-- Payment instructions shown in the Accounts view and on the PDF. Edit the wording here. -->
+    <section class="howpay" id="howPay" hidden>
+      <h3>How to Pay</h3>
+      <ul>
+        <li>Pay each amount on or before its due month in the schedule above.</li>
+        <li>Pay by bank transfer (NEFT / RTGS / IMPS) or UPI, only to CRIA's official account. The CRIA accounts team will share the account details. CRIA will never ask you to pay into a personal account.</li>
+        <li>In the payment reference, write your full name and course (for example "Asha Rao – QBA").</li>
+        <li>After paying, email your receipt or a screenshot of the payment to the CRIA accounts team.</li>
+        <li>If you can't pay on time, tell the accounts team before the due date. Overdue balances may pause access to classes or supervision until they are cleared.</li>
+      </ul>
+    </section>
     <p class="sample" id="sampleNote"></p>
     <button type="button" class="ghost dl" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download PDF</button>
     <p class="hint" id="dlNote" style="margin:8px 0 0;text-align:center">In the window that opens, choose “Save as PDF”.</p>
@@ -406,6 +458,15 @@ button.dl svg{width:18px;height:18px}
 
   // Accounts view (link ending in #accounts or #admin): coursework discount, decided case by case.
   const isAdmin = () => location.hash === "#accounts" || location.hash === "#admin";
+  // Course start month (Accounts view): Month 1 of the schedule is this calendar month.
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  {
+    const y0 = new Date().getFullYear();
+    $('sMonth').innerHTML = '<option value="">Month</option>' + MONTHS.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+    $('sYear').innerHTML = '<option value="">Year</option>' + [0, 1, 2, 3].map(k => `<option>${y0 - 1 + k}</option>`).join('');
+  }
+  const startMonth = () => isAdmin() && $('sMonth').value !== '' && $('sYear').value ? new Date(+$('sYear').value, +$('sMonth').value, 1) : null;
+  const calMonth = (st, i, long) => { const d = new Date(st.getFullYear(), st.getMonth() + i - 1, 1); return long ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`; };
   const longDate = d => d.toLocaleDateString('en-IN', {day: 'numeric', month: 'long', year: 'numeric'});
   const validTo = () => { const v = $('validTo').value; if (!isAdmin() || !v) return ''; const [y, mo, d] = v.split('-').map(Number); return longDate(new Date(y, mo - 1, d)); };
   const discPct = () => {
@@ -420,8 +481,15 @@ button.dl svg{width:18px;height:18px}
     $('adminBox').hidden = $('adminTop').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
     $('howLearner').hidden = adm;
     document.body.classList.toggle('adm', adm);
-    $('fine').textContent = 'Month 1 is the first payment period after the registration fee. Months are relative to enrolment; CRIA confirms calendar dates. Figures are rounded to whole rupees, with the final instalment adjusted.' +
+    const st = startMonth();
+    $('fine').textContent = (st
+      ? `Month 1 is ${calMonth(st, 1, true)}, the course start month. The registration fee is paid at enrolment.`
+      : 'Month 1 is the first payment period after the registration fee. Months are relative to enrolment; CRIA confirms calendar dates.') +
+      ' Figures are rounded to whole rupees, with the final instalment adjusted.' +
       (adm ? '' : ' Choosing a plan is a request for review, not confirmed admission or a payment instruction.');
+    $('reviewBox').hidden = adm;
+    $('howPay').hidden = !adm;
+    $('exclT').textContent = adm ? 'Not Included in These Fees' : "What's Outside This Estimate?";
     $('go').hidden = $('goHint').hidden = adm;
     $('dl').hidden = $('dlNote').hidden = !adm;
     const pct0 = discPct();
@@ -490,7 +558,8 @@ button.dl svg{width:18px;height:18px}
         parts.forEach((a, i) => add(sv, off + 1 + i, a));
         const lo = Math.min(...parts), hi = Math.max(...parts);
         pts.push(['Supervision', `${m(c.sup.fee)} total over ${dur} months · ${lo === hi ? m(lo) : `${m(lo)}–${m(hi)}`} a month${off ? ` · from month ${off + 1}` : ''}`]);
-        pts.push(['Timeline', `Practical payments end around month ${off + dur} · theory lasts ${c.theoryMonths} months`]);
+        const stT = startMonth();
+        pts.push(['Timeline', `Practical payments end around month ${off + dur}${stT ? ` (${calMonth(stT, off + dur)})` : ''} · theory lasts ${c.theoryMonths} months`]);
       }
     } else {
       pts.push(['Supervision', 'External supervisor costs are not included']);
@@ -513,14 +582,19 @@ button.dl svg{width:18px;height:18px}
     const supCell = r => criaSup ? cell(r.s, r.i === 0) : 'Not Included';
 
     $('pill').textContent = c.id;
+    const st2 = startMonth();
+    const shown = r => !st2 || r.i === 0 ? r.label
+      : r.to > r.from ? `${calMonth(st2, r.from)} – ${calMonth(st2, r.to)}<small class="mn">${r.label}</small>`
+      : `${calMonth(st2, r.from)}<small class="mn">${r.label}</small>`;
     $('sched').tBodies[0].innerHTML = rows.map(r =>
-      `<tr${r.mark ? ' class="mk"' : ''}><td>${r.label}${r.mark ? `<small>${esc(r.mark)}</small>` : ''}</td><td class="n${r.t ? '' : ' z'}">${cell(r.t)}</td><td class="n${r.s ? '' : ' z'}">${supCell(r)}</td><td class="n">${m(r.t + r.s)}</td></tr>`).join('');
+      `<tr${r.mark ? ' class="mk"' : ''}><td>${shown(r)}${r.mark ? `<small>${esc(r.mark)}</small>` : ''}</td><td class="n${r.t ? '' : ' z'}">${cell(r.t)}</td><td class="n${r.s ? '' : ' z'}">${supCell(r)}</td><td class="n">${m(r.t + r.s)}</td></tr>`).join('');
 
     $('total').textContent = m(total);
-    $('totalLbl').textContent = criaSup ? 'Total Estimated Course Fees' : 'Theory Fee Only';
+    const appr = isAdmin();
+    $('totalLbl').textContent = criaSup ? (appr ? 'Total Course Fees' : 'Total Estimated Course Fees') : 'Theory Fee Only';
     $('totalSub').textContent = criaSup ? 'The registration fee is included in theory.' : 'Supervision fees are separate.';
     $('theoryTot').innerHTML = pct0 ? `<span class="was">${m(c.theoryFee)}</span>${m(fee)}` : m(fee);
-    $('supLbl').textContent = 'Supervision Estimate';
+    $('supLbl').textContent = appr ? 'Supervision Fees' : 'Supervision Estimate';
     $('supTot').textContent = criaSup ? m(supTotal) : 'Not Included';
     $('pts').innerHTML = pts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
     $('review').textContent = ' ' + (c.review || DEFAULT_REVIEW);
@@ -540,7 +614,7 @@ button.dl svg{width:18px;height:18px}
     tl += `<div class="scale"><span>Enrolment</span><span>Month ${span}</span></div>`;
     $('tl').innerHTML = tl;
 
-    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, pct: pct0, fee, discAmt, why: $('discWhy').value};
+    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, supTotal, pct: pct0, fee, discAmt, why: $('discWhy').value};
   }
 
   function answers() {
@@ -592,14 +666,19 @@ button.dl svg{width:18px;height:18px}
       ['Supervision', p.criaSup ? 'CRIA Supervision' : 'External Approved Supervisor']];
     if (p.criaSup) items.push(['Supervision Starts', p.supStartLabel]);
     if (p.criaSup && p.dur) items.push(['Practical Timeline', `${p.dur} Months`]);
-    if (p.pct) items.push(['Coursework Discount', `${p.pct}% (${p.why})`]);
-    items.push(['Total', m(p.total)]);
-    const adm = isAdmin(), vt = validTo();
+    const adm = isAdmin(), vt = validTo(), stP = startMonth();
+    if (adm && stP) items.splice(2, 0, ['Course Starts', calMonth(stP, 1, true)]);
+    if (p.pct && !adm) items.push(['Coursework Discount', `${p.pct}% (${p.why})`]);
+    if (!adm) items.push(['Total', m(p.total)]);
     const nm = $('lName').value.trim(), em = $('lEmail').value.trim(), ph = $('lPhone').value.trim();
     if (adm) { const who = [['Full Name', nm], ['Email ID', em], ['Cell Number', ph]].filter(x => x[1]); items.unshift(...who); }
     const stamp = adm ? ['Prepared by CRIA', p.pct ? `Discount applied: ${p.pct}% (${p.why})` : '', vt ? `Valid until ${vt}` : ''].filter(Boolean).join(' · ') : '';
-    $('psum').innerHTML = (stamp ? `<p class="stamp">${esc(stamp)}</p>` : '') + `<h2>${adm ? 'Your Payment Plan' : 'Your Choices'}</h2><dl>` + items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') +
-      `</dl><p>${adm ? 'Prepared by CRIA on' : 'Estimate generated on'} ${esc(longDate(new Date()))}. ${adm ? 'CRIA confirms calendar dates.' : 'For planning only; CRIA confirms the final schedule.'}</p>`;
+    const fees = adm ? `<div class="fees">
+        <div><span>Coursework Fee</span>${p.pct ? `<s>${m(p.c.theoryFee)}</s> ` : ''}<b>${m(p.fee)}</b>${p.pct ? `<em>${p.pct}% discount (${esc(p.why)})</em>` : '<em>Includes the registration fee</em>'}</div>
+        <div><span>Supervision Fees</span><b>${p.criaSup ? m(p.supTotal) : 'Not included'}</b><em>${p.criaSup ? (p.dur ? `Over ${p.dur} months` : 'One-time charge') : 'External supervisor'}</em></div>
+        <div class="tot"><span>${p.criaSup ? 'Total Course Fees' : 'Total Coursework Fee'}</span><b>${m(p.total)}</b></div></div>` : '';
+    $('psum').innerHTML = (stamp ? `<p class="stamp">${esc(stamp)}</p>` : '') + `<h2>${adm ? 'Approved Payment Plan' : 'Your Choices'}</h2><dl>` + items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') +
+      `</dl>${fees}<p>${adm ? 'Prepared by CRIA on' : 'Estimate generated on'} ${esc(longDate(new Date()))}. ${adm ? 'CRIA confirms calendar dates.' : 'For planning only; CRIA confirms the final schedule.'}</p>`;
     if (oldTitle === null) { wasOpen = excl.open; oldTitle = document.title; }
     excl.open = true;
     document.title = `CRIA Payment Plan - ${adm && nm ? nm + ' - ' : ''}${p.c.id} - ${p.pay.title}`;
@@ -727,6 +806,7 @@ button.dl svg{width:18px;height:18px}
     if (RANGE[b.dataset.why]) { $('disc').focus(); $('disc').select(); }
   });
   $('f').addEventListener('submit', e => { if (isAdmin()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  $('sMonth').addEventListener('change', calc); $('sYear').addEventListener('change', calc);
   ['input', 'change'].forEach(ev => { $('disc').addEventListener(ev, syncPresets); $('discWhy').addEventListener(ev, syncPresets); });
   onCourse();
 }

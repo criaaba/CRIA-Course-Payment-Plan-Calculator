@@ -71,6 +71,8 @@ Add `#accounts` to the end of the calculator link (for example `…/index.html#a
 
 **Discounts** reduce the coursework (theory) fee only; the registration fee and supervision stay the same. Guide buttons fill in the usual rates (Early Bird 5%, Pair Discount 10%, Group Discount for 3 or more 15%, CRIA Employee 30–60%); staff can still type any percentage from 0 to 60. An optional **Offer Valid Until** date can be added.
 
+Set the optional **Course Start Month** to show calendar months (for example Mar 2027) instead of Month 1, 2, 3 in the schedule and PDF. The PDF is titled **Approved Payment Plan**, shows the fee summary (coursework fee with any discount, supervision fees, total course fees), the schedule, how the plan works, what's not included and a **How to Pay** section, with page numbers. Edit the How to Pay wording in `index.html` (search for "How to Pay").
+
 The PDF is stamped "Prepared by CRIA · Discount applied: …% (reason) · Valid until …" and lists the learner's full name, email ID and cell number. Tip: add **Discount** and **Status** columns to the Sheet to record what was approved.
 
 The accounts view is hidden from learners but not secret: anyone who learns the link can open it.
