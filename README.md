@@ -29,17 +29,13 @@ The calculator fills in the rest:
 | 8 | Supervision start | `SUPSTART` |
 | 9 | Total | `TOTAL` |
 | 10 | Payment schedule (*Paragraph*) | `SCHEDULE` |
-| 11 | Discount (admin only) | `DISCOUNT` |
-| 12 | Submitted by | `SUBMITTEDBY` |
-
-Question 11 stays blank unless CRIA staff apply a discount in the admin view (see below).
 
 Optional: add a *Paragraph* question "Anything we should know?" for notes from the learner.
 
 ### Step 2: Get the pre-filled link and send it to me
 
 1. In the form editor, click the **⋮** (three dots, top right) → **Get pre-filled link**.
-2. Leave name, email and phone blank. For questions 4–12, type the placeholder word from the table above as the answer.
+2. Leave name, email and phone blank. For questions 4–10, type the placeholder word from the table above as the answer.
 3. Click **Get link** → **Copy link**, and send the link to Claude, or paste it into `index.html` as `FORM_PREFILL_LINK`.
 
 ### Step 3: Connect the form to a Google Sheet
@@ -62,12 +58,18 @@ Edit the `COURSES` list near the top of the script in `index.html`. Each course 
 
 `apps-script/` holds a fuller version built on Google Apps Script. It adds automatic approval emails with a PDF, an Approve/Decline menu in the sheet, and per-instalment Paid tracking. Its setup is more involved; see the comments at the top of `apps-script/Code.gs`.
 
-## Admin view (coursework discounts)
+## Admin view (preparing the learner's PDF)
 
-Add `#admin` to the end of the calculator link (for example `…/index.html#admin`) to open the internal view. It shows a dashed **Admin: Coursework Discount** box where staff enter a discount (0–60%) and a reason. Guide buttons fill in the usual rates (Early Bird 5%, Pair Discount 10%, Group Discount for 3 or more 15%, CRIA Employee 30–60%); staff can still type any percentage. The discount reduces the coursework (theory) fee only; the registration fee and supervision stay the same. The discounted schedule, PDF and request form all use the reduced fee, and the form's Discount answer records the percentage, amount and reason for the accounts team.
+Learners can't download a PDF themselves: they submit a request, and CRIA sends the approved plan as a PDF.
 
-In the admin view the top box shows staff steps instead of learner steps, the button reads **Record This Plan for the Learner**, and staff can set an optional **Offer Valid Until** date. The PDF is stamped "Prepared by CRIA · Discount applied: …% (reason) · Valid until …". The form's **Submitted by** answer is filled in automatically: "Learner" from the public page, "CRIA staff (admin view)" from the admin page, so the accounts team can filter the Sheet.
+Add `#admin` to the end of the calculator link (for example `…/index.html#admin`) to open the internal view:
 
-Suggested process for discounts: the learner does not use the calculator. Staff open the admin view, set the course, plan and discount, download the PDF and send it to the learner, then press Record This Plan for the Learner and submit the form with the learner's name and email. If the learner had already submitted a full-price request, mark that row as Replaced.
+1. Open the learner's request in the Google Sheet.
+2. In the admin view, enter the learner's name (and optionally the request date), set the same course, supervision and payment plan as in their request, and add any agreed discount.
+3. Once the plan is approved, press **Download PDF** and email it to the learner.
 
-The admin view is hidden from learners but not secret: anyone who learns the link can open it. Every request is still reviewed by the accounts team before it is approved.
+**Discounts** reduce the coursework (theory) fee only; the registration fee and supervision stay the same. Guide buttons fill in the usual rates (Early Bird 5%, Pair Discount 10%, Group Discount for 3 or more 15%, CRIA Employee 30–60%); staff can still type any percentage from 0 to 60. An optional **Offer Valid Until** date can be added.
+
+The PDF is stamped "Prepared by CRIA · Discount applied: …% (reason) · Valid until …" and shows "Prepared For: [learner's name]". Tip: add **Discount** and **Status** columns to the Sheet to record what was approved.
+
+The admin view is hidden from learners but not secret: anyone who learns the link can open it.
