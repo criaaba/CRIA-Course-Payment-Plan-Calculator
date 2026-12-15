@@ -39,7 +39,7 @@ form{display:grid;gap:18px}
 .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips .opt{padding:10px 16px;min-height:44px}
-.note{background:var(--mist);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.45;margin:0 0 12px}
+.step>p.note,.note{background:var(--mist);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.45;margin:0 0 12px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 label.f{display:grid;gap:6px;font-size:13px;font-weight:700;align-content:start}
 .full{grid-column:1/-1}
@@ -118,7 +118,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
     <section class="step">
       <h2>1. Choose Your Course</h2>
       <select id="course" aria-label="Course"></select>
-      <p class="hint" id="courseNote" style="margin:10px 0 0;font-size:15px"></p>
+      <p class="hint" id="courseNote" style="margin:8px 0 0;font-size:13px"></p>
     </section>
 
     <section class="step">
@@ -138,7 +138,8 @@ button.ghost:hover{background:var(--lilac);filter:none}
     <section class="step">
       <h2>3. Choose Your Payment Plan Preference</h2>
       <p>How you'd like to pay the theory/coursework fee.</p>
-      <div class="opts wide" id="payOpts"></div>
+      <select id="pay" aria-label="Payment plan preference"></select>
+      <p class="hint" id="payDesc" style="margin:8px 0 0;font-size:13px"></p>
     </section>
 
     <section class="step">
@@ -159,7 +160,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
   </form>
 
   <section class="card" aria-live="polite">
-    <div class="rhead"><h2>Review your payments</h2><span class="pill" id="pill"></span></div>
+    <div class="rhead"><h2>Review Your Payments</h2><span class="pill" id="pill"></span></div>
     <div class="scroll">
       <table id="sched">
         <thead><tr><th>Period</th><th class="n">Theory</th><th class="n">Supervision</th><th class="n">Total</th></tr></thead>
@@ -271,11 +272,9 @@ button.ghost:hover{background:var(--lilac);filter:none}
   function onCourse() {
     const c = course();
     $('courseNote').textContent = `Theory: ${m(c.theoryFee)} · ${c.theoryMonths} months. ${c.note || ''}`;
-    const pay = radio('pay') || 'monthly';
-    $('payOpts').innerHTML = Object.keys(PAY_OPTIONS).map(k => {
-      const p = payInfo(c, k);
-      return optHtml('pay', k, p.title, p.desc, k === pay);
-    }).join('');
+    const pay = $('pay').value || 'monthly';
+    $('pay').innerHTML = Object.keys(PAY_OPTIONS).map(k => `<option value="${k}">${esc(payInfo(c, k).title)}</option>`).join('');
+    $('pay').value = pay;
     const durs = c.sup.durations || [];
     const dur = +$('dur').value;
     $('dur').innerHTML = durs.map(d => `<option value="${d}">${d} months</option>`).join('');
@@ -289,8 +288,9 @@ button.ghost:hover{background:var(--lilac);filter:none}
 
   function calc() {
     const c = course();
-    const payKey = radio('pay');
+    const payKey = $('pay').value;
     const pay = payInfo(c, payKey);
+    $('payDesc').textContent = pay.desc;
     const criaSup = $('sup').value === 'cria';
     $('startWrap').hidden = !criaSup;
     $('durWrap').hidden = !criaSup || c.sup.type !== 'monthly';
