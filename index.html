@@ -232,7 +232,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
     {
       id: 'ABAT', semesters: [3], theoryFee: 44000, registration: 15000, sample: false,
       note: 'ABAT is a separate course.',
-      pay: {semester: {title: 'Payment by Course Completion', desc: 'Pay the balance by the relevant completion deadline.'}},
+      pay: {semester: {title: 'Payment by Course Completion', desc: 'Pay registration now, then the rest of the theory fee by the end of the course.'}},
       sup: {type: 'once', fee: 3000},
       supStarts: [[0, 'Alongside Theory'], [1, '1 Month After Theory Starts'], [3, 'After the 3-Month Theory Course']],
       review: 'ABAT uses a working supervision charge of ₹3,000 in total. The calculator does not promise a practical completion date. CRIA confirms the final schedule.'
@@ -254,9 +254,9 @@ button.ghost:hover{background:var(--lilac);filter:none}
   COURSES.forEach(c => { c.theoryMonths = c.semesters.reduce((a, b) => a + b, 0); });
 
   const PAY_OPTIONS = {
-    monthly: {title: 'Monthly Instalments', desc: 'Clear fees by course or semester completion.'},
-    semester: {title: 'Semester Payments', desc: 'Pay the balance by the relevant completion deadline.'},
-    full: {title: 'Full Theory Payment', desc: 'Clear the theory fee at registration.'}
+    monthly: {title: 'Monthly Instalments', desc: 'Pay registration now, then the rest of the theory fee in equal monthly amounts.'},
+    semester: {title: 'Semester Payments', desc: "Pay registration now, then each semester's balance by the end of that semester."},
+    full: {title: 'Full Payment at Registration', desc: 'Pay the whole theory fee in one go when you register.'}
   };
   const DEFAULT_REVIEW = 'The calculator does not promise a practical completion date. CRIA confirms the final schedule.';
 
