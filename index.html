@@ -207,6 +207,10 @@ button.dl svg{width:18px;height:18px}
   .howpay h3{margin:0 0 3px;font-size:11px}
   .howpay ul{font-size:9.5px;padding-left:14px}
   .howpay li{margin:1px 0}
+  #sched thead{display:table-header-group}
+  #sched small.mn{display:inline;margin-left:6px}
+  #sched small.mn::before{content:"· "}
+  .hpw{break-inside:avoid}
   tr,.facts div,.excl,.howpay,.fees,.endgrid{break-inside:avoid}
   .excl summary::after{display:none}
 }
@@ -262,7 +266,7 @@ button.dl svg{width:18px;height:18px}
         <label class="f full">Full Name<input id="lName" type="text" maxlength="100" autocomplete="off"></label>
         <label class="f">Email ID<input id="lEmail" type="email" maxlength="200" autocomplete="off"></label>
         <label class="f">Cell Number<input id="lPhone" type="tel" maxlength="40" autocomplete="off"></label>
-        <label class="f full">Course Start Month (Optional)<span class="pair"><select id="sMonth" aria-label="Start month"></select><select id="sYear" aria-label="Start year"></select></span><span class="hint">Shows calendar months (e.g. Mar 2027) instead of Month 1, 2, 3 in the schedule and PDF</span></label>
+        <label class="f full">Payment Cycle Starts (Optional)<span class="pair"><select id="sMonth" aria-label="Start month"></select><select id="sYear" aria-label="Start year"></select></span><span class="hint">The month of the first instalment (Month 1). Shows calendar months, e.g. Mar 2027, in the schedule and PDF</span></label>
       </div>
     </section>
     <section class="step">
@@ -339,8 +343,8 @@ button.dl svg{width:18px;height:18px}
     <h3 id="tlH">Your Timeline</h3>
     <div class="tl" id="tl"></div>
 
-    <h3>How Your Plan Works</h3>
-    <dl class="facts" id="pts"></dl>
+    <div class="hpw"><h3>How Your Plan Works</h3>
+    <dl class="facts" id="pts"></dl></div>
 
     <div class="endgrid">
     <details class="excl">
@@ -488,7 +492,7 @@ button.dl svg{width:18px;height:18px}
     document.body.classList.toggle('adm', adm);
     const st = startMonth();
     $('fine').textContent = (st
-      ? `Month 1 is ${calMonth(st, 1, true)}, the course start month. The registration fee is paid at enrolment.`
+      ? `The payment cycle starts in ${calMonth(st, 1, true)} (Month 1). The registration fee is paid at enrolment.`
       : 'Month 1 is the first payment period after the registration fee. Months are relative to enrolment; CRIA confirms calendar dates.') +
       ' Figures are rounded to whole rupees, with the final instalment adjusted.' +
       (adm ? '' : ' Choosing a plan is a request for review, not confirmed admission or a payment instruction.');
@@ -665,21 +669,23 @@ button.dl svg{width:18px;height:18px}
   // Download PDF: the browser's print window, with a print layout of the results.
   const excl = document.querySelector('.excl');
   let wasOpen = false, oldTitle = null;
+  let printExpanded = null;
   window.addEventListener('beforeprint', () => {
+    // The PDF always lists every month, so instalments can be followed month by month.
+    if (printExpanded === null) { printExpanded = expanded; expanded = true; calc(); }
     const p = plan;
     const items = [['Course', p.c.id], ['Payment Plan', p.pay.title],
       ['Supervision', p.criaSup ? 'CRIA Supervision' : 'External Approved Supervisor']];
     if (p.criaSup) items.push(['Supervision Starts', p.supStartLabel]);
     if (p.criaSup && p.dur) items.push(['Practical Timeline', `${p.dur} Months`]);
     const adm = isAdmin(), vt = validTo(), stP = startMonth();
-    if (adm && stP) items.splice(2, 0, ['Course Starts', calMonth(stP, 1, true)]);
     if (p.pct && !adm) items.push(['Coursework Discount', `${p.pct}% (${p.why})`]);
     if (!adm) items.push(['Total', m(p.total)]);
     const nm = $('lName').value.trim(), em = $('lEmail').value.trim(), ph = $('lPhone').value.trim();
     if (adm) {
       // Two even rows on the PDF: who the plan is for, then the plan itself.
       items.length = 0;
-      items.push(['Full Name', nm || '—'], ['Email ID', em || '—'], ['Cell Number', ph || '—'], ['Course Starts', stP ? calMonth(stP, 1, true) : 'To be confirmed'],
+      items.push(['Full Name', nm || '—'], ['Email ID', em || '—'], ['Cell Number', ph || '—'], ['Payment Cycle Starts', stP ? calMonth(stP, 1, true) : 'To be confirmed'],
         ['Course', p.c.id], ['Payment Plan', p.pay.title],
         ['Supervision', p.criaSup ? (p.dur ? `CRIA Supervision, ${p.dur} Months` : 'CRIA Supervision') : 'External Approved Supervisor'],
         ['Supervision Starts', p.criaSup ? p.supStartLabel : 'Not applicable']);
@@ -695,7 +701,9 @@ button.dl svg{width:18px;height:18px}
     excl.open = true;
     document.title = `CRIA Payment Plan - ${adm && nm ? nm + ' - ' : ''}${p.c.id} - ${p.pay.title}`;
   });
-  window.addEventListener('afterprint', () => { if (oldTitle === null) return; excl.open = wasOpen; document.title = oldTitle; oldTitle = null; });
+  window.addEventListener('afterprint', () => {
+    if (printExpanded !== null) { expanded = printExpanded; printExpanded = null; calc(); }
+    if (oldTitle === null) return; excl.open = wasOpen; document.title = oldTitle; oldTitle = null; });
   $('dl').addEventListener('click', () => {
     try { window.print(); } catch (e) {}
     if (window.self !== window.top) $('dlNote').textContent = 'If no window opened, open the calculator in its own browser tab and try again.';
