@@ -126,6 +126,10 @@ button.ghost:hover{background:var(--lilac);filter:none}
 .admin,.step.admin:first-child{border:2px dashed var(--purple);border-radius:12px;padding:14px 16px;background:var(--lilac)}
 .admin h2{color:var(--purple)}
 .admin .fields{margin-top:12px}
+.admin textarea{min-height:64px;font-size:14px}
+.pmsg{font-size:13px;border-radius:8px;padding:8px 12px;margin-top:8px;background:var(--card);border:1px solid var(--line)}
+.pmsg b{display:block}.pmsg.warn{border-color:#C98A12;background:light-dark(#FFF7E6,#2A2412)}
+.pmsg ul{margin:4px 0 0;padding-left:18px}
 .presets{display:grid;grid-template-columns:repeat(4,minmax(86px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px}
 .presets button{min-height:44px;padding:6px 8px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:12.5px;font-weight:700;line-height:1.2;text-align:left;white-space:nowrap;width:auto}
 .presets button b{display:block;color:var(--purple);font-size:14px}
@@ -178,8 +182,8 @@ button.dl svg{width:18px;height:18px}
   <div class="in">
     <h2 id="howS">Staff Steps: Preparing a Learner's Plan PDF</h2>
     <ol>
-      <li><span class="n">1</span><span>Open the Learner's Request<small>In the Google Sheet of payment plan requests</small></span></li>
-      <li><span class="n">2</span><span>Enter Their Details Here<small>Their name and choices from the request, plus any agreed discount</small></span></li>
+      <li><span class="n">1</span><span>Open the Learner's Request<small>In the Google Sheet, click the row number and copy the row</small></span></li>
+      <li><span class="n">2</span><span>Paste Their Row Here<small>Copy the row from the Sheet and paste it below, check the choices, add any agreed discount</small></span></li>
       <li><span class="n">3</span><span>Download &amp; Send the PDF<small>Once the plan is approved, email it to the learner</small></span></li>
     </ol>
   </div>
@@ -200,6 +204,8 @@ button.dl svg{width:18px;height:18px}
   <form id="f" class="card" novalidate>
     <section class="step admin" id="adminTop" hidden>
       <h2>Accounts: Learner Details</h2>
+      <label class="f" style="margin-top:8px">Paste the Learner's Row From the Google Sheet<textarea id="paste" rows="2" placeholder="In the Sheet, click the row number to select the whole row, copy it (Ctrl+C / ⌘C) and paste it here (Ctrl+V / ⌘V)"></textarea></label>
+      <div id="pasteMsg" class="pmsg" hidden></div>
       <div class="fields" style="margin-top:8px">
         <label class="f">Learner's Name<input id="lName" type="text" maxlength="100" autocomplete="off"><span class="hint">Shown on the PDF</span></label>
         <label class="f">Request Date (Optional)<input id="lDate" type="date"><span class="hint">From the request in the Sheet</span></label>
@@ -606,6 +612,86 @@ button.dl svg{width:18px;height:18px}
   $('f').addEventListener('change', e => { if (e.target.id === 'course') onCourse(); else calc(); });
   $('f').addEventListener('input', e => { if (e.target.id === 'disc') calc(); $('err').textContent = ''; });
   window.addEventListener('hashchange', calc);
+  // Paste a row copied from the Google Sheet of requests: fills in the name, date and choices.
+  // Answers are matched by their text, so the column order in the Sheet does not matter.
+  const parseRow = text => { // tab-separated, with "quoted" cells that may contain line breaks
+    const cells = []; let cur = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+      else if (ch === '"' && cur === '') q = true;
+      else if (ch === '\t') { cells.push(cur); cur = ''; }
+      else if (ch === '\n' || ch === '\r') { if (cells.length || cur) break; }
+      else cur += ch;
+    }
+    cells.push(cur);
+    return cells.map(x => x.trim()).filter(Boolean);
+  };
+  const norm = x => x.toLowerCase().replace(/\s+/g, ' ').trim();
+  const pickOpt = (sel, text) => { const o = [...$(sel).options].find(o => norm(o.text) === norm(text)); if (o) { $(sel).value = o.value; return true; } return false; };
+  const dateRe = /^(\d{1,4})[\/.-](\d{1,2})[\/.-](\d{1,4})/;
+  function fillFromRow(text) {
+    const cells = parseRow(text), got = [], miss = [];
+    if (cells.length < 3) { showPaste(['That doesn’t look like a whole row. Select the row number in the Sheet, copy, and paste again.'], [], true); return; }
+    const used = new Set();
+    // Request date: the form's Timestamp cell (Indian date order: day/month/year).
+    const ts = cells.find(x => dateRe.test(x));
+    if (ts) {
+      used.add(ts);
+      let [, a, b2, c3] = ts.match(dateRe).map(Number);
+      // Day first unless the middle number can't be a month (a US-style sheet, e.g. 12/15/2026).
+      const [y, mo, d] = a > 999 ? [a, b2, c3] : b2 > 12 ? [c3 < 100 ? 2000 + c3 : c3, a, b2] : [c3 < 100 ? 2000 + c3 : c3, b2, a];
+      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) { $('lDate').value = `${y}-${pad(mo)}-${pad(d)}`; got.push('Request date'); }
+    }
+    const find = test => { const x = cells.find(v => !used.has(v) && test(v)); if (x) used.add(x); return x; };
+    const crs = find(v => COURSES.some(c => norm(c.id) === norm(v)));
+    if (crs) { $('course').value = COURSES.find(c => norm(c.id) === norm(crs)).id; onCourse(); got.push('Course'); } else miss.push('Course');
+    const supv = find(v => /^i (will be taking cria|am opting for an external)/i.test(v));
+    if (supv) {
+      const own = /external/i.test(supv);
+      $('sup').value = own ? 'own' : 'cria';
+      const nm = own && supv.match(/\(([^)]+)\)\s*$/); $('supName').value = nm ? nm[1] : '';
+      got.push('Supervision');
+    } else miss.push('Supervision');
+    calc();
+    if ($('sup').value === 'cria') {
+      const st = find(v => [...$('supStart').options].some(o => norm(o.text) === norm(v)));
+      if (st) { pickOpt('supStart', st); got.push('Supervision start'); } else miss.push('Supervision start');
+      if (!$('durWrap').hidden) {
+        const du = find(v => /^\d+ months?$/i.test(v) && [...$('dur').options].some(o => norm(o.text) === norm(v)));
+        if (du) { pickOpt('dur', du); got.push('Practical timeline'); } else miss.push('Practical timeline');
+      }
+    }
+    const py = find(v => [...$('pay').options].some(o => norm(o.text) === norm(v)));
+    if (py) { pickOpt('pay', py); got.push('Payment plan'); } else miss.push('Payment plan');
+    // Name: the first remaining cell that is plain text (not an email, phone, amount or long schedule).
+    const name = find(v => !/@/.test(v) && !/^[+\d\s()-]{6,}$/.test(v) && !/₹|^rs\.?\s?\d/i.test(v) && !/:/.test(v) && v.length <= 80 && !/^(pending|approved|declined|replaced|one-off charge)$/i.test(v));
+    if (name) { $('lName').value = name; got.unshift('Name'); } else miss.unshift('Name');
+    calc();
+    // Check against the total the learner saw (before any discount).
+    const tot = cells.find(v => /^₹\s?[\d,]+$/.test(v));
+    const warn = [];
+    if (tot) {
+      const theirs = +tot.replace(/[^\d]/g, ''), ours = plan.total + plan.discAmt;
+      if (theirs !== ours) warn.push(`The request’s total was ${m(theirs)}, but these choices give ${m(ours)} before any discount. Check the choices above.`);
+    }
+    showPaste(got, miss, false, warn);
+  }
+  function showPaste(got, miss, bad, warn = []) {
+    const el = $('pasteMsg'); el.hidden = false;
+    el.className = 'pmsg' + (bad || miss.length || warn.length ? ' warn' : '');
+    el.innerHTML = bad ? esc(got[0]) :
+      `<b>Filled in: ${esc(got.join(', ') || 'nothing')}</b>` +
+      (miss.length ? `Not found, please set by hand: ${esc(miss.join(', '))}` : '') +
+      (warn.length ? `<ul>${warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '');
+  }
+  $('paste').addEventListener('paste', e => {
+    const t = (e.clipboardData || window.clipboardData).getData('text');
+    if (!t) return;
+    e.preventDefault(); $('paste').value = t.replace(/\t/g, '  ·  ').replace(/\s*\n\s*/g, ' '); fillFromRow(t);
+  });
+  $('paste').addEventListener('change', () => { if ($('paste').value.includes('\t')) fillFromRow($('paste').value); });
+
   // Discount guide: fills in the usual % and reason; staff can still type any value.
   const RANGE = {'CRIA Employee': [30, 60]};
   const syncPresets = () => {
