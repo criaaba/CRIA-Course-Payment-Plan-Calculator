@@ -1,4 +1,4 @@
-# CRIA QABA Payment Plan Calculator
+# CRIA Coursework Payment Plan Calculator
 
 1. The learner opens the calculator page and chooses their course (ABAT, QASP-S or QBA), how to pay the coursework fee (monthly, semester or full) and their supervision. They see their fees in rupees, a timeline and a payment schedule straight away.
 2. They click **Continue to send my request**. A **Google Form opens already filled in** with their details and plan. They check it and press **Submit**.
@@ -8,7 +8,7 @@
 
 ### Step 1: Make the Google Form
 
-Go to [forms.new](https://forms.new). Title it "CRIA QABA Payment Plan Request". Add these 12 questions **in this order**, all of type **Short answer** except the two marked *Paragraph*:
+Go to [forms.new](https://forms.new). Title it "CRIA Coursework Payment Plan Request". Add these 12 questions **in this order**, all of type **Short answer** except the two marked *Paragraph*:
 
 | # | Question | Placeholder for step 2 |
 | --- | --- | --- |
