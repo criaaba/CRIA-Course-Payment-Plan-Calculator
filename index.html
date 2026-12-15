@@ -9,8 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F3F5FA,#11131B);--card:light-dark(#fff,#1A1D28);--ink:light-dark(#1D2233,#E9EBF2);--mute:light-dark(#5B6275,#A3A9BA);--line:light-dark(#DCE1EC,#2E3344);--mist:light-dark(#E4F1FA,#16293A);--lilac:light-dark(#F0E9F8,#272035);--blue:light-dark(#1A7EC2,#5BB2EA);--purple:light-dark(#7B4BB0,#B79AE0);--field:light-dark(#fff,#141722);--red:light-dark(#B3261E,#F2968E);--grad:linear-gradient(115deg,#1a72b8 0%,#4f5fa8 45%,#7B4BB0 75%,#9b3a9b 100%);--btn:#7B4BB0;--btnsoft:#EDE4F7;--bar:#3B2A55}
-/* Accounts view: a teal palette on screen, so staff can tell it apart from the learners' calculator. The PDF keeps CRIA's colours. */
-@media screen{:root.acc{--bg:light-dark(#EAF3F1,#0E1716);--blue:light-dark(#0F766E,#5EC4B8);--purple:light-dark(#0E5E73,#7CC4DC);--lilac:light-dark(#E0F2EE,#15302B);--mist:light-dark(#DDF0EC,#13292A);--line:light-dark(#CFE0DC,#2A3B38);--grad:linear-gradient(115deg,#0F766E 0%,#0E7490 60%,#155E75 100%);--btn:#0F766E;--btnsoft:#D5F0EA;--bar:#0B4F4A}}
+/* Screen themes, both from CRIA's colours: purple for learners, blue for the accounts view. The PDF keeps its own print colours. */
+@media screen{:root:not(.acc){--bg:light-dark(#F6F3FB,#13111B);--blue:light-dark(#7B4BB0,#C3A6EA);--purple:light-dark(#6A3FA0,#B79AE0);--mist:light-dark(#F1EAF9,#241C33);--lilac:light-dark(#F3ECFA,#272035);--line:light-dark(#E2DAEE,#332D44);--grad:linear-gradient(115deg,#5B3A94 0%,#7B4BB0 55%,#9b3a9b 100%);--btn:#7B4BB0;--btnsoft:#EDE4F7;--bar:#3B2A55}
+:root.acc{--bg:light-dark(#EEF5FB,#0F1620);--blue:light-dark(#1A7EC2,#5BB2EA);--purple:light-dark(#155F99,#7FC0EE);--mist:light-dark(#E4F1FA,#16293A);--lilac:light-dark(#E6F2FB,#162638);--line:light-dark(#D3E3F0,#2A3846);--grad:linear-gradient(115deg,#0F4C81 0%,#1A72B8 50%,#2D9CDB 100%);--btn:#1A7EC2;--btnsoft:#D6EAF8;--bar:#0F3F66}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
