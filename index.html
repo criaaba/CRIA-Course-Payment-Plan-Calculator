@@ -8,7 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F3F5FA,#11131B);--card:light-dark(#fff,#1A1D28);--ink:light-dark(#1D2233,#E9EBF2);--mute:light-dark(#5B6275,#A3A9BA);--line:light-dark(#DCE1EC,#2E3344);--mist:light-dark(#E4F1FA,#16293A);--lilac:light-dark(#F0E9F8,#272035);--blue:light-dark(#1A7EC2,#5BB2EA);--purple:light-dark(#7B4BB0,#B79AE0);--field:light-dark(#fff,#141722);--red:light-dark(#B3261E,#F2968E);--grad:linear-gradient(115deg,#1a72b8 0%,#4f5fa8 45%,#7B4BB0 75%,#9b3a9b 100%)}
+:root{color-scheme:light dark;--bg:light-dark(#F3F5FA,#11131B);--card:light-dark(#fff,#1A1D28);--ink:light-dark(#1D2233,#E9EBF2);--mute:light-dark(#5B6275,#A3A9BA);--line:light-dark(#DCE1EC,#2E3344);--mist:light-dark(#E4F1FA,#16293A);--lilac:light-dark(#F0E9F8,#272035);--blue:light-dark(#1A7EC2,#5BB2EA);--purple:light-dark(#7B4BB0,#B79AE0);--field:light-dark(#fff,#141722);--red:light-dark(#B3261E,#F2968E);--grad:linear-gradient(115deg,#1a72b8 0%,#4f5fa8 45%,#7B4BB0 75%,#9b3a9b 100%);--btn:#7B4BB0;--btnsoft:#EDE4F7;--bar:#3B2A55}
+/* Accounts view: a teal palette on screen, so staff can tell it apart from the learners' calculator. The PDF keeps CRIA's colours. */
+@media screen{:root.acc{--bg:light-dark(#EAF3F1,#0E1716);--blue:light-dark(#0F766E,#5EC4B8);--purple:light-dark(#0E5E73,#7CC4DC);--lilac:light-dark(#E0F2EE,#15302B);--mist:light-dark(#DDF0EC,#13292A);--line:light-dark(#CFE0DC,#2A3B38);--grad:linear-gradient(115deg,#0F766E 0%,#0E7490 60%,#155E75 100%);--btn:#0F766E;--btnsoft:#D5F0EA;--bar:#0B4F4A}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -56,7 +58,7 @@ select,input[type=text],input[type=email],input[type=tel],input[type=date],input
 textarea{min-height:80px;resize:vertical}
 select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hint{font-size:13px;color:var(--mute);font-weight:400}
-button{font:inherit;font-weight:800;min-height:50px;padding:10px 20px;border-radius:10px;border:0;background:#7B4BB0;color:#fff;cursor:pointer;width:100%}
+button{font:inherit;font-weight:800;min-height:50px;padding:10px 20px;border-radius:10px;border:0;background:var(--btn);color:#fff;cursor:pointer;width:100%}
 button:hover{filter:brightness(1.08)}
 .band{background:var(--grad);color:#fff;border-radius:14px;padding:24px}
 .band .lbl{font-size:15px;opacity:.95;font-weight:600}
@@ -126,7 +128,7 @@ td .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;bord
 button.ghost{width:auto;min-height:44px;margin-top:12px;padding:8px 16px;background:transparent;color:var(--purple);border:2px solid var(--purple);font-size:15px}
 button.ghost:hover{background:var(--lilac);filter:none}
 [hidden]{display:none!important}
-.adminbar{background:#3B2A55;color:#fff;font-size:14px;font-weight:700;text-align:center;padding:8px 16px}
+.adminbar{background:var(--bar);color:#fff;font-size:14px;font-weight:700;text-align:center;padding:8px 16px}
 .admin,.step.admin:first-child{border:2px dashed var(--purple);border-radius:12px;padding:14px 16px;background:var(--lilac)}
 .admin h2{color:var(--purple)}
 .ahead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ahead h2{margin:0}
@@ -140,7 +142,7 @@ button.clearbtn svg{width:16px;height:16px}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
 .seg button{min-height:44px;padding:6px 10px;background:transparent;color:var(--ink);font-size:14px;font-weight:700;line-height:1.25;border-radius:9px}
 .seg button small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
-.seg button[aria-checked=true]{background:#7B4BB0;color:#fff}.seg button[aria-checked=true] small{color:#EDE4F7}
+.seg button[aria-checked=true]{background:var(--btn);color:#fff}.seg button[aria-checked=true] small{color:var(--btnsoft)}
 .seg button:hover{filter:none}
 .emp{margin-top:16px}.emp .elab{display:block;font-size:13px;font-weight:700}.emp .seg{max-width:320px}
 .emp.need .seg{border:2px solid var(--red)}
@@ -552,6 +554,7 @@ button.mcopy.wide{justify-self:start}
     const c = course();
     const adm = isAdmin();
     $('adminBox').hidden = $('adminTop').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
+    document.documentElement.classList.toggle('acc', adm);
     $('howLearner').hidden = adm;
     document.body.classList.toggle('adm', adm);
     const st = startMonth();
