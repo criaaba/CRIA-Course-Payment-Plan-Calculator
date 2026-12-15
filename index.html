@@ -317,7 +317,8 @@ button.ghost:hover{background:var(--lilac);filter:none}
 
     if (payKey === 'full') {
       add(th, 0, c.theoryFee);
-      pts.push(`Pay the full theory fee of ${m(c.theoryFee)} at registration.`);
+      pts.push('The full theory fee is paid at registration.');
+      pts.push(`Registration of ${m(reg)} is included in theory, not added to it.`);
     } else {
       add(th, 0, reg);
       if (payKey === 'monthly') {
@@ -330,7 +331,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
           add(th, x.end, x.due);
           marks[x.end] = ns > 1 ? `Semester ${k + 1} theory balance cleared` : 'Theory balance cleared';
         });
-        pts.push(ns > 1 ? `Clear each semester's theory balance by the end of that semester (months ${sems.map(x => x.end).join(', ')}).`
+        pts.push(ns > 1 ? 'Clear each theory balance by semester completion.'
                         : 'Clear the theory balance by course completion.');
       }
       pts.push(`Registration of ${m(reg)} is included in theory, not added to it.`);
@@ -376,7 +377,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
 
     $('total').textContent = m(total);
     $('totalLbl').textContent = criaSup ? 'Total estimated course fees' : 'Theory fee only';
-    $('totalSub').textContent = !criaSup ? 'Supervision fees are separate.' : payKey === 'full' ? 'Theory paid in full at registration.' : 'Registration is included in theory.';
+    $('totalSub').textContent = criaSup ? 'Registration is included in theory.' : 'Supervision fees are separate.';
     $('theoryTot').textContent = m(c.theoryFee);
     $('supLbl').textContent = 'Supervision estimate';
     $('supTot').textContent = criaSup ? m(supTotal) : 'Not included';
