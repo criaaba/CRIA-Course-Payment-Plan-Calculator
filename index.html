@@ -36,7 +36,7 @@ main{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:24px;pad
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
 form{display:grid;gap:18px}
 .step{border-top:1px solid var(--line);padding-top:18px}
-.step:first-child{border-top:0;padding-top:0}
+.step:first-child,.admin[hidden]:first-child+.step{border-top:0;padding-top:0}
 .step>p{margin:0 0 12px;color:var(--mute);font-size:15px}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .opts.wide{grid-template-columns:minmax(0,1fr)}
@@ -123,7 +123,7 @@ button.ghost{width:auto;min-height:44px;margin-top:12px;padding:8px 16px;backgro
 button.ghost:hover{background:var(--lilac);filter:none}
 [hidden]{display:none!important}
 .adminbar{background:#3B2A55;color:#fff;font-size:14px;font-weight:700;text-align:center;padding:8px 16px}
-.admin{border:2px dashed var(--purple);border-radius:12px;padding:14px 16px;background:var(--lilac)}
+.admin,.step.admin:first-child{border:2px dashed var(--purple);border-radius:12px;padding:14px 16px;background:var(--lilac)}
 .admin h2{color:var(--purple)}
 .admin .fields{margin-top:12px}
 .presets{display:grid;grid-template-columns:repeat(4,minmax(86px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px}
@@ -198,6 +198,13 @@ button.dl svg{width:18px;height:18px}
 
 <main>
   <form id="f" class="card" novalidate>
+    <section class="step admin" id="adminTop" hidden>
+      <h2>Admin: Learner Details</h2>
+      <div class="fields" style="margin-top:8px">
+        <label class="f">Learner's Name<input id="lName" type="text" maxlength="100" autocomplete="off"><span class="hint">Shown on the PDF</span></label>
+        <label class="f">Request Date (Optional)<input id="lDate" type="date"><span class="hint">From the request in the Sheet</span></label>
+      </div>
+    </section>
     <section class="step">
       <h2>1. Choose Your Course</h2>
       <select id="course" aria-label="Course"></select>
@@ -226,12 +233,7 @@ button.dl svg{width:18px;height:18px}
     </section>
 
     <section class="step admin" id="adminBox" hidden>
-      <h2>Admin: Learner Details</h2>
-      <div class="fields" style="margin-top:8px">
-        <label class="f">Learner's Name<input id="lName" type="text" maxlength="100" autocomplete="off"><span class="hint">Shown on the PDF</span></label>
-        <label class="f">Request Date (Optional)<input id="lDate" type="date"><span class="hint">From the request in the Sheet</span></label>
-      </div>
-      <h2 style="margin-top:18px">Admin: Coursework Discount</h2>
+      <h2>Admin: Coursework Discount</h2>
       <p class="hint" style="margin:0">Applies to the coursework (theory) fee only. The registration fee and supervision stay the same.</p>
       <p class="hint" style="margin:10px 0 6px;font-weight:700;color:var(--ink)">Guide: tap one to fill it in, then adjust if needed</p>
       <div class="presets" id="presets">
@@ -399,7 +401,7 @@ button.dl svg{width:18px;height:18px}
   function calc() {
     const c = course();
     const adm = isAdmin();
-    $('adminBox').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
+    $('adminBox').hidden = $('adminTop').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
     $('howLearner').hidden = adm;
     document.body.classList.toggle('adm', adm);
     $('fine').textContent = 'Month 1 is the first payment period after the registration fee. Months are relative to enrolment; CRIA confirms calendar dates. Figures are rounded to whole rupees, with the final instalment adjusted.' +
