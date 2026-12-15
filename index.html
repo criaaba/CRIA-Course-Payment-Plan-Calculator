@@ -25,11 +25,12 @@ header p{margin:0;color:var(--mute)}
 .how{max-width:1240px;margin:22px auto 0;padding:0 20px}
 .how .in{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
 .how h2{font-size:16px;margin:0 0 12px;color:var(--ink)}
-.how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:10px}
+.how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:10px}
 .how li{display:flex;align-items:center;gap:10px;background:var(--mist);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;line-height:1.3}
 .how li small{display:block;font-weight:400;color:var(--mute);font-size:12.5px;margin-top:2px}
+.how li small b{color:var(--ink);font-weight:700}
 .how .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
-.how .arr{color:var(--purple);font-weight:800;font-size:18px;background:none;padding:0}
+.how .arr{color:var(--purple);font-weight:800;font-size:18px;background:none;padding:0;align-self:center}
 .how p{margin:12px 0 0;font-size:13.5px;color:var(--mute)}
 .how p b{color:var(--ink)}
 @media(max-width:760px){.how ol{grid-template-columns:1fr}.how .arr{justify-content:center;transform:rotate(90deg);height:14px}}
@@ -140,11 +141,10 @@ button.ghost:hover{background:var(--lilac);filter:none}
     <ol>
       <li><span class="n">1</span><span>Fill in the calculator<small>Choose your course, supervision and payment plan</small></span></li>
       <li class="arr" aria-hidden="true">→</li>
-      <li><span class="n">2</span><span>Press Continue<small>A Google Form opens in a new tab</small></span></li>
+      <li><span class="n">2</span><span>Press Continue<small>A Google Form opens in a new tab. <b>Your choices and payment summary will be filled in for you.</b> Just add your name and email in the form, check the details and press Submit.</small></span></li>
       <li class="arr" aria-hidden="true">→</li>
       <li><span class="n">3</span><span>Submit the Google Form<small>Our accounts team reviews it and emails you</small></span></li>
     </ol>
-    <p><b>Your choices and payment summary will be filled in for you.</b> Just add your name and email in the form, check the details and press Submit.</p>
   </div>
 </section>
 
