@@ -129,6 +129,10 @@ button.ghost:hover{background:var(--lilac);filter:none}
 .adminbar{background:#3B2A55;color:#fff;font-size:14px;font-weight:700;text-align:center;padding:8px 16px}
 .admin,.step.admin:first-child{border:2px dashed var(--purple);border-radius:12px;padding:14px 16px;background:var(--lilac)}
 .admin h2{color:var(--purple)}
+.ahead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ahead h2{margin:0}
+button.clearbtn{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:40px;padding:6px 14px;background:var(--card);color:var(--purple);border:2px solid var(--purple);border-radius:8px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+button.clearbtn svg{width:16px;height:16px}
+.clearok{margin:8px 0 0;font-size:13px;font-weight:700;color:#2E9E5B}
 .admin .fields{margin-top:12px}
 .admin textarea{min-height:64px;font-size:14px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -292,7 +296,8 @@ button.mcopy.wide{justify-self:start}
 <main>
   <form id="f" class="card" novalidate>
     <section class="step admin" id="adminTop" hidden>
-      <h2>Accounts: Learner Details</h2>
+      <div class="ahead"><h2>Accounts: Learner Details</h2><button type="button" class="clearbtn" id="clearL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Clear for Next Learner</button></div>
+      <p class="clearok" id="clearOk" role="status" hidden>Cleared. Paste the next learner's row.</p>
       <div class="seg" role="radiogroup" aria-label="How to add the learner's details">
         <button type="button" role="radio" id="modeSheet" aria-checked="true">Paste From Google Sheet<small>Learner submitted a request</small></button>
         <button type="button" role="radio" id="modeManual" aria-checked="false">Enter Manually<small>e.g. a CRIA employee with no request</small></button>
@@ -992,6 +997,19 @@ CRIA Accounts Team`;
     if (manual) { $('pasteMsg').hidden = true; clearTicks(); } else if ($('pasteMsg').innerHTML) $('pasteMsg').hidden = false;
     if (manual) $('lName').focus();
   };
+  // Clear for Next Learner: empties everything that belonged to the last learner.
+  $('clearL').addEventListener('click', () => {
+    ['paste', 'lName', 'lEmail', 'lPhone', 'supName', 'disc', 'validTo', 'sMonth', 'sYear'].forEach(id => { $(id).value = ''; });
+    $('pasteMsg').hidden = true; $('pasteMsg').innerHTML = '';
+    $('discWhy').selectedIndex = 0; setEmployee(''); clearTicks(); startOk();
+    $('mailBox').hidden = true; $('ok').hidden = true; $('err').textContent = '';
+    $('course').selectedIndex = 0; $('sup').selectedIndex = 0; $('pay').value = 'monthly'; $('dur').selectedIndex = 0;
+    if (expanded) $('expand').click();
+    onCourse(); $('supStart').selectedIndex = 0; calc(); syncPresets();
+    setMode(false);
+    $('clearOk').hidden = false; setTimeout(() => { $('clearOk').hidden = true; }, 4000);
+    window.scrollTo({top: 0, behavior: 'smooth'}); $('paste').focus({preventScroll: true});
+  });
   $('modeSheet').addEventListener('click', () => setMode(false));
   $('modeManual').addEventListener('click', () => setMode(true));
   $('paste').addEventListener('paste', e => {
