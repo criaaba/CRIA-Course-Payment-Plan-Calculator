@@ -137,6 +137,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
 button.dl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
 button.dl svg{width:18px;height:18px}
 .psum{display:none}
+.stamp{border:2px solid #7B4BB0;color:#7B4BB0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;margin:0 0 10px}
 @media print{
   :root,:root[data-theme=dark]{color-scheme:light}
   @page{margin:14mm}
@@ -172,7 +173,18 @@ button.dl svg{width:18px;height:18px}
 </header>
 </div>
 
-<section class="how" aria-labelledby="howT">
+<section class="how" id="howStaff" aria-labelledby="howS" hidden>
+  <div class="in">
+    <h2 id="howS">Staff Steps: Preparing a Plan for a Learner</h2>
+    <ol>
+      <li><span class="n">1</span><span>Set the Course, Plan &amp; Discount<small>Choose the options agreed with the learner and enter the discount</small></span></li>
+      <li><span class="n">2</span><span>Download the PDF for the Learner<small>Send it to them as their payment plan</small></span></li>
+      <li><span class="n">3</span><span>Record It in the Request Form<small>Press “Record This Plan for the Learner”, add their name &amp; email, then Submit</small></span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="how" id="howLearner" aria-labelledby="howT">
   <div class="in">
     <h2 id="howT">How to Request Your Payment Plan</h2>
     <ol>
@@ -225,13 +237,14 @@ button.dl svg{width:18px;height:18px}
       <div class="fields">
         <label class="f">Discount on Coursework<span class="pctwrap"><input id="disc" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="0"><span>%</span></span><span class="hint" id="discHint">Between 5% and 60%</span></label>
         <label class="f">Reason<select id="discWhy"><option>Early Bird</option><option>Pair Discount</option><option>Group Discount (3 or More)</option><option>CRIA Employee</option><option>Approved Concession</option><option>Scholarship</option><option>Other</option></select></label>
+        <label class="f">Offer Valid Until (Optional)<input id="validTo" type="date"><span class="hint">Shown on the PDF and in the request</span></label>
       </div>
     </section>
 
     <p class="err" id="err" role="alert"></p>
     <p class="ok" id="ok" hidden></p>
-    <button type="submit">Continue to the Request Form</button>
-    <p class="hint" style="margin:0">A Google Form opens in a new tab with your choices and payment summary already filled in. Add your name and email, check the details and press Submit. Our accounts team will review it and email you the approved plan.</p>
+    <button type="submit" id="go">Continue to the Request Form</button>
+    <p class="hint" id="goHint" style="margin:0">A Google Form opens in a new tab with your choices and payment summary already filled in. Add your name and email, check the details and press Submit. Our accounts team will review it and email you the approved plan.</p>
   </form>
 
   <section class="card" aria-live="polite">
@@ -326,7 +339,7 @@ button.dl svg{width:18px;height:18px}
   /* ======================================================== */
 
   // Name, email and phone are asked in the Google Form itself.
-  const FIELDS = ['COURSE', 'PAYMENT', 'SUPERVISION', 'SUPDURATION', 'SUPSTART', 'TOTAL', 'SCHEDULE', 'DISCOUNT'];
+  const FIELDS = ['COURSE', 'PAYMENT', 'SUPERVISION', 'SUPDURATION', 'SUPSTART', 'TOTAL', 'SCHEDULE', 'DISCOUNT', 'SUBMITTEDBY'];
 
   const $ = id => document.getElementById(id);
   const rs = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR', maximumFractionDigits: 0});
@@ -369,6 +382,8 @@ button.dl svg{width:18px;height:18px}
 
   // Admin view (link ending in #admin): coursework discount, decided case by case.
   const isAdmin = () => location.hash === '#admin';
+  const longDate = d => d.toLocaleDateString('en-IN', {day: 'numeric', month: 'long', year: 'numeric'});
+  const validTo = () => { const v = $('validTo').value; if (!isAdmin() || !v) return ''; const [y, mo, d] = v.split('-').map(Number); return longDate(new Date(y, mo - 1, d)); };
   const discPct = () => {
     if (!isAdmin()) return 0;
     const v = Math.round(+$('disc').value || 0);
@@ -377,7 +392,13 @@ button.dl svg{width:18px;height:18px}
 
   function calc() {
     const c = course();
-    $('adminBox').hidden = $('adminBar').hidden = !isAdmin();
+    const adm = isAdmin();
+    $('adminBox').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
+    $('howLearner').hidden = adm;
+    $('go').textContent = adm ? 'Record This Plan for the Learner' : 'Continue to the Request Form';
+    $('goHint').textContent = adm
+      ? "The request form opens with this plan filled in and marked as submitted by CRIA staff. Enter the learner's name and email, then press Submit."
+      : 'A Google Form opens in a new tab with your choices and payment summary already filled in. Add your name and email, check the details and press Submit. Our accounts team will review it and email you the approved plan.';
     const pct0 = discPct();
     const fee = Math.round(c.theoryFee * (100 - pct0) / 100);
     const discAmt = c.theoryFee - fee;
@@ -506,7 +527,8 @@ button.dl svg{width:18px;height:18px}
       SUPDURATION: p.criaSup ? (p.dur ? `${p.dur} Months` : 'One-Off Charge') : '',
       SUPSTART: p.criaSup ? p.supStartLabel : '',
       TOTAL: m(p.total),
-      DISCOUNT: p.pct ? `${p.pct}% off coursework (${m(p.discAmt)}) – ${p.why} – entered in admin view` : '',
+      DISCOUNT: p.pct ? `${p.pct}% off coursework (${m(p.discAmt)}) – ${p.why}${validTo() ? ` – valid until ${validTo()}` : ''}` : '',
+      SUBMITTEDBY: isAdmin() ? 'CRIA staff (admin view)' : 'Learner',
       SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}${r.to > r.from ? " (each month)" : ""}${r.mark ? ` – ${r.mark}` : ""}: theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}`).join('\n')
     };
   }
@@ -534,7 +556,7 @@ button.dl svg{width:18px;height:18px}
     if (w) w.opener = null;
     $('ok').hidden = false;
     $('ok').innerHTML = w
-      ? 'Your request form has opened in a new tab. Check the details and press <b>Submit</b> there to send it.'
+      ? (isAdmin() ? "The request form has opened in a new tab. Enter the learner's name and email, then press <b>Submit</b>." : 'Your request form has opened in a new tab. Check the details and press <b>Submit</b> there to send it.')
       : `Please <a href="${esc(url)}" target="_blank" rel="noopener">open your request form</a>, check the details and press <b>Submit</b>.`;
   });
 
@@ -549,8 +571,10 @@ button.dl svg{width:18px;height:18px}
     if (p.criaSup && p.dur) items.push(['Practical Timeline', `${p.dur} Months`]);
     if (p.pct) items.push(['Coursework Discount', `${p.pct}% (${p.why})`]);
     items.push(['Total', m(p.total)]);
-    $('psum').innerHTML = '<h2>Your Choices</h2><dl>' + items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') +
-      `</dl><p>Estimate generated on ${esc(new Date().toLocaleDateString('en-IN', {day: 'numeric', month: 'long', year: 'numeric'}))}. For planning only; CRIA confirms the final schedule.</p>`;
+    const adm = isAdmin(), vt = validTo();
+    const stamp = adm ? ['Prepared by CRIA', p.pct ? `Discount applied: ${p.pct}% (${p.why})` : '', vt ? `Valid until ${vt}` : ''].filter(Boolean).join(' · ') : '';
+    $('psum').innerHTML = (stamp ? `<p class="stamp">${esc(stamp)}</p>` : '') + `<h2>${adm ? 'Your Payment Plan' : 'Your Choices'}</h2><dl>` + items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') +
+      `</dl><p>${adm ? 'Prepared by CRIA on' : 'Estimate generated on'} ${esc(longDate(new Date()))}. ${adm ? 'CRIA confirms calendar dates.' : 'For planning only; CRIA confirms the final schedule.'}</p>`;
     if (oldTitle === null) { wasOpen = excl.open; oldTitle = document.title; }
     excl.open = true;
     document.title = `CRIA Payment Plan - ${p.c.id} - ${p.pay.title}`;
