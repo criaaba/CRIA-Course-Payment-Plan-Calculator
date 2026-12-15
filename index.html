@@ -115,6 +115,7 @@ ul.pts li{margin:4px 0}
     <section class="step">
       <h2>1. Choose your course</h2>
       <div class="opts" id="courseOpts"></div>
+      <p class="hint" id="courseNote" style="margin:10px 0 0;font-size:15px"></p>
     </section>
 
     <section class="step">
@@ -133,7 +134,7 @@ ul.pts li{margin:4px 0}
       </div>
       <div id="criaSup">
         <div id="durWrap">
-          <h3>Supervision duration</h3>
+          <h3>Compare a practical timeline</h3>
           <div class="chips" id="durOpts"></div>
         </div>
         <h3>When will supervision begin?</h3>
@@ -201,12 +202,15 @@ ul.pts li{margin:4px 0}
 {
   /* ================= SETTINGS: edit these ================= */
 
-  // All amounts in rupees. The registration fee is PART of the theory fee (not added to it).
+  // All amounts in rupees. The registration fee is PART of the theory fee (not added to it)
+  // and counts towards semester 1.
+  // semesters: number of months in each theory semester (they add up to the theory length).
+  //   The theory fee is split equally across semesters (rounded, last one adjusted).
   // sup.type: 'once' = one supervision charge paid when supervision starts,
-  //           'monthly' = monthly fee for the chosen number of months.
+  //           'monthly' = monthly fee for the chosen practical timeline.
   const COURSES = [
     {
-      id: 'ABAT', theoryMonths: 3, semesterMonths: 3, theoryFee: 44000, registration: 15000, sample: false,
+      id: 'ABAT', semesters: [3], theoryFee: 44000, registration: 15000, sample: false,
       note: 'ABAT is a separate course.',
       pay: {semester: {title: 'Payment by course completion', desc: 'Pay the balance by the relevant completion deadline.'}},
       sup: {type: 'once', fee: 3000},
@@ -214,18 +218,20 @@ ul.pts li{margin:4px 0}
       review: 'ABAT uses a working supervision charge of ₹3,000 in total. The calculator does not promise a practical completion date. CRIA confirms the final schedule.'
     },
     {
-      // SAMPLE fees: replace with the real ones.
-      id: 'QASP-S', theoryMonths: 12, semesterMonths: 6, theoryFee: 120000, registration: 15000, sample: true,
-      sup: {type: 'monthly', fee: 5000, durations: [10, 12, 15, 20, 25, 30]},
+      id: 'QASP-S', semesters: [3, 4, 5], theoryFee: 215000, registration: 25000, sample: false,
+      note: 'QASP-S and QBA share their first semester.',
+      sup: {type: 'monthly', fee: 13000, durations: [10, 12, 15, 20, 25, 30]},
       supStarts: [[0, 'Alongside theory'], [3, '3 months after theory starts'], [6, '6 months after theory starts'], [12, 'After the 12-month theory course']]
     },
     {
-      // SAMPLE fees: replace with the real ones.
-      id: 'QBA', theoryMonths: 18, semesterMonths: 6, theoryFee: 180000, registration: 15000, sample: true,
-      sup: {type: 'monthly', fee: 6000, durations: [20, 25, 30]},
+      // SAMPLE fees and semester lengths: replace with the real ones.
+      id: 'QBA', semesters: [3, 4, 5, 6], theoryFee: 280000, registration: 25000, sample: true,
+      note: 'QASP-S and QBA share their first semester.',
+      sup: {type: 'monthly', fee: 13000, durations: [20, 25, 30]},
       supStarts: [[3, '3 months after theory starts'], [6, '6 months after theory starts'], [18, 'After the 18-month theory course']]
     }
   ];
+  COURSES.forEach(c => { c.theoryMonths = c.semesters.reduce((a, b) => a + b, 0); });
 
   const PAY_OPTIONS = {
     monthly: {title: 'Monthly instalments', desc: 'Clear fees by course or semester completion.'},
@@ -268,6 +274,7 @@ ul.pts li{margin:4px 0}
 
   function onCourse() {
     const c = course();
+    $('courseNote').textContent = `Theory: ${m(c.theoryFee)} · ${c.theoryMonths} months. ${c.note || ''}`;
     const pay = radio('pay') || 'monthly';
     $('payOpts').innerHTML = Object.keys(PAY_OPTIONS).map(k => {
       const p = payInfo(c, k);
@@ -294,12 +301,20 @@ ul.pts li{margin:4px 0}
 
     const start = $('start').value ? parseDate($('start').value) : new Date();
     const reg = Math.min(c.registration, c.theoryFee);
-    const balance = c.theoryFee - reg;
 
     // Amounts per period: index 0 = registration, 1..N = month N of the course.
     const th = [], sv = [];
     const add = (arr, i, a) => { arr[i] = (arr[i] || 0) + a; };
     const pts = [];
+
+    // Split the theory fee across semesters; registration counts towards semester 1.
+    const ns = c.semesters.length;
+    const semFee = Math.round(c.theoryFee / ns);
+    const sems = c.semesters.map((len, k) => {
+      const fee = k === ns - 1 ? c.theoryFee - semFee * (ns - 1) : semFee;
+      const first = 1 + c.semesters.slice(0, k).reduce((a, b) => a + b, 0);
+      return {len, first, end: first + len - 1, due: k === 0 ? Math.max(0, fee - reg) : fee};
+    });
 
     if (payKey === 'full') {
       add(th, 0, c.theoryFee);
@@ -307,15 +322,14 @@ ul.pts li{margin:4px 0}
     } else {
       add(th, 0, reg);
       if (payKey === 'monthly') {
-        const parts = split(balance, c.theoryMonths);
-        parts.forEach((a, i) => add(th, i + 1, a));
-        const lo = Math.min(...parts), hi = Math.max(...parts);
+        const all = [];
+        sems.forEach(x => split(x.due, x.len).forEach((a, i) => { add(th, x.first + i, a); all.push(a); }));
+        const lo = Math.min(...all), hi = Math.max(...all);
         pts.push(`Theory monthly payments: ${lo === hi ? m(lo) : `${m(lo)}–${m(hi)}`}.`);
       } else {
-        const n = Math.max(1, Math.round(c.theoryMonths / c.semesterMonths));
-        split(balance, n).forEach((a, i) => add(th, c.semesterMonths * (i + 1), a));
-        pts.push(n > 1 ? `Clear each semester's share of the theory balance by the end of that semester (months ${Array.from({length: n}, (_, i) => c.semesterMonths * (i + 1)).join(', ')}).`
-                       : 'Clear the theory balance by course completion.');
+        sems.forEach(x => add(th, x.end, x.due));
+        pts.push(ns > 1 ? `Clear each semester's theory balance by the end of that semester (months ${sems.map(x => x.end).join(', ')}).`
+                        : 'Clear the theory balance by course completion.');
       }
       pts.push(`Registration of ${m(reg)} is included in theory, not added to it.`);
     }
@@ -332,7 +346,8 @@ ul.pts li{margin:4px 0}
         dur = +radio('dur') || c.sup.durations[0];
         supTotal = c.sup.fee * dur;
         for (let i = 0; i < dur; i++) add(sv, off + 1 + i, c.sup.fee);
-        pts.push(`Supervision: ${m(c.sup.fee)} a month for ${dur} months (${m(supTotal)}), starting month ${off + 1}.`);
+        pts.push(`Supervision: ${m(c.sup.fee)} monthly for ${dur} months${off ? `, starting month ${off + 1}` : ''}.`);
+        pts.push(`Practical payment schedule ends around month ${off + dur}; theory lasts ${c.theoryMonths} months.`);
       }
     } else {
       pts.push('Supervision: with your own approved supervisor, so no CRIA supervision fee.');
@@ -342,7 +357,10 @@ ul.pts li{margin:4px 0}
     const rows = [];
     for (let i = 0; i <= Math.max(last, c.theoryMonths); i++) {
       const t = th[i] || 0, s = sv[i] || 0;
-      rows.push({i, t, s, label: i === 0 ? 'Registration' : `Month ${i}`});
+      const prev = rows[rows.length - 1];
+      // Group consecutive months with the same amounts, e.g. "Months 1–2".
+      if (i > 1 && prev.t === t && prev.s === s) { prev.to = i; prev.label = `Months ${prev.from}–${i}`; continue; }
+      rows.push({i, from: i, to: i, t, s, label: i === 0 ? 'Registration' : `Month ${i}`});
     }
     const total = c.theoryFee + supTotal;
     const cell = (v, dash) => v ? m(v) : (dash ? '—' : m(0));
@@ -396,7 +414,7 @@ ul.pts li{margin:4px 0}
       SUPSTART: p.criaSup ? p.supStartLabel : '',
       THEORYSTART: $('start').value ? fmtDate(parseDate($('start').value)) : 'Not specified',
       TOTAL: m(p.total),
-      SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}: theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}`).join('\n'),
+      SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}${r.to > r.from ? " (each month)" : ""}: theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}`).join('\n'),
       NOTES: $('notes').value.trim()
     };
   }
