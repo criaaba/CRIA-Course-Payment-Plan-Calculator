@@ -11,11 +11,11 @@
 :root{color-scheme:light dark;--bg:light-dark(#F3F5FA,#11131B);--card:light-dark(#fff,#1A1D28);--ink:light-dark(#1D2233,#E9EBF2);--mute:light-dark(#5B6275,#A3A9BA);--line:light-dark(#DCE1EC,#2E3344);--mist:light-dark(#E4F1FA,#16293A);--lilac:light-dark(#F0E9F8,#272035);--blue:light-dark(#1A7EC2,#5BB2EA);--purple:light-dark(#7B4BB0,#B79AE0);--field:light-dark(#fff,#141722);--red:light-dark(#B3261E,#F2968E);--grad:linear-gradient(115deg,#1a72b8 0%,#4f5fa8 45%,#7B4BB0 75%,#9b3a9b 100%)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:Nunito,system-ui,sans-serif;font-weight:800;line-height:1.1}
-h1{font-size:clamp(26px,4.4vw,40px);margin:0 0 6px}
-h2{font-size:21px;margin:0 0 4px;color:var(--blue)}
-h3{font-size:17px;margin:18px 0 8px;font-weight:700}
+h1{font-size:clamp(24px,4vw,36px);margin:0 0 6px}
+h2{font-size:19px;margin:0 0 4px;color:var(--blue)}
+h3{font-size:16px;margin:18px 0 8px;font-weight:700}
 .top{background:var(--card);border-bottom:4px solid transparent;border-image:var(--grad) 1}
 header,main{max-width:1240px;margin:0 auto;padding:22px 20px 0}
 .top header{display:flex;align-items:center;gap:20px;padding-bottom:22px}
@@ -33,15 +33,15 @@ form{display:grid;gap:18px}
 .opts.wide{grid-template-columns:minmax(0,1fr)}
 .opt{position:relative;display:block;border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--field)}
 .opt input{position:absolute;opacity:0;pointer-events:none}
-.opt b{display:block;font-size:16px}
-.opt span{display:block;font-size:14px;color:var(--mute);line-height:1.4}
+.opt b{display:block;font-size:15px}
+.opt span{display:block;font-size:13px;color:var(--mute);line-height:1.4}
 .opt:has(input:checked){border-color:var(--purple);background:var(--lilac)}
 .opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips .opt{padding:10px 16px;min-height:44px}
 .note{background:var(--mist);border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 14px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-label.f{display:grid;gap:6px;font-size:14px;font-weight:700;align-content:start}
+label.f{display:grid;gap:6px;font-size:13px;font-weight:700;align-content:start}
 .full{grid-column:1/-1}
 select,input[type=text],input[type=email],input[type=tel],input[type=date],textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
 textarea{min-height:80px;resize:vertical}
@@ -51,13 +51,13 @@ button{font:inherit;font-weight:800;min-height:50px;padding:10px 20px;border-rad
 button:hover{filter:brightness(1.08)}
 .band{background:var(--grad);color:#fff;border-radius:14px;padding:24px}
 .band .lbl{font-size:15px;opacity:.95;font-weight:600}
-.big{font-size:clamp(38px,6.5vw,58px);margin:6px 0}
+.big{font-size:clamp(34px,6vw,52px);margin:6px 0}
 .band .sub{font-size:15px}
 .band .sup{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.35);font-size:15px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-bottom:1px solid var(--line);margin:18px 0}
 .figs div{padding:12px 12px 12px 0}
 .figs span{display:block;font-size:13px;color:var(--mute)}
-.figs b{font-size:22px;font-weight:800}
+.figs b{font-size:20px;font-weight:800}
 .tl{margin:6px 0 22px}
 .tl .row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px;font-size:14px}
 .tl .track{position:relative;height:30px;background:var(--bg);border-radius:8px}
@@ -88,7 +88,7 @@ td .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;bord
 .split div{padding:16px 0}
 .split div+div{border-left:1px solid var(--line);padding-left:20px}
 .split span{display:block;font-size:14px;color:var(--mute)}
-.split b{font-size:28px;font-weight:800}
+.split b{font-size:25px;font-weight:800}
 ul.pts{margin:14px 0 18px;padding-left:20px}
 ul.pts li{margin:4px 0}
 .review{background:light-dark(#FBF6EA,#2A2618);border-radius:12px;padding:14px 16px;margin:0 0 4px;font-size:15px}
@@ -116,18 +116,18 @@ button.ghost:hover{background:var(--lilac);filter:none}
 <main>
   <form id="f" class="card" novalidate>
     <section class="step">
-      <h2>1. Choose your course</h2>
+      <h2>1. Choose Your Course</h2>
       <label class="f">Course<select id="course"></select></label>
       <p class="hint" id="courseNote" style="margin:10px 0 0;font-size:15px"></p>
     </section>
 
     <section class="step">
-      <h2>2. Choose supervision</h2>
+      <h2>2. Choose Your Supervision Arrangement</h2>
       <p class="note"><b>Please note:</b> Theory/coursework and practical work can finish separately. The practical timeline depends on fieldwork progress and completion of required supervision.</p>
       <div class="fields">
         <label class="f full">Supervision arrangement<select id="sup">
-          <option value="cria">CRIA supervision</option>
-          <option value="own">I have an approved supervisor</option>
+          <option value="cria">I will be taking CRIA supervision</option>
+          <option value="own">I am opting for an external approved supervisor</option>
         </select></label>
         <label class="f full" id="startWrap">When will supervision begin?<select id="supStart"></select></label>
         <label class="f full" id="durWrap">Practical timeline<select id="dur"></select></label>
@@ -410,7 +410,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
       PHONE: $('phone').value.trim(),
       COURSE: p.c.id,
       PAYMENT: p.pay.title,
-      SUPERVISION: p.criaSup ? 'CRIA supervision' : 'I have an approved supervisor' + ($('supName').value.trim() ? ` (${$('supName').value.trim()})` : ''),
+      SUPERVISION: p.criaSup ? 'I will be taking CRIA supervision' : 'I am opting for an external approved supervisor' + ($('supName').value.trim() ? ` (${$('supName').value.trim()})` : ''),
       SUPDURATION: p.criaSup ? (p.dur ? `${p.dur} months` : 'One-off charge') : '',
       SUPSTART: p.criaSup ? p.supStartLabel : '',
       THEORYSTART: $('start').value ? fmtDate(parseDate($('start').value)) : 'Not specified',
