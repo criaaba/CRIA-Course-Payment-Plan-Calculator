@@ -221,7 +221,7 @@ ul.pts li{margin:4px 0}
       note: 'QASP-S and QBA share their first semester.',
       sup: {type: 'monthly', fee: 10000, durations: [20, 25, 30]},
       review: 'QBA supervision fees are a working estimate. Semester fees and periods are illustrative allocations for planning; CRIA confirms the final amounts and calendar dates. Practical completion depends on fieldwork progress and required supervision.',
-      supStarts: [[3, '3 months after theory starts'], [6, '6 months after theory starts'], [18, 'After the 18-month theory course']]
+      supStarts: [[0, 'Alongside theory'], [3, '3 months after theory starts'], [6, '6 months after theory starts'], [18, 'After the 18-month theory course']]
     }
   ];
   COURSES.forEach(c => { c.theoryMonths = c.semesters.reduce((a, b) => a + b, 0); });
