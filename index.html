@@ -152,6 +152,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
 button.dl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
 button.dl svg{width:18px;height:18px}
 .psum{display:none}
+.cal{display:none}
 @media print{.adm .calc{display:none}}
 .stamp{border:2px solid #7B4BB0;color:#7B4BB0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;margin:0 0 10px}
 @media print{
@@ -207,6 +208,22 @@ button.dl svg{width:18px;height:18px}
   .howpay h3{margin:0 0 3px;font-size:11px}
   .howpay ul{font-size:9.5px;padding-left:14px}
   .howpay li{margin:1px 0}
+  .cal{display:block;break-before:page}
+  .cal h2{margin:0 0 4px}
+  .calsub{font-size:9.5px;color:#6B7280;margin:0 0 8px}
+  .cal .selfck{font-weight:600;color:#6B7280;font-size:.8em}
+  .calnote{font-size:10px;color:#374151;margin:0 0 4px}
+  .cal table{font-size:10.5px}
+  .cal thead{display:table-header-group}
+  .cal th{padding:5px 8px;background:#F3F4F6;font-size:9.5px}
+  .cal td{padding:5px 8px;vertical-align:middle}
+  .cal td small{display:block;font-size:8.5px;color:#6B7280}
+  .cal td small.mark{color:#7B4BB0;font-weight:700}
+  .cal tr.mk td{background:#F6F1FB}
+  .cal .tick{width:34px;text-align:center}
+  .cal .box{display:inline-block;width:12px;height:12px;border:1.5px solid #7B4BB0;border-radius:3px}
+  .cal .dp{width:110px;border-bottom:1px solid #D9DDE5}
+  .cal tfoot td{border-top:2px solid #7B4BB0;border-bottom:0;padding-top:6px}
   #sched thead{display:table-header-group}
   #sched small.mn{display:inline;margin-left:6px}
   #sched small.mn::before{content:"· "}
@@ -370,6 +387,7 @@ button.dl svg{width:18px;height:18px}
 
     <p class="review" id="reviewBox"><b>For Planning &amp; CRIA Review</b><span id="review"></span></p>
     <p class="sample" id="sampleNote"></p>
+    <section class="cal" id="cal"></section>
     <button type="button" class="ghost dl" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download PDF</button>
     <p class="hint" id="dlNote" style="margin:8px 0 0;text-align:center">In the window that opens, choose “Save as PDF”.</p>
   </section>
@@ -575,7 +593,8 @@ button.dl svg{width:18px;height:18px}
     }
 
     const last = Math.max(th.length, sv.length) - 1;
-    const rows = [];
+    const rows = [], months = [];
+    for (let i = 0; i <= Math.max(last, c.theoryMonths); i++) months.push({i, t: th[i] || 0, s: sv[i] || 0, mark: marks[i] || ''});
     for (let i = 0; i <= Math.max(last, c.theoryMonths); i++) {
       const t = th[i] || 0, s = sv[i] || 0;
       const prev = rows[rows.length - 1];
@@ -623,7 +642,7 @@ button.dl svg{width:18px;height:18px}
     tl += `<div class="scale"><span>Enrolment</span><span>Month ${span}</span></div>`;
     $('tl').innerHTML = tl;
 
-    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, supTotal, pct: pct0, fee, discAmt, why: $('discWhy').value};
+    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, months, supTotal, pct: pct0, fee, discAmt, why: $('discWhy').value};
   }
 
   function answers() {
@@ -671,8 +690,8 @@ button.dl svg{width:18px;height:18px}
   let wasOpen = false, oldTitle = null;
   let printExpanded = null;
   window.addEventListener('beforeprint', () => {
-    // The PDF always lists every month, so instalments can be followed month by month.
-    if (printExpanded === null) { printExpanded = expanded; expanded = true; calc(); }
+    // Page 1 shows the grouped schedule; page 2 is a month-by-month payment calendar.
+    if (printExpanded === null) { printExpanded = expanded; expanded = false; calc(); }
     const p = plan;
     const items = [['Course', p.c.id], ['Payment Plan', p.pay.title],
       ['Supervision', p.criaSup ? 'CRIA Supervision' : 'External Approved Supervisor']];
@@ -697,6 +716,17 @@ button.dl svg{width:18px;height:18px}
         <div class="tot"><span>${p.criaSup ? 'Total Course Fees' : 'Total Coursework Fee'}</span><b>${m(p.total)}</b></div></div>` : '';
     $('psum').innerHTML = (stamp ? `<p class="stamp">${esc(stamp)}</p>` : '') + `<h2>${adm ? 'Approved Payment Plan' : 'Your Choices'}</h2><dl>` + items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') +
       `</dl>${fees}<p>${adm ? 'Prepared by CRIA on' : 'Estimate generated on'} ${esc(longDate(new Date()))}. ${adm ? 'CRIA confirms calendar dates.' : 'For planning only; CRIA confirms the final schedule.'}</p>`;
+    // Monthly Payment Calendar (page 2): one row per payment, to tick off.
+    const stC = adm ? startMonth() : null;
+    const due = p.months.filter(r => r.t + r.s);
+    const when = r => r.i === 0 ? 'Registration Fee<small>At enrolment</small>' : stC ? `${calMonth(stC, r.i, true)}<small>Month ${r.i}</small>` : `Month ${r.i}`;
+    $('cal').innerHTML = `<h2>Monthly Payment Calendar <span class="selfck">(Self-Check)</span></h2>
+      <p class="calnote">You can print this page and keep it for your reference and as a payment tracker. Tick each payment as you make it and note the date.</p>
+      <p class="calsub">${esc([adm ? nm : '', p.c.id, p.pay.title].filter(Boolean).join(' · '))}</p>
+      <table><thead><tr><th class="tick">Paid</th><th>Month</th><th class="n">Theory</th>${p.criaSup ? '<th class="n">Supervision</th>' : ''}<th class="n">Amount Due</th><th class="dp">Date Paid</th></tr></thead><tbody>` +
+      due.map(r => `<tr${r.mark ? ' class="mk"' : ''}><td class="tick"><span class="box"></span></td><td>${when(r)}${r.mark ? `<small class="mark">${esc(r.mark)}</small>` : ''}</td><td class="n">${r.t ? m(r.t) : '—'}</td>${p.criaSup ? `<td class="n">${r.s ? m(r.s) : '—'}</td>` : ''}<td class="n"><b>${m(r.t + r.s)}</b></td><td class="dp"></td></tr>`).join('') +
+      `</tbody><tfoot><tr><td></td><td><b>Total</b></td><td class="n">${m(p.fee)}</td>${p.criaSup ? `<td class="n">${m(p.supTotal)}</td>` : ''}<td class="n"><b>${m(p.total)}</b></td><td></td></tr></tfoot></table>
+      <p class="calsub">${due.length} payments in total, including the registration fee.</p>`;
     if (oldTitle === null) { wasOpen = excl.open; oldTitle = document.title; }
     excl.open = true;
     document.title = `CRIA Payment Plan - ${adm && nm ? nm + ' - ' : ''}${p.c.id} - ${p.pay.title}`;
