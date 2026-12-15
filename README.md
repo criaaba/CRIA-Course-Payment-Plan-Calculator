@@ -8,29 +8,34 @@
 
 ### Step 1: Make the Google Form
 
-Go to [forms.new](https://forms.new). Title it "CRIA Coursework Payment Plan Request". Add these 12 questions **in this order**, all of type **Short answer** except the two marked *Paragraph*:
+Go to [forms.new](https://forms.new). Title it "CRIA Coursework Payment Plan Request". Add these questions **in this order**. All are **Short answer** unless marked *Paragraph*.
+
+The learner fills in the first questions themselves. Make Full name and Email **Required**:
+
+| # | Question | Filled in by |
+| --- | --- | --- |
+| 1 | Full name | Learner |
+| 2 | Email | Learner |
+| 3 | Phone | Learner |
+
+The calculator fills in the rest:
 
 | # | Question | Placeholder for step 2 |
 | --- | --- | --- |
-| 1 | Full name | `NAME` |
-| 2 | Email | `EMAIL` |
-| 3 | Phone | `PHONE` |
 | 4 | Course | `COURSE` |
 | 5 | Payment option | `PAYMENT` |
 | 6 | Supervision arrangement | `SUPERVISION` |
 | 7 | Supervision duration | `SUPDURATION` |
 | 8 | Supervision start | `SUPSTART` |
-| 9 | Theory start date | `THEORYSTART` |
-| 10 | Total | `TOTAL` |
-| 11 | Payment schedule (*Paragraph*) | `SCHEDULE` |
-| 12 | Notes (*Paragraph*) | `NOTES` |
+| 9 | Total | `TOTAL` |
+| 10 | Payment schedule (*Paragraph*) | `SCHEDULE` |
 
-Optional: make Full name and Email **Required**.
+Optional: add a *Paragraph* question "Anything we should know?" for notes from the learner.
 
 ### Step 2: Get the pre-filled link and send it to me
 
 1. In the form editor, click the **⋮** (three dots, top right) → **Get pre-filled link**.
-2. Type the placeholder word from the table above as each question's answer.
+2. Leave name, email and phone blank. For questions 4–10, type the placeholder word from the table above as the answer.
 3. Click **Get link** → **Copy link**, and send the link to Claude, or paste it into `index.html` as `FORM_PREFILL_LINK`.
 
 ### Step 3: Connect the form to a Google Sheet

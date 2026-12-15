@@ -177,21 +177,10 @@ button.ghost:hover{background:var(--lilac);filter:none}
       <p class="hint" id="payDesc" style="margin:8px 0 0;font-size:13px"></p>
     </section>
 
-    <section class="step">
-      <h2>4. Your Details</h2>
-      <div class="fields">
-        <label class="f full">Full name<input id="name" type="text" maxlength="100" autocomplete="name"></label>
-        <label class="f">Email<input id="email" type="email" maxlength="200" autocomplete="email"></label>
-        <label class="f">Phone<input id="phone" type="tel" maxlength="40" autocomplete="tel"></label>
-        <label class="f">Preferred start date (optional)<input id="start" type="date"><span class="hint">CRIA confirms calendar dates</span></label>
-        <label class="f full">Anything we should know? (optional)<textarea id="notes" maxlength="1000"></textarea></label>
-      </div>
-    </section>
-
     <p class="err" id="err" role="alert"></p>
     <p class="ok" id="ok" hidden></p>
-    <button type="submit">Continue to send my request</button>
-    <p class="hint" style="margin:0">A request form opens with your choices already filled in. Check it and press Submit. Our accounts team will review it and email you the approved plan.</p>
+    <button type="submit">Continue to the request form</button>
+    <p class="hint" style="margin:0">A Google Form opens in a new tab with your choices and payment summary already filled in. Add your name and email, check the details and press Submit. Our accounts team will review it and email you the approved plan.</p>
   </form>
 
   <section class="card" aria-live="polite">
@@ -281,7 +270,8 @@ button.ghost:hover{background:var(--lilac);filter:none}
 
   /* ======================================================== */
 
-  const FIELDS = ['NAME', 'EMAIL', 'PHONE', 'COURSE', 'PAYMENT', 'SUPERVISION', 'SUPDURATION', 'SUPSTART', 'THEORYSTART', 'TOTAL', 'SCHEDULE', 'NOTES'];
+  // Name, email and phone are asked in the Google Form itself.
+  const FIELDS = ['COURSE', 'PAYMENT', 'SUPERVISION', 'SUPDURATION', 'SUPSTART', 'TOTAL', 'SCHEDULE'];
 
   const $ = id => document.getElementById(id);
   const rs = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR', maximumFractionDigits: 0});
@@ -289,8 +279,6 @@ button.ghost:hover{background:var(--lilac);filter:none}
   const esc = v => String(v).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
   const pad = x => String(x).padStart(2, '0');
   const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const parseDate = s => { const [y, mo, d] = s.split('-').map(Number); return new Date(y, mo - 1, d); };
-  const fmtDate = d => d.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
   const fmtMonth = d => d.toLocaleDateString('en-IN', {month: 'short', year: 'numeric'});
   const addMonths = (d0, n) => {
     const d = new Date(d0.getFullYear(), d0.getMonth() + n, 1);
@@ -334,7 +322,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
     $('durWrap').hidden = !criaSup || c.sup.type !== 'monthly';
     $('ownSup').hidden = criaSup;
 
-    const start = $('start').value ? parseDate($('start').value) : new Date();
+    const start = new Date();
     const reg = Math.min(c.registration, c.theoryFee);
 
     // Amounts per period: index 0 = registration, 1..N = month N of the course.
@@ -439,27 +427,16 @@ button.ghost:hover{background:var(--lilac);filter:none}
     plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows};
   }
 
-  function validate() {
-    if (!$('name').value.trim()) return ['name', 'Please enter your full name.'];
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim())) return ['email', 'Please enter a valid email address.'];
-    return null;
-  }
-
   function answers() {
     const p = plan;
     return {
-      NAME: $('name').value.trim(),
-      EMAIL: $('email').value.trim(),
-      PHONE: $('phone').value.trim(),
       COURSE: p.c.id,
       PAYMENT: p.pay.title,
       SUPERVISION: p.criaSup ? 'I will be taking CRIA supervision' : 'I am opting for an external approved supervisor' + ($('supName').value.trim() ? ` (${$('supName').value.trim()})` : ''),
       SUPDURATION: p.criaSup ? (p.dur ? `${p.dur} months` : 'One-off charge') : '',
       SUPSTART: p.criaSup ? p.supStartLabel : '',
-      THEORYSTART: $('start').value ? fmtDate(parseDate($('start').value)) : 'Not specified',
       TOTAL: m(p.total),
-      SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}${r.to > r.from ? " (each month)" : ""}${r.mark ? ` – ${r.mark}` : ""}: theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}`).join('\n'),
-      NOTES: $('notes').value.trim()
+      SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}${r.to > r.from ? " (each month)" : ""}${r.mark ? ` – ${r.mark}` : ""}: theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}`).join('\n')
     };
   }
 
@@ -476,8 +453,6 @@ button.ghost:hover{background:var(--lilac);filter:none}
   $('f').addEventListener('submit', e => {
     e.preventDefault();
     $('ok').hidden = true;
-    const bad = validate();
-    if (bad) { $('err').textContent = bad[1]; $(bad[0]).focus(); return; }
     $('err').textContent = '';
     if (!form) { $('err').textContent = 'The request form is not connected yet. Please contact our accounts team.'; return; }
     const a = answers();
@@ -501,7 +476,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
 
   // Start up.
   $('f').addEventListener('change', e => { if (e.target.id === 'course') onCourse(); else calc(); });
-  $('f').addEventListener('input', e => { if (e.target.id === 'start') calc(); $('err').textContent = ''; });
+  $('f').addEventListener('input', () => { $('err').textContent = ''; });
   onCourse();
 }
 </script>
