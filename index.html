@@ -4,58 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CRIA QABA Payment Plan Calculator</title>
-<meta name="claude:search" content="A learner payment plan calculator. Choose a course, deposit, number of instalments, frequency and start date to see the amount per payment and a dated schedule, then continue to a pre-filled request form. Clean white layout with a green results band.">
+<meta name="claude:search" content="A course payment plan calculator for ABAT, QASP-S and QBA. Learners choose a course, a coursework payment option (monthly, semester or full) and a supervision arrangement, and see their fees in rupees, a timeline of theory and supervision, and a dated payment schedule. Branded blue-to-purple design with option cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F3F5FA,#11131B);--card:light-dark(#fff,#1A1D28);--ink:light-dark(#1D2233,#E9EBF2);--mute:light-dark(#5B6275,#A3A9BA);--line:light-dark(#DCE1EC,#2E3344);--mist:light-dark(#E4F1FA,#16293A);--blue:light-dark(#1A7EC2,#5BB2EA);--purple:light-dark(#7B4BB0,#B79AE0);--field:light-dark(#fff,#141722);--red:light-dark(#B3261E,#F2968E);--grad:linear-gradient(115deg,#1a72b8 0%,#4f5fa8 45%,#7B4BB0 75%,#9b3a9b 100%)}
+:root{color-scheme:light dark;--bg:light-dark(#F3F5FA,#11131B);--card:light-dark(#fff,#1A1D28);--ink:light-dark(#1D2233,#E9EBF2);--mute:light-dark(#5B6275,#A3A9BA);--line:light-dark(#DCE1EC,#2E3344);--mist:light-dark(#E4F1FA,#16293A);--lilac:light-dark(#F0E9F8,#272035);--blue:light-dark(#1A7EC2,#5BB2EA);--purple:light-dark(#7B4BB0,#B79AE0);--field:light-dark(#fff,#141722);--red:light-dark(#B3261E,#F2968E);--grad:linear-gradient(115deg,#1a72b8 0%,#4f5fa8 45%,#7B4BB0 75%,#9b3a9b 100%)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:Lexend,system-ui,sans-serif;font-weight:600;line-height:1.1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Nunito,system-ui,sans-serif;font-weight:800;line-height:1.1}
 h1{font-size:clamp(26px,4.4vw,40px);margin:0 0 6px}
+h2{font-size:21px;margin:0 0 4px;color:var(--blue)}
+h3{font-size:17px;margin:18px 0 8px;font-weight:700}
 .top{background:var(--card);border-bottom:4px solid transparent;border-image:var(--grad) 1}
+header,main{max-width:1240px;margin:0 auto;padding:22px 20px 0}
 .top header{display:flex;align-items:center;gap:20px;padding-bottom:22px}
+header p{margin:0;color:var(--mute)}
 .logo{height:64px;width:auto;flex:none}
 @media(max-width:600px){.top header{flex-direction:column;align-items:flex-start;gap:12px}.logo{height:48px}}
-main>form,main>section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-main{margin-top:28px}
-h2{font-size:20px;margin:0 0 14px}
-header,main{max-width:1240px;margin:0 auto;padding:22px 20px 0}
-header p{margin:0;color:var(--mute)}
-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;padding-bottom:48px;align-items:start}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
-form{display:grid;gap:22px;align-content:start}
-
-fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-fieldset:first-of-type{border-top:0;padding-top:0}
-legend{font-family:Lexend,sans-serif;color:var(--blue);font-weight:600;font-size:18px;padding:0 0 4px}
-label{display:grid;gap:6px;font-size:14px;font-weight:500;align-content:start}
+main{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:24px;padding-bottom:48px;align-items:start;margin-top:28px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+form{display:grid;gap:18px}
+.step{border-top:1px solid var(--line);padding-top:18px}
+.step:first-child{border-top:0;padding-top:0}
+.step>p{margin:0 0 12px;color:var(--mute);font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opts.wide{grid-template-columns:minmax(0,1fr)}
+.opt{position:relative;display:block;border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--field)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt b{display:block;font-size:16px}
+.opt span{display:block;font-size:14px;color:var(--mute);line-height:1.4}
+.opt:has(input:checked){border-color:var(--purple);background:var(--lilac)}
+.opt:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .opt{padding:10px 16px;min-height:44px}
+.note{background:var(--mist);border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 14px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:700;align-content:start}
 .full{grid-column:1/-1}
-input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
+input[type=text],input[type=email],input[type=tel],input[type=date],textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
 textarea{min-height:80px;resize:vertical}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hint{font-size:13px;color:var(--mute);font-weight:400}
-button{font:inherit;font-weight:600;min-height:48px;padding:10px 20px;border-radius:8px;border:0;background:#7B4BB0;color:#fff;cursor:pointer}
+button{font:inherit;font-weight:800;min-height:50px;padding:10px 20px;border-radius:10px;border:0;background:#7B4BB0;color:#fff;cursor:pointer;width:100%}
 button:hover{filter:brightness(1.08)}
-.band{background:var(--grad);color:#fff;border-radius:14px;padding:26px 24px}
-.band .lbl{font-size:15px;opacity:.92}
-.big{font-size:clamp(40px,7vw,64px);margin:6px 0}
+.band{background:var(--grad);color:#fff;border-radius:14px;padding:24px}
+.band .lbl{font-size:15px;opacity:.95;font-weight:600}
+.big{font-size:clamp(38px,6.5vw,58px);margin:6px 0}
 .band .sub{font-size:15px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:22px 0}
-.figs div{padding:14px 12px 14px 0}
+.band .sup{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.35);font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-bottom:1px solid var(--line);margin:18px 0}
+.figs div{padding:12px 12px 12px 0}
 .figs span{display:block;font-size:13px;color:var(--mute)}
-.figs b{font-family:Lexend,sans-serif;color:var(--ink);font-size:22px;font-weight:600}
+.figs b{font-size:22px;font-weight:800}
+.tl{margin:6px 0 22px}
+.tl .row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px;font-size:14px}
+.tl .track{position:relative;height:30px;background:var(--bg);border-radius:8px}
+.tl .seg{position:absolute;top:0;bottom:0;border-radius:8px;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden}
+.tl .th{background:#1A7EC2}.tl .sv{background:#7B4BB0}
+.tl .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-left:106px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
-th{font-size:13px;color:var(--mute);font-weight:500}
-td.n,th.n{text-align:right}
-tr.dep td{background:var(--mist)}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:6px}
+.tag.th{background:var(--mist);color:var(--blue)}.tag.sv{background:var(--lilac);color:var(--purple)}
 .err{color:var(--red);font-size:15px;margin:0}
 .ok{background:var(--mist);border-radius:10px;padding:14px 16px;margin:0;font-size:15px}
+.sample{font-size:13px;color:var(--mute);margin:10px 0 0}
 [hidden]{display:none!important}
 .scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:13px}fieldset{grid-template-columns:minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}}
+@media(max-width:600px){.fields{grid-template-columns:minmax(0,1fr)}table{font-size:14px}}
 </style>
 </head>
 <body>
@@ -64,54 +84,83 @@ tr.dep td{background:var(--mist)}
   <img class="logo" src="cria-logo.png" alt="CRIA">
   <div>
     <h1>QABA Payment Plan Calculator</h1>
-    <p>Choose your course and the payment plan that suits you, then send it to our accounts team for approval.</p>
+    <p>Choose your course, how you'd like to pay and your supervision, then send it to our accounts team for approval.</p>
   </div>
 </header>
 </div>
 
 <main>
-  <form id="f" novalidate>
-    <fieldset>
-      <legend>Your details</legend>
-      <label class="full">Full name<input id="name" type="text" maxlength="100" autocomplete="name"></label>
-      <label>Email<input id="email" type="email" maxlength="200" autocomplete="email"></label>
-      <label>Phone<input id="phone" type="tel" maxlength="40" autocomplete="tel"></label>
-    </fieldset>
+  <form id="f" class="card" novalidate>
+    <section class="step">
+      <h2>1. Choose your course</h2>
+      <div class="opts" id="courseOpts"></div>
+    </section>
 
-    <fieldset>
-      <legend>Course</legend>
-      <label class="full">Course<select id="course"></select></label>
-    </fieldset>
+    <section class="step">
+      <h2>2. Choose payments (coursework)</h2>
+      <p>How you'd like to pay the theory/coursework fee.</p>
+      <div class="opts wide" id="payOpts"></div>
+    </section>
 
-    <fieldset>
-      <legend>Your preferred plan</legend>
-      <label>Deposit<input id="deposit" type="number" min="0" step="0.01" inputmode="decimal"><span class="hint" id="depHint"></span></label>
-      <label>Number of instalments<select id="instalments"></select></label>
-      <label>How often<select id="frequency"><option>Weekly</option><option>Fortnightly</option><option selected>Monthly</option></select></label>
-      <label>First instalment date<input id="start" type="date"></label>
-      <label class="full">Anything we should know? (optional)<textarea id="notes" maxlength="1000"></textarea></label>
-    </fieldset>
+    <section class="step">
+      <h2>3. Choose supervision</h2>
+      <p class="note">Theory/coursework and practical work can finish separately. The practical timeline depends on fieldwork progress and completion of required supervision.</p>
+      <h3>Supervision arrangement</h3>
+      <div class="opts" id="supOpts">
+        <label class="opt"><input type="radio" name="sup" value="cria" checked><b>CRIA supervision</b><span>Supervised by the CRIA team</span></label>
+        <label class="opt"><input type="radio" name="sup" value="own"><b>I have an approved supervisor</b><span>Your own approved supervisor</span></label>
+      </div>
+      <div id="criaSup">
+        <div id="durWrap">
+          <h3>Supervision duration</h3>
+          <div class="chips" id="durOpts"></div>
+        </div>
+        <p class="note" id="durTbc" hidden style="margin-top:14px">Our team will confirm the supervision duration and fees for ABAT with you.</p>
+        <h3>When will supervision begin?</h3>
+        <div class="opts wide" id="startOpts"></div>
+      </div>
+      <div id="ownSup" hidden>
+        <label class="f" style="margin-top:14px">Supervisor's name (optional)<input type="text" id="supName" maxlength="100"></label>
+      </div>
+    </section>
+
+    <section class="step">
+      <h2>4. Your details</h2>
+      <div class="fields">
+        <label class="f full">Full name<input id="name" type="text" maxlength="100" autocomplete="name"></label>
+        <label class="f">Email<input id="email" type="email" maxlength="200" autocomplete="email"></label>
+        <label class="f">Phone<input id="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+        <label class="f">Theory start date<input id="start" type="date"><span class="hint">Used to work out your due dates</span></label>
+        <label class="f full">Anything we should know? (optional)<textarea id="notes" maxlength="1000"></textarea></label>
+      </div>
+    </section>
 
     <p class="err" id="err" role="alert"></p>
     <p class="ok" id="ok" hidden></p>
     <button type="submit">Continue to send my request</button>
-    <p class="hint" style="margin:0">A request form opens with your plan already filled in. Check it and press Submit. Our accounts team will review it and email you the approved plan.</p>
+    <p class="hint" style="margin:0">A request form opens with your choices already filled in. Check it and press Submit. Our accounts team will review it and email you the approved plan.</p>
   </form>
 
-  <section aria-live="polite">
+  <section class="card" aria-live="polite">
     <div class="band">
-      <div class="lbl" id="bandLbl">Each instalment</div>
-      <div class="big" id="per">–</div>
+      <div class="lbl" id="bandLbl"></div>
+      <div class="big" id="per"></div>
       <div class="sub" id="bandSub"></div>
+      <div class="sup" id="bandSup"></div>
     </div>
     <div class="figs" id="figs"></div>
-    <h2>Your payment schedule</h2>
+
+    <h3 style="margin-top:0">Your timeline</h3>
+    <div class="tl" id="tl"></div>
+
+    <h3>Payment schedule</h3>
     <div class="scroll">
-      <table class="stack" id="sched">
-        <thead><tr><th>Payment</th><th>Due date</th><th class="n">Amount</th><th class="n">Balance left</th></tr></thead>
+      <table id="sched">
+        <thead><tr><th>Due</th><th>Payment</th><th class="n">Amount</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
+    <p class="sample" id="sampleNote">Fees shown are sample amounts until CRIA confirms the real fees.</p>
   </section>
 </main>
 
@@ -119,126 +168,182 @@ tr.dep td{background:var(--mist)}
 {
   /* ================= SETTINGS: edit these ================= */
 
-  // Courses learners can choose. Sample values: replace with the real ones.
+  // Fees are SAMPLE values (in rupees). Replace with the real ones.
   const COURSES = [
-    {name: 'Course A (sample)', fee: 3000, reg: 150, minDeposit: 300, maxInstalments: 6},
-    {name: 'Course B (sample)', fee: 4500, reg: 150, minDeposit: 500, maxInstalments: 9},
-    {name: 'Course C (sample)', fee: 6000, reg: 150, minDeposit: 750, maxInstalments: 12}
+    {
+      id: 'ABAT', theoryMonths: 3, semesterMonths: 3, theoryFee: 30000,
+      pay: {semester: {title: 'Payment by course completion', desc: 'Pay the balance by the relevant completion deadline'}},
+      supDurations: [],           // not confirmed yet
+      supMonthlyFee: 0,
+      supStarts: [[0, 'Alongside theory'], [1, '1 month after theory starts'], [3, 'After the 3-month theory course']]
+    },
+    {
+      id: 'QASP-S', theoryMonths: 12, semesterMonths: 6, theoryFee: 120000,
+      supDurations: [10, 12, 15, 20, 25, 30],
+      supMonthlyFee: 5000,
+      supStarts: [[0, 'Alongside theory'], [3, '3 months after theory starts'], [6, '6 months after theory starts'], [12, 'After the 12-month theory course']]
+    },
+    {
+      id: 'QBA', theoryMonths: 18, semesterMonths: 6, theoryFee: 180000,
+      supDurations: [20, 25, 30],
+      supMonthlyFee: 6000,
+      supStarts: [[3, '3 months after theory starts'], [6, '6 months after theory starts'], [18, 'After the 18-month theory course']]
+    }
   ];
-  const CURRENCY = 'AUD';
-  const TAX_PCT = 0;            // e.g. 10 for 10% GST on (course fee + registration fee)
-  const MAX_START_DAYS = 60;    // latest first instalment, in days from today
+  const FEES_ARE_SAMPLES = true;
 
-  // The Google Form the plan is sent to. Paste the form's pre-filled link here
-  // (see README). Leave empty until the form exists.
+  const PAY_OPTIONS = {
+    monthly: {title: 'Monthly instalments', desc: 'Clear fees by course or semester completion'},
+    semester: {title: 'Semester payments', desc: 'Pay the balance by the relevant completion deadline'},
+    full: {title: 'Full theory payment', desc: 'Clear the theory/coursework fee at registration'}
+  };
+
+  // The Google Form the plan is sent to (pre-filled link). Connected later.
   const FORM_PREFILL_LINK = '';
 
   /* ======================================================== */
 
-  // Placeholder answers used when making the pre-filled link, in this order.
-  const FIELDS = ['NAME', 'EMAIL', 'PHONE', 'COURSE', 'TOTAL', 'DEPOSIT', 'INSTALMENTS', 'FREQUENCY', 'AMOUNT', 'FIRSTDATE', 'SCHEDULE', 'NOTES'];
+  const FIELDS = ['NAME', 'EMAIL', 'PHONE', 'COURSE', 'PAYMENT', 'SUPERVISION', 'SUPDURATION', 'SUPSTART', 'THEORYSTART', 'TOTAL', 'SCHEDULE', 'NOTES'];
 
   const $ = id => document.getElementById(id);
-  const money = new Intl.NumberFormat(undefined, {style: 'currency', currency: CURRENCY});
-  const m = c => money.format(c / 100);
-  const cents = x => Math.round((parseFloat(x) || 0) * 100);
+  const rs = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR', maximumFractionDigits: 0});
+  const m = x => rs.format(x);
   const esc = v => String(v).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
   const pad = x => String(x).padStart(2, '0');
   const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const parseDate = s => { const [y, mo, d] = s.split('-').map(Number); return new Date(y, mo - 1, d); };
-  const fmtDate = d => d.toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'});
-  const addPeriod = (d0, i, f) => {
-    if (f === 'Weekly') return new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 7 * i);
-    if (f === 'Fortnightly') return new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 14 * i);
-    const d = new Date(d0.getFullYear(), d0.getMonth() + i, 1);
+  const fmtDate = d => d.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
+  const addMonths = (d0, n) => {
+    const d = new Date(d0.getFullYear(), d0.getMonth() + n, 1);
     d.setDate(Math.min(d0.getDate(), new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
     return d;
   };
+  const split = (total, n) => { const each = Math.floor(total / n); return Array.from({length: n}, (_, i) => i === n - 1 ? total - each * (n - 1) : each); };
+  const radio = name => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
+  const optHtml = (name, value, title, desc, checked) =>
+    `<label class="opt"><input type="radio" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''}><b>${esc(title)}</b>${desc ? `<span>${esc(desc)}</span>` : ''}</label>`;
 
-  // Map placeholder answers in the pre-filled link to the form's entry ids.
-  const form = (() => {
-    if (!FORM_PREFILL_LINK) return null;
-    try {
-      const u = new URL(FORM_PREFILL_LINK);
-      const map = {};
-      u.searchParams.forEach((v, k) => { if (k.startsWith('entry.')) map[v.trim().toUpperCase()] = k; });
-      return {base: u.origin + u.pathname.replace(/\/(viewform|formResponse)$/, '') + '/viewform', map};
-    } catch (e) { return null; }
-  })();
+  const course = () => COURSES.find(c => c.id === radio('course'));
+  const payInfo = (c, k) => Object.assign({}, PAY_OPTIONS[k], (c.pay || {})[k] || {});
 
-  const course = () => COURSES[+$('course').value];
-  let plan = null;
+  $('courseOpts').innerHTML = COURSES.map((c, i) =>
+    optHtml('course', c.id, c.id, `${c.theoryMonths}-month theory`, i === 0)).join('');
 
   function onCourse() {
     const c = course();
-    const total = totalOf(c);
-    const minDep = Math.min(cents(c.minDeposit), total);
-    $('deposit').min = (minDep / 100).toFixed(2);
-    $('deposit').value = (minDep / 100).toFixed(2);
-    $('depHint').textContent = minDep > 0 ? `Minimum ${m(minDep)}` : 'No deposit required';
-    const prev = +$('instalments').value || Math.min(6, c.maxInstalments);
-    $('instalments').innerHTML = Array.from({length: c.maxInstalments}, (_, i) => `<option>${i + 1}</option>`).join('');
-    $('instalments').value = String(Math.min(prev, c.maxInstalments));
+    const pay = radio('pay') || 'monthly';
+    $('payOpts').innerHTML = Object.keys(PAY_OPTIONS).map(k => {
+      const p = payInfo(c, k);
+      return optHtml('pay', k, p.title, p.desc, k === pay);
+    }).join('');
+    const dur = +radio('dur');
+    $('durOpts').innerHTML = c.supDurations.map((d, i) =>
+      `<label class="opt"><input type="radio" name="dur" value="${d}"${(dur ? d === dur : i === 0) ? ' checked' : ''}><b>${d} months</b></label>`).join('');
+    if (c.supDurations.length && !radio('dur')) document.querySelector('input[name="dur"]').checked = true;
+    $('durWrap').hidden = !c.supDurations.length;
+    $('durTbc').hidden = !!c.supDurations.length;
+    $('startOpts').innerHTML = c.supStarts.map(([off, label], i) => optHtml('supStart', off, label, '', i === 0)).join('');
     calc();
   }
 
-  function totalOf(c) {
-    const net = cents(c.fee) + cents(c.reg);
-    return net + Math.round(net * TAX_PCT / 100);
-  }
+  let plan = null;
 
   function calc() {
     const c = course();
-    const fee = cents(c.fee), reg = cents(c.reg);
-    const tax = Math.round((fee + reg) * TAX_PCT / 100);
-    const total = fee + reg + tax;
-    const dep = Math.max(0, Math.min(cents($('deposit').value), total));
-    const rest = total - dep;
-    const n = Math.max(1, +$('instalments').value || 1);
-    const f = $('frequency').value;
-    const each = Math.floor(rest / n);
-    const last = rest - each * (n - 1);
-    const start = $('start').value ? parseDate($('start').value) : new Date();
+    const payKey = radio('pay');
+    const pay = payInfo(c, payKey);
+    const criaSup = radio('sup') === 'cria';
+    $('criaSup').hidden = !criaSup;
+    $('ownSup').hidden = criaSup;
 
+    const start = $('start').value ? parseDate($('start').value) : new Date();
     const rows = [];
-    let bal = total;
-    if (dep > 0) { bal -= dep; rows.push({label: 'Deposit', date: 'On enrolment', amt: dep, bal, dep: true}); }
-    for (let i = 0; i < n; i++) {
-      const a = i === n - 1 ? last : each;
-      bal -= a;
-      rows.push({label: `Instalment ${i + 1} of ${n}`, date: fmtDate(addPeriod(start, i, f)), amt: a, bal});
+
+    // Theory / coursework
+    let theoryLbl, theoryBig, theorySub;
+    if (payKey === 'monthly') {
+      const n = c.theoryMonths;
+      split(c.theoryFee, n).forEach((a, i) => rows.push({d: addMonths(start, i), t: 'th', label: `Instalment ${i + 1} of ${n}`, a}));
+      theoryLbl = 'Coursework: each monthly instalment';
+      theoryBig = m(Math.floor(c.theoryFee / n));
+      theorySub = `${n} monthly payments from ${fmtDate(start)} to ${fmtDate(addMonths(start, n - 1))}`;
+    } else if (payKey === 'semester') {
+      const n = Math.max(1, Math.round(c.theoryMonths / c.semesterMonths));
+      const parts = split(c.theoryFee, n);
+      parts.forEach((a, i) => {
+        const due = addMonths(start, c.semesterMonths * (i + 1));
+        rows.push({d: due, t: 'th', label: n > 1 ? `Semester ${i + 1} of ${n} – due by semester completion` : 'Due by course completion', a});
+      });
+      theoryLbl = n > 1 ? 'Coursework: each semester payment' : 'Coursework: pay by course completion';
+      theoryBig = m(parts[0]);
+      theorySub = n > 1
+        ? `${n} payments, each due by the end of its semester (first by ${fmtDate(addMonths(start, c.semesterMonths))})`
+        : `Due by course completion on ${fmtDate(addMonths(start, c.theoryMonths))}`;
+    } else {
+      rows.push({d: start, t: 'th', label: 'Full theory/coursework fee', a: c.theoryFee, reg: true});
+      theoryLbl = 'Coursework: full payment at registration';
+      theoryBig = m(c.theoryFee);
+      theorySub = `Paid once at registration`;
     }
 
-    $('bandLbl').textContent = `Each ${f.toLowerCase()} instalment`;
-    $('per').textContent = m(each);
-    $('bandSub').textContent = `${n} ${f.toLowerCase()} payment${n > 1 ? 's' : ''} from ${fmtDate(start)} to ${fmtDate(addPeriod(start, n - 1, f))}` +
-      (last !== each ? ` (last one ${m(last)})` : '');
+    // Supervision
+    let supText = '', supTotal = 0, supStartOff = null, dur = 0, supStartLabel = '';
+    if (criaSup) {
+      supStartOff = +radio('supStart');
+      supStartLabel = (c.supStarts.find(s => s[0] === supStartOff) || [, ''])[1];
+      dur = +radio('dur') || 0;
+      const sStart = addMonths(start, supStartOff);
+      if (dur && c.supMonthlyFee) {
+        supTotal = c.supMonthlyFee * dur;
+        for (let i = 0; i < dur; i++) rows.push({d: addMonths(sStart, i), t: 'sv', label: `Month ${i + 1} of ${dur}`, a: c.supMonthlyFee});
+        supText = `CRIA supervision: ${m(c.supMonthlyFee)} a month for ${dur} months, from ${fmtDate(sStart)}`;
+      } else {
+        supText = `CRIA supervision from ${fmtDate(sStart)}. Duration and fees to be confirmed by our team.`;
+      }
+    } else {
+      supText = 'Supervision: with your own approved supervisor (no CRIA supervision fee)';
+    }
+
+    rows.sort((a, b) => a.d - b.d || (a.t === 'th' ? -1 : 1));
+    const total = c.theoryFee + supTotal;
+
+    $('bandLbl').textContent = theoryLbl;
+    $('per').textContent = theoryBig;
+    $('bandSub').textContent = theorySub;
+    $('bandSup').textContent = supText;
 
     $('figs').innerHTML = [
-      ['Course fee', m(fee)],
-      reg ? ['Registration fee', m(reg)] : null,
-      tax ? [`Tax (${TAX_PCT}%)`, m(tax)] : null,
-      ['Total payable', m(total)],
-      ['Deposit', m(dep)],
-      ['Paid by instalments', m(rest)]
-    ].filter(Boolean).map(([l, v]) => `<div><span>${esc(l)}</span><b>${v}</b></div>`).join('');
+      ['Course', c.id],
+      ['Theory/coursework fee', m(c.theoryFee)],
+      criaSup && supTotal ? ['CRIA supervision fee', m(supTotal)] : null,
+      ['Total', m(total)]
+    ].filter(Boolean).map(([l, v]) => `<div><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('');
+
+    // Timeline
+    const supEnd = criaSup && dur ? supStartOff + dur : 0;
+    const span = Math.max(c.theoryMonths, supEnd, criaSup ? supStartOff + 1 : 0);
+    const pct = x => (x / span * 100).toFixed(2) + '%';
+    let tl = `<div class="row"><span>Theory</span><div class="track"><div class="seg th" style="left:0;width:${pct(c.theoryMonths)}">${c.theoryMonths} months</div></div></div>`;
+    if (criaSup) {
+      tl += dur
+        ? `<div class="row"><span>Supervision</span><div class="track"><div class="seg sv" style="left:${pct(supStartOff)};width:${pct(dur)}">${dur} months</div></div></div>`
+        : `<div class="row"><span>Supervision</span><div class="track"><div class="seg sv" style="left:${pct(supStartOff)};right:0;opacity:.55">Starts month ${supStartOff + 1}</div></div></div>`;
+    }
+    tl += `<div class="scale"><span>${fmtDate(start)}</span><span>${fmtDate(addMonths(start, span))}</span></div>`;
+    $('tl').innerHTML = tl;
 
     $('sched').tBodies[0].innerHTML = rows.map(r =>
-      `<tr class="${r.dep ? 'dep' : ''}"><td data-l="Payment">${r.label}</td><td data-l="Due date">${r.date}</td><td class="n" data-l="Amount">${m(r.amt)}</td><td class="n" data-l="Balance left">${m(r.bal)}</td></tr>`).join('');
+      `<tr><td>${r.reg ? 'At registration' : fmtDate(r.d)}</td><td><span class="tag ${r.t}">${r.t === 'th' ? 'Coursework' : 'Supervision'}</span>${esc(r.label)}</td><td class="n">${m(r.a)}</td></tr>`).join('')
+      + `<tr><td></td><td><b>Total</b></td><td class="n"><b>${m(total)}</b></td></tr>`;
+    $('sampleNote').hidden = !FEES_ARE_SAMPLES;
 
-    plan = {course: c.name, total, dep, n, f, each, last, start, rows};
+    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows};
   }
 
   function validate() {
-    const c = course(), total = totalOf(c);
     if (!$('name').value.trim()) return ['name', 'Please enter your full name.'];
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim())) return ['email', 'Please enter a valid email address.'];
-    const dep = cents($('deposit').value), minDep = Math.min(cents(c.minDeposit), total);
-    if (dep < minDep) return ['deposit', `The minimum deposit for this course is ${m(minDep)}.`];
-    if (dep > total) return ['deposit', 'The deposit cannot be more than the total payable.'];
-    if (!$('start').value) return ['start', 'Please choose the date of your first instalment.'];
-    if ($('start').value < $('start').min) return ['start', 'The first instalment date cannot be in the past.'];
-    if ($('start').value > $('start').max) return ['start', `The first instalment must be within ${MAX_START_DAYS} days from today.`];
+    if (!$('start').value) return ['start', 'Please choose your theory start date.'];
     return null;
   }
 
@@ -248,17 +353,27 @@ tr.dep td{background:var(--mist)}
       NAME: $('name').value.trim(),
       EMAIL: $('email').value.trim(),
       PHONE: $('phone').value.trim(),
-      COURSE: p.course,
+      COURSE: p.c.id,
+      PAYMENT: p.pay.title,
+      SUPERVISION: p.criaSup ? 'CRIA supervision' : 'I have an approved supervisor' + ($('supName').value.trim() ? ` (${$('supName').value.trim()})` : ''),
+      SUPDURATION: p.criaSup ? (p.dur ? `${p.dur} months` : 'To be confirmed') : '',
+      SUPSTART: p.criaSup ? p.supStartLabel : '',
+      THEORYSTART: fmtDate(p.start),
       TOTAL: m(p.total),
-      DEPOSIT: m(p.dep),
-      INSTALMENTS: String(p.n),
-      FREQUENCY: p.f,
-      AMOUNT: m(p.each) + (p.last !== p.each ? ` (last ${m(p.last)})` : ''),
-      FIRSTDATE: fmtDate(p.start),
-      SCHEDULE: p.rows.map(r => `${r.label} – ${r.date} – ${m(r.amt)}`).join('\n'),
+      SCHEDULE: p.rows.map(r => `${r.reg ? 'At registration' : fmtDate(r.d)} – ${r.t === 'th' ? 'Coursework' : 'Supervision'}: ${r.label} – ${m(r.a)}`).join('\n'),
       NOTES: $('notes').value.trim()
     };
   }
+
+  const form = (() => {
+    if (!FORM_PREFILL_LINK) return null;
+    try {
+      const u = new URL(FORM_PREFILL_LINK);
+      const map = {};
+      u.searchParams.forEach((v, k) => { if (k.startsWith('entry.')) map[v.trim().toUpperCase()] = k; });
+      return {base: u.origin + u.pathname.replace(/\/(viewform|formResponse)$/, '') + '/viewform', map};
+    } catch (e) { return null; }
+  })();
 
   $('f').addEventListener('submit', e => {
     e.preventDefault();
@@ -279,15 +394,11 @@ tr.dep td{background:var(--mist)}
       : `Please <a href="${esc(url)}" target="_blank" rel="noopener">open your request form</a>, check the details and press <b>Submit</b>.`;
   });
 
-  // Start up.
-  $('course').innerHTML = COURSES.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join('');
-  const today = new Date();
-  $('start').min = ymd(today);
-  $('start').max = ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() + MAX_START_DAYS));
-  $('start').value = ymd(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7));
-  $('course').addEventListener('change', onCourse);
-  $('f').addEventListener('input', e => { if (e.target.id !== 'course') calc(); $('err').textContent = ''; });
-  $('f').addEventListener('change', e => { if (e.target.id !== 'course') calc(); });
+  // Start up: default theory start is the 1st of next month.
+  const t = new Date();
+  $('start').value = ymd(new Date(t.getFullYear(), t.getMonth() + 1, 1));
+  $('f').addEventListener('change', e => { if (e.target.name === 'course') onCourse(); else calc(); });
+  $('f').addEventListener('input', e => { if (e.target.id === 'start') calc(); $('err').textContent = ''; });
   onCourse();
 }
 </script>

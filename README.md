@@ -1,6 +1,6 @@
 # CRIA QABA Payment Plan Calculator
 
-1. The learner opens the calculator page, picks a course and sets up their plan (deposit, number of instalments, how often, start date). They see their instalment amount and payment schedule straight away.
+1. The learner opens the calculator page and chooses their course (ABAT, QASP-S or QBA), how to pay the coursework fee (monthly, semester or full) and their supervision. They see their fees in rupees, a timeline and a payment schedule straight away.
 2. They click **Continue to send my request**. A **Google Form opens already filled in** with their details and plan. They check it and press **Submit**.
 3. The answers land in a **Google Sheet**. The accounts team reviews each request there, marks it Approved or Declined, and emails the learner their plan.
 
@@ -10,28 +10,27 @@
 
 Go to [forms.new](https://forms.new). Title it "CRIA QABA Payment Plan Request". Add these 12 questions **in this order**, all of type **Short answer** except the two marked *Paragraph*:
 
-| # | Question | Type |
+| # | Question | Placeholder for step 2 |
 | --- | --- | --- |
-| 1 | Full name | Short answer |
-| 2 | Email | Short answer |
-| 3 | Phone | Short answer |
-| 4 | Course | Short answer |
-| 5 | Total payable | Short answer |
-| 6 | Deposit | Short answer |
-| 7 | Number of instalments | Short answer |
-| 8 | Frequency | Short answer |
-| 9 | Instalment amount | Short answer |
-| 10 | First instalment date | Short answer |
-| 11 | Payment schedule | *Paragraph* |
-| 12 | Notes | *Paragraph* |
+| 1 | Full name | `NAME` |
+| 2 | Email | `EMAIL` |
+| 3 | Phone | `PHONE` |
+| 4 | Course | `COURSE` |
+| 5 | Payment option | `PAYMENT` |
+| 6 | Supervision arrangement | `SUPERVISION` |
+| 7 | Supervision duration | `SUPDURATION` |
+| 8 | Supervision start | `SUPSTART` |
+| 9 | Theory start date | `THEORYSTART` |
+| 10 | Total | `TOTAL` |
+| 11 | Payment schedule (*Paragraph*) | `SCHEDULE` |
+| 12 | Notes (*Paragraph*) | `NOTES` |
 
 Optional: make Full name and Email **Required**.
 
 ### Step 2: Get the pre-filled link and send it to me
 
 1. In the form editor, click the **⋮** (three dots, top right) → **Get pre-filled link**.
-2. Type these exact placeholder words as the answers, one per question:
-   `NAME`, `EMAIL`, `PHONE`, `COURSE`, `TOTAL`, `DEPOSIT`, `INSTALMENTS`, `FREQUENCY`, `AMOUNT`, `FIRSTDATE`, `SCHEDULE`, `NOTES`
+2. Type the placeholder word from the table above as each question's answer.
 3. Click **Get link** → **Copy link**, and send the link to Claude, or paste it into `index.html` as `FORM_PREFILL_LINK`.
 
 ### Step 3: Connect the form to a Google Sheet
@@ -48,7 +47,7 @@ The calculator is the single file `index.html`. The free way to host it is **Git
 
 ## Changing courses and fees
 
-Edit the `COURSES` list near the top of the script in `index.html`. Each course has a name, fee, registration fee, minimum deposit and maximum number of instalments. `TAX_PCT` and `CURRENCY` are just below it.
+Edit the `COURSES` list near the top of the script in `index.html`. Each course has its theory length, semester length, theory fee, supervision durations, monthly supervision fee and supervision start options. Set `FEES_ARE_SAMPLES` to `false` once the real fees are in.
 
 ## Advanced option (not needed)
 
