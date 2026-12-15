@@ -126,9 +126,10 @@ button.ghost:hover{background:var(--lilac);filter:none}
 .admin{border:2px dashed var(--purple);border-radius:12px;padding:14px 16px;background:var(--lilac)}
 .admin h2{color:var(--purple)}
 .admin .fields{margin-top:12px}
-.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
-.presets button{min-height:44px;padding:8px 10px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:13px;font-weight:700;line-height:1.25;text-align:left}
-.presets button b{display:block;color:var(--purple);font-size:15px}
+.presets{display:grid;grid-template-columns:repeat(4,minmax(86px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px}
+.presets button{min-height:44px;padding:6px 8px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:12.5px;font-weight:700;line-height:1.2;text-align:left;white-space:nowrap;width:auto}
+.presets button b{display:block;color:var(--purple);font-size:14px}
+@media(max-width:480px){.presets{grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}.presets button{white-space:normal;padding:6px 4px;font-size:11px;overflow-wrap:normal}.presets button b{font-size:12.5px;white-space:nowrap}}
 .presets button:hover{border-color:var(--purple);filter:none}
 .presets button[aria-pressed=true]{border-color:var(--purple);background:var(--lilac)}
 .pctwrap{position:relative}.pctwrap input{-moz-appearance:textfield}.pctwrap input::-webkit-inner-spin-button,.pctwrap input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.pctwrap input{padding-right:36px}.pctwrap span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:700}
