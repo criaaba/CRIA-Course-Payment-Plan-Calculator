@@ -79,7 +79,8 @@ td .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;bord
 #sched th{background:var(--bg);padding:12px 10px}
 #sched td{padding:12px 10px}
 #sched td.n:last-child,#sched th.n:last-child{font-weight:800}
-#sched small{display:block;font-size:12px;color:var(--mute)}
+#sched small{display:block;font-size:12px;color:var(--purple);font-weight:700}
+#sched tr.mk td{background:var(--lilac)}
 #sched td.z{color:var(--mute)}
 .totbox{background:var(--grad);color:#fff;border-radius:14px;padding:22px 24px;margin:20px 0 0}
 .totbox .lbl{font-size:15px;font-weight:600;opacity:.95}
@@ -303,6 +304,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
     const th = [], sv = [];
     const add = (arr, i, a) => { arr[i] = (arr[i] || 0) + a; };
     const pts = [];
+    const marks = []; // milestone text shown under a month, e.g. 'Semester 1 theory balance cleared'
 
     // Split the theory fee across semesters; registration counts towards semester 1.
     const ns = c.semesters.length;
@@ -324,7 +326,10 @@ button.ghost:hover{background:var(--lilac);filter:none}
         const lo = Math.min(...all), hi = Math.max(...all);
         pts.push(`Theory monthly payments: ${lo === hi ? m(lo) : `${m(lo)}–${m(hi)}`}.`);
       } else {
-        sems.forEach(x => add(th, x.end, x.due));
+        sems.forEach((x, k) => {
+          add(th, x.end, x.due);
+          marks[x.end] = ns > 1 ? `Semester ${k + 1} theory balance cleared` : 'Theory balance cleared';
+        });
         pts.push(ns > 1 ? `Clear each semester's theory balance by the end of that semester (months ${sems.map(x => x.end).join(', ')}).`
                         : 'Clear the theory balance by course completion.');
       }
@@ -356,8 +361,8 @@ button.ghost:hover{background:var(--lilac);filter:none}
       const t = th[i] || 0, s = sv[i] || 0;
       const prev = rows[rows.length - 1];
       // Group consecutive months with the same amounts, e.g. "Months 1–2".
-      if (!expanded && i > 1 && prev.t === t && prev.s === s) { prev.to = i; prev.label = `Months ${prev.from}–${i}`; continue; }
-      rows.push({i, from: i, to: i, t, s, label: i === 0 ? 'Registration' : `Month ${i}`});
+      if (!expanded && i > 1 && prev.t === t && prev.s === s && !marks[i] && !prev.mark) { prev.to = i; prev.label = `Months ${prev.from}–${i}`; continue; }
+      rows.push({i, from: i, to: i, t, s, mark: marks[i] || '', label: i === 0 ? 'Registration' : `Month ${i}`});
     }
     // Only offer the button when some months are grouped.
     $('expand').hidden = !expanded && !rows.some(r => r.to > r.from);
@@ -367,7 +372,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
 
     $('pill').textContent = c.id;
     $('sched').tBodies[0].innerHTML = rows.map(r =>
-      `<tr><td>${r.label}</td><td class="n${r.t ? '' : ' z'}">${cell(r.t)}</td><td class="n${r.s ? '' : ' z'}">${supCell(r)}</td><td class="n">${m(r.t + r.s)}</td></tr>`).join('');
+      `<tr${r.mark ? ' class="mk"' : ''}><td>${r.label}${r.mark ? `<small>${esc(r.mark)}</small>` : ''}</td><td class="n${r.t ? '' : ' z'}">${cell(r.t)}</td><td class="n${r.s ? '' : ' z'}">${supCell(r)}</td><td class="n">${m(r.t + r.s)}</td></tr>`).join('');
 
     $('total').textContent = m(total);
     $('totalLbl').textContent = criaSup ? 'Total estimated course fees' : 'Theory fee only';
@@ -415,7 +420,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
       SUPSTART: p.criaSup ? p.supStartLabel : '',
       THEORYSTART: $('start').value ? fmtDate(parseDate($('start').value)) : 'Not specified',
       TOTAL: m(p.total),
-      SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}${r.to > r.from ? " (each month)" : ""}: theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}`).join('\n'),
+      SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}${r.to > r.from ? " (each month)" : ""}${r.mark ? ` – ${r.mark}` : ""}: theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}`).join('\n'),
       NOTES: $('notes').value.trim()
     };
   }
