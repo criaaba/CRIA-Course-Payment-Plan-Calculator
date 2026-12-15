@@ -1,46 +1,47 @@
 # CRIA Coursework Payment Plan Calculator
 
 1. The learner opens the calculator page and chooses their course (ABAT, QASP-S or QBA), how to pay the coursework fee (monthly, semester or full) and their supervision. They see their fees in rupees, a timeline and a payment schedule straight away.
-2. They click **Continue to send my request**. A **Google Form opens already filled in** with their details and plan. They check it and press **Submit**.
+2. They click **Continue to the Request Form**. A **Google Form opens already filled in** with their details and plan. They check it and press **Submit**.
 3. The answers land in a **Google Sheet**. The accounts team reviews each request there, marks it Approved or Declined, and emails the learner their plan.
 
 ## Setup (once)
 
-### Step 1: Make the Google Form
+### Steps 1–3: Make the Google Form and Sheet (one click)
 
-Go to [forms.new](https://forms.new). Title it "CRIA Coursework Payment Plan Request". Add these questions **in this order**. All are **Short answer** unless marked *Paragraph*.
+The script `apps-script/CreateForm.gs` builds the form, the response Sheet and the pre-filled link for you:
 
-The learner fills in the first questions themselves. Make Full name and Email **Required**:
+1. Go to [script.google.com](https://script.google.com) and click **New project**.
+2. Delete what is in the editor, paste the whole of `apps-script/CreateForm.gs`, and click **Save** (the disk icon).
+3. In the toolbar, make sure **createPaymentPlanForm** is selected, then click **Run**.
+4. Google asks for permission the first time: **Review permissions** → choose your account → **Advanced** → **Go to Untitled project (unsafe)** → **Allow**. ("Unsafe" only means Google hasn't reviewed your own script.)
+5. When the log says *Execution completed*, open Google Drive. You'll find:
+   - the form **CRIA Coursework Payment Plan Request**
+   - the Sheet **CRIA Payment Plan Requests**, with **Status** (Pending / Approved / Declined / Replaced), **Discount** and **Notes from accounts** columns for the accounts team, and a **Setup links** tab
+6. In the Setup links tab, copy the **PRE-FILLED LINK** and send it to Claude, or paste it into `index.html` as `FORM_PREFILL_LINK`.
+
+What the form asks:
 
 | # | Question | Filled in by |
 | --- | --- | --- |
-| 1 | Full name | Learner |
-| 2 | Email | Learner |
-| 3 | Phone | Learner |
+| 1 | Full name (required) | Learner |
+| 2 | Email (required, checked) | Learner |
+| 3 | Cell number (required) | Learner |
+| 4 | Course | Calculator (`COURSE`) |
+| 5 | Payment plan | Calculator (`PAYMENT`) |
+| 6 | Supervision arrangement | Calculator (`SUPERVISION`) |
+| 7 | Supervision duration | Calculator (`SUPDURATION`) |
+| 8 | Supervision start | Calculator (`SUPSTART`) |
+| 9 | Total estimated course fees | Calculator (`TOTAL`) |
+| 10 | Payment schedule (*Paragraph*) | Calculator (`SCHEDULE`) |
+| 11 | Anything we should know? (optional, *Paragraph*) | Learner |
 
-The calculator fills in the rest:
+You can change the form's wording, colours and header image afterwards in the form editor. Don't change the questions' order or type, and if you add questions, add them at the end.
 
-| # | Question | Placeholder for step 2 |
-| --- | --- | --- |
-| 4 | Course | `COURSE` |
-| 5 | Payment option | `PAYMENT` |
-| 6 | Supervision arrangement | `SUPERVISION` |
-| 7 | Supervision duration | `SUPDURATION` |
-| 8 | Supervision start | `SUPSTART` |
-| 9 | Total | `TOTAL` |
-| 10 | Payment schedule (*Paragraph*) | `SCHEDULE` |
+<details><summary>Making the form by hand instead</summary>
 
-Optional: add a *Paragraph* question "Anything we should know?" for notes from the learner.
+Create the questions above at [forms.new](https://forms.new) (all *Short answer* unless marked *Paragraph*). Then click **⋮ → Get pre-filled link**, leave questions 1–3 and 11 blank, type the placeholder word (for example `COURSE`) as the answer to questions 4–10, and click **Get link → Copy link**. Finally, in **Responses → Link to Sheets**, create a new spreadsheet and add **Status** and **Discount** columns.
 
-### Step 2: Get the pre-filled link and send it to me
-
-1. In the form editor, click the **⋮** (three dots, top right) → **Get pre-filled link**.
-2. Leave name, email and phone blank. For questions 4–10, type the placeholder word from the table above as the answer.
-3. Click **Get link** → **Copy link**, and send the link to Claude, or paste it into `index.html` as `FORM_PREFILL_LINK`.
-
-### Step 3: Connect the form to a Google Sheet
-
-In the form, open the **Responses** tab → **Link to Sheets** → **Create a new spreadsheet**. In that sheet, add a column called **Status** (Pending / Approved / Declined) for the accounts team.
+</details>
 
 ### Step 4: Put the calculator page online
 
