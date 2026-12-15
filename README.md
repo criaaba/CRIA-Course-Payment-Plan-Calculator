@@ -63,6 +63,6 @@ Edit the `COURSES` list near the top of the script in `index.html`. Each course 
 
 ## Admin view (coursework discounts)
 
-Add `#admin` to the end of the calculator link (for example `…/index.html#admin`) to open the internal view. It shows a dashed **Admin: Coursework Discount** box where staff enter a discount (0–60%) and a reason. The discount reduces the coursework (theory) fee only; the registration fee and supervision stay the same. The discounted schedule, PDF and request form all use the reduced fee, and the form's Discount answer records the percentage, amount and reason for the accounts team.
+Add `#admin` to the end of the calculator link (for example `…/index.html#admin`) to open the internal view. It shows a dashed **Admin: Coursework Discount** box where staff enter a discount (0–60%) and a reason. Guide buttons fill in the usual rates (Early Bird 5%, Pair Discount 10%, Group Discount for 3 or more 15%, CRIA Employee 30–60%); staff can still type any percentage. The discount reduces the coursework (theory) fee only; the registration fee and supervision stay the same. The discounted schedule, PDF and request form all use the reduced fee, and the form's Discount answer records the percentage, amount and reason for the accounts team.
 
 The admin view is hidden from learners but not secret: anyone who learns the link can open it. Every request is still reviewed by the accounts team before it is approved.

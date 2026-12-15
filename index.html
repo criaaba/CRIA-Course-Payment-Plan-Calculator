@@ -125,7 +125,12 @@ button.ghost:hover{background:var(--lilac);filter:none}
 .adminbar{background:#3B2A55;color:#fff;font-size:14px;font-weight:700;text-align:center;padding:8px 16px}
 .admin{border:2px dashed var(--purple);border-radius:12px;padding:14px 16px;background:var(--lilac)}
 .admin h2{color:var(--purple)}
-.admin .fields{margin-top:10px}
+.admin .fields{margin-top:12px}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.presets button{min-height:44px;padding:8px 10px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:13px;font-weight:700;line-height:1.25;text-align:left}
+.presets button b{display:block;color:var(--purple);font-size:15px}
+.presets button:hover{border-color:var(--purple);filter:none}
+.presets button[aria-pressed=true]{border-color:var(--purple);background:var(--lilac)}
 .pctwrap{position:relative}.pctwrap input{-moz-appearance:textfield}.pctwrap input::-webkit-inner-spin-button,.pctwrap input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.pctwrap input{padding-right:36px}.pctwrap span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:700}
 .was{display:block;font-size:13px;color:var(--mute);font-weight:600;text-decoration:line-through}
 button.dl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
@@ -209,9 +214,16 @@ button.dl svg{width:18px;height:18px}
     <section class="step admin" id="adminBox" hidden>
       <h2>Admin: Coursework Discount</h2>
       <p class="hint" style="margin:0">Applies to the coursework (theory) fee only. The registration fee and supervision stay the same.</p>
+      <p class="hint" style="margin:10px 0 6px;font-weight:700;color:var(--ink)">Guide: tap one to fill it in, then adjust if needed</p>
+      <div class="presets" id="presets">
+        <button type="button" data-pct="5" data-why="Early Bird">Early Bird<b>5%</b></button>
+        <button type="button" data-pct="10" data-why="Pair Discount">Pair Discount<b>10%</b></button>
+        <button type="button" data-pct="15" data-why="Group Discount (3 or More)">Group (3+)<b>15%</b></button>
+        <button type="button" data-pct="30" data-why="CRIA Employee">CRIA Employee<b>30–60%</b></button>
+      </div>
       <div class="fields">
-        <label class="f">Discount on Coursework<span class="pctwrap"><input id="disc" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="0"><span>%</span></span><span class="hint">Between 5% and 60%</span></label>
-        <label class="f">Reason<select id="discWhy"><option>Approved Concession</option><option>CRIA Employee</option><option>Scholarship</option><option>Other</option></select></label>
+        <label class="f">Discount on Coursework<span class="pctwrap"><input id="disc" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="0"><span>%</span></span><span class="hint" id="discHint">Between 5% and 60%</span></label>
+        <label class="f">Reason<select id="discWhy"><option>Early Bird</option><option>Pair Discount</option><option>Group Discount (3 or More)</option><option>CRIA Employee</option><option>Approved Concession</option><option>Scholarship</option><option>Other</option></select></label>
       </div>
     </section>
 
@@ -559,6 +571,24 @@ button.dl svg{width:18px;height:18px}
   $('f').addEventListener('change', e => { if (e.target.id === 'course') onCourse(); else calc(); });
   $('f').addEventListener('input', e => { if (e.target.id === 'disc') calc(); $('err').textContent = ''; });
   window.addEventListener('hashchange', calc);
+  // Discount guide: fills in the usual % and reason; staff can still type any value.
+  const RANGE = {'CRIA Employee': [30, 60]};
+  const syncPresets = () => {
+    const v = +$('disc').value || 0, why = $('discWhy').value;
+    document.querySelectorAll('#presets button').forEach(b => {
+      const r = RANGE[b.dataset.why];
+      b.setAttribute('aria-pressed', String(b.dataset.why === why && (r ? v >= r[0] && v <= r[1] : v === +b.dataset.pct)));
+    });
+    const r = RANGE[why];
+    $('discHint').textContent = r && v && (v < r[0] || v > r[1]) ? `Usual range for ${why}: ${r[0]}–${r[1]}%` : 'Between 5% and 60%';
+  };
+  $('presets').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $('disc').value = b.dataset.pct; $('discWhy').value = b.dataset.why;
+    calc(); syncPresets();
+    if (RANGE[b.dataset.why]) { $('disc').focus(); $('disc').select(); }
+  });
+  ['input', 'change'].forEach(ev => { $('disc').addEventListener(ev, syncPresets); $('discWhy').addEventListener(ev, syncPresets); });
   onCourse();
 }
 </script>
