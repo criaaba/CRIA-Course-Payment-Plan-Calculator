@@ -34,6 +34,7 @@ What the form asks:
 | 9 | Total estimated course fees | Calculator (`TOTAL`) |
 | 10 | Payment schedule (*Paragraph*) | Calculator (`SCHEDULE`) |
 | 11 | Anything we should know? (optional, *Paragraph*) | Learner |
+| 12 | Are you a current CRIA employee? (*Multiple choice*, required; options exactly `Yes, I Am a Current CRIA Employee` and `No`) | Calculator (pick the Yes option when making the pre-filled link) |
 
 You can change the form's wording, colours and header image afterwards in the form editor. Don't change the questions' order or type, and if you add questions, add them at the end.
 

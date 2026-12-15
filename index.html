@@ -138,12 +138,15 @@ button.ghost:hover{background:var(--lilac);filter:none}
 .seg button small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
 .seg button[aria-checked=true]{background:#7B4BB0;color:#fff}.seg button[aria-checked=true] small{color:#EDE4F7}
 .seg button:hover{filter:none}
+.emp{margin-top:16px}.emp .elab{display:block;font-size:13px;font-weight:700}.emp .seg{max-width:320px}
+.emp.need .seg{border:2px solid var(--red)}
 .pmsg{font-size:13px;border-radius:8px;padding:8px 12px;margin-top:8px;background:var(--card);border:1px solid var(--line)}
 .pmsg b{display:block}.pmsg.warn{border-color:#C98A12;background:light-dark(#FFF7E6,#2A2412)}
 .pmsg ul{margin:4px 0 0;padding-left:18px}
 .pmsg.ok{border-color:#2E9E5B;background:light-dark(#EAF7EF,#12291C)}
 .pmsg .ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;margin-right:6px;font-size:11px;color:#fff;background:#2E9E5B;vertical-align:-3px}
 .pmsg.warn .ic{background:#C98A12}
+.pmsg .pnote{margin:6px 0 0;padding:6px 10px;border-radius:6px;background:light-dark(#F3ECFA,#2A2036);color:var(--ink);font-weight:700}
 .fromSheet{border:2px solid #2E9E5B!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%232E9E5B'/%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-size:18px!important;background-position:right 12px center!important;padding-right:40px!important}
 .needSheet{border:2px solid #C98A12!important}
 .needStart{border:2px solid var(--red)!important}
@@ -307,6 +310,13 @@ button.mcopy.wide{justify-self:start}
       <h2>1. Choose Your Course</h2>
       <select id="course" aria-label="Course"></select>
       <p class="hint" id="courseNote" style="margin:8px 0 0;font-size:13px"></p>
+      <div class="emp" id="empWrap">
+        <span class="elab" id="empL">Are You a Current CRIA Employee?</span>
+        <div class="seg" id="emp" role="radiogroup" aria-labelledby="empL">
+          <button type="button" role="radio" aria-checked="false" id="empYes">Yes</button>
+          <button type="button" role="radio" aria-checked="false" id="empNo">No</button>
+        </div>
+      </div>
     </section>
 
     <section class="step">
@@ -470,7 +480,10 @@ button.mcopy.wide{justify-self:start}
   /* ======================================================== */
 
   // Name, email and phone are asked in the Google Form itself.
-  const FIELDS = ['COURSE', 'PAYMENT', 'SUPERVISION', 'SUPDURATION', 'SUPSTART', 'TOTAL', 'SCHEDULE'];
+  const FIELDS = ['COURSE', 'PAYMENT', 'SUPERVISION', 'SUPDURATION', 'SUPSTART', 'TOTAL', 'SCHEDULE', 'EMPLOYEE'];
+  // "Are you a current CRIA employee?" The Yes wording must match the Form's option exactly.
+  const EMP_YES = 'Yes, I Am a Current CRIA Employee', EMP_NO = 'No';
+  let employee = ''; // 'yes' | 'no' | '' (not answered)
 
   const $ = id => document.getElementById(id);
   const rs = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR', maximumFractionDigits: 0});
@@ -682,6 +695,7 @@ button.mcopy.wide{justify-self:start}
       SUPDURATION: p.criaSup ? (p.dur ? `${p.dur} Months` : 'One-Off Charge') : '',
       SUPSTART: p.criaSup ? p.supStartLabel : '',
       TOTAL: m(p.total),
+      EMPLOYEE: employee === 'yes' ? EMP_YES : employee === 'no' ? EMP_NO : '',
       SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}${r.to > r.from ? " (each month)" : ""}${r.mark ? ` – ${r.mark}` : ""}: ${p.criaSup ? `theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}` : `theory ${m(r.t)}`}`).join('\n') + (p.criaSup ? '' : '\nSupervision: external supervisor, not included')
     };
   }
@@ -692,6 +706,8 @@ button.mcopy.wide{justify-self:start}
       const u = new URL(FORM_PREFILL_LINK);
       const map = {};
       u.searchParams.forEach((v, k) => { if (k.startsWith('entry.')) map[v.trim().toUpperCase()] = k; });
+      // The employee question is multiple choice: its pre-filled answer is the Yes option, not a placeholder word.
+      if (!map.EMPLOYEE) { const y = Object.keys(map).find(x => /CRIA EMPLOYEE/.test(x)); if (y) map.EMPLOYEE = map[y]; }
       return {base: u.origin + u.pathname.replace(/\/(viewform|formResponse)$/, '') + '/viewform', map};
     } catch (e) { return null; }
   })();
@@ -700,6 +716,12 @@ button.mcopy.wide{justify-self:start}
     e.preventDefault();
     $('ok').hidden = true;
     $('err').textContent = '';
+    if (!employee) {
+      $('empWrap').classList.add('need');
+      $('err').textContent = 'Please answer “Are You a Current CRIA Employee?” in step 1.';
+      $('empWrap').scrollIntoView({behavior: 'smooth', block: 'center'}); $('empYes').focus({preventScroll: true});
+      return;
+    }
     if (!form) { $('err').textContent = 'The request form is not connected yet. Please contact our accounts team.'; return; }
     const a = answers();
     const q = new URLSearchParams({usp: 'pp_url'});
@@ -876,7 +898,7 @@ CRIA Accounts Team`;
     const cells = parseRow(text), got = [], miss = [];
     if (cells.length < 3) { showPaste(['That doesn’t look like a whole row. Select the row number in the Sheet, copy, and paste again.'], [], true); return; }
     // A new learner: clear the last one's discount so it isn't carried over by mistake.
-    $('disc').value = ''; $('validTo').value = ''; $('discWhy').selectedIndex = 0; $('supName').value = ''; syncPresets();
+    $('disc').value = ''; $('validTo').value = ''; $('discWhy').selectedIndex = 0; $('supName').value = ''; setEmployee(''); syncPresets();
     const used = new Set();
     // Skip the form's Timestamp cell so it isn't mistaken for anything else.
     const ts = cells.find(x => dateRe.test(x));
@@ -910,6 +932,14 @@ CRIA Accounts Team`;
     if (em) { $('lEmail').value = em; got.splice(1, 0, 'Email'); } else miss.push('Email');
     const ph = find(v => /^[+\d\s()-]{6,}$/.test(v) && v.replace(/\D/g, '').length >= 7);
     if (ph) { $('lPhone').value = ph; got.splice(2, 0, 'Cell number'); } else { $('lPhone').value = ''; miss.push('Cell number'); }
+    // CRIA employee? Only the Yes answer is matched by its words; a lone "No" counts as not an employee.
+    const notes = [];
+    const emp = find(v => /current cria employee/i.test(v));
+    if (emp) {
+      setEmployee('yes'); got.push('CRIA employee');
+      $('discWhy').value = 'CRIA Employee'; syncPresets();
+      notes.push('CRIA employee: type the agreed CRIA Employee discount (30–60%) under Coursework Discount.');
+    } else if (find(v => /^no$/i.test(v))) { setEmployee('no'); got.push('CRIA employee'); }
     calc();
     // Check against the total the learner saw (before any discount).
     const tot = cells.find(v => /^₹\s?[\d,]+$/.test(v));
@@ -918,13 +948,13 @@ CRIA Accounts Team`;
       const theirs = +tot.replace(/[^\d]/g, ''), ours = plan.total + plan.discAmt;
       if (theirs !== ours) warn.push(`The request’s total was ${m(theirs)}, but these choices give ${m(ours)} before any discount. Check the choices above.`);
     }
-    showPaste(got, miss, false, warn);
+    showPaste(got, miss, false, warn, notes);
   }
   // Green tick on each field the pasted row filled in; it goes when staff change that field by hand.
-  const FIELD_OF = {'Course': 'course', 'Supervision': 'sup', 'Supervision start': 'supStart', 'Practical timeline': 'dur', 'Payment plan': 'pay', 'Supervisor name': 'supName', 'Full name': 'lName', 'Email': 'lEmail', 'Cell number': 'lPhone'};
+  const FIELD_OF = {'Course': 'course', 'Supervision': 'sup', 'Supervision start': 'supStart', 'Practical timeline': 'dur', 'Payment plan': 'pay', 'CRIA employee': 'emp', 'Supervisor name': 'supName', 'Full name': 'lName', 'Email': 'lEmail', 'Cell number': 'lPhone'};
   const clearTicks = () => document.querySelectorAll('.fromSheet,.needSheet').forEach(x => x.classList.remove('fromSheet', 'needSheet'));
   Object.values(FIELD_OF).forEach(id => { const unmark = () => $(id).classList.remove('fromSheet', 'needSheet'); $(id).addEventListener('input', unmark); $(id).addEventListener('change', () => { unmark(); if (id === 'course') ['sup', 'supStart', 'dur', 'pay'].forEach(k => $(k).classList.remove('fromSheet')); }); });
-  function showPaste(got, miss, bad, warn = []) {
+  function showPaste(got, miss, bad, warn = [], notes = []) {
     const el = $('pasteMsg'); el.hidden = false;
     clearTicks();
     if (!bad) { got.forEach(g => FIELD_OF[g] && $(FIELD_OF[g]).classList.add('fromSheet')); miss.forEach(g => FIELD_OF[g] && $(FIELD_OF[g]).classList.add('needSheet')); }
@@ -934,9 +964,23 @@ CRIA Accounts Team`;
       (ok ? `<b><span class="ic" aria-hidden="true">✓</span>All Details Filled In From the Sheet</b>${esc(got.join(', '))}. Ticked fields below came from the row.` :
       `<b><span class="ic" aria-hidden="true">!</span>Filled in: ${esc(got.join(', ') || 'nothing')}</b>`) +
       (miss.length ? `Not found, please set by hand: ${esc(miss.join(', '))}` : '') +
-      (warn.length ? `<ul>${warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '');
+      (warn.length ? `<ul>${warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '') +
+      notes.map(n => `<p class="pnote">${esc(n)}</p>`).join('');
   }
   // Two ways to add the learner: paste their Sheet row, or type the details (e.g. a CRIA employee with no request).
+  const setEmployee = v => {
+    employee = v;
+    $('empYes').setAttribute('aria-checked', String(v === 'yes'));
+    $('empNo').setAttribute('aria-checked', String(v === 'no'));
+    $('empWrap').classList.remove('need');
+  };
+  ['empYes', 'empNo'].forEach(id => $(id).addEventListener('click', () => {
+    setEmployee(id === 'empYes' ? 'yes' : 'no');
+    $('emp').classList.remove('fromSheet');
+    $('err').textContent = '';
+    // In the accounts view, a CRIA employee's discount reason is set ready; the % is still typed.
+    if (isAdmin() && employee === 'yes' && !$('disc').value) { $('discWhy').value = 'CRIA Employee'; syncPresets(); }
+  }));
   const setMode = manual => {
     $('modeSheet').setAttribute('aria-checked', String(!manual));
     $('modeManual').setAttribute('aria-checked', String(manual));
