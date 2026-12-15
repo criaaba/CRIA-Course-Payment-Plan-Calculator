@@ -49,7 +49,7 @@ The calculator is the single file `index.html`. The free way to host it is **Git
 
 1. GitHub Pages is free only for public repositories. Go to the repository's **Settings → General → Danger Zone → Change visibility → Public**. The code has no passwords or private data in it.
 2. **Settings → Pages**: under *Branch* choose `main` and `/ (root)`, then click **Save**.
-3. After a minute, the page is live at `https://prachicria.github.io/CRIA-QABA-Payment-Plan-Calculator/`. Send that link to learners or put it on your website.
+3. After a minute, the page is live at `https://prachicria.github.io/CRIA-Course-Payment-Plan-Calculator/`. Send that link to learners or put it on your website.
 
 ## Changing courses and fees
 
