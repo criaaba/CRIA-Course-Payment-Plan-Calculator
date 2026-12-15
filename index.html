@@ -227,7 +227,8 @@ button.ghost:hover{background:var(--lilac);filter:none}
   // semesters: number of months in each theory semester (they add up to the theory length).
   //   The theory fee is split equally across semesters (rounded, last one adjusted).
   // sup.type: 'once' = one supervision charge paid when supervision starts,
-  //           'monthly' = monthly fee for the chosen practical timeline.
+  //           'monthly' = a fixed supervision total (fee) spread evenly over the chosen
+  //           practical timeline (rounded down each month, last month adjusted).
   const COURSES = [
     {
       id: 'ABAT', semesters: [3], theoryFee: 44000, registration: 15000, sample: false,
@@ -240,13 +241,13 @@ button.ghost:hover{background:var(--lilac);filter:none}
     {
       id: 'QASP-S', semesters: [3, 4, 5], theoryFee: 215000, registration: 25000, sample: false,
       note: 'QASP-S and QBA share their first semester.',
-      sup: {type: 'monthly', fee: 13000, durations: [10, 12, 15, 20, 25, 30]},
+      sup: {type: 'monthly', fee: 130000, durations: [10, 12, 15, 20, 25, 30]},
       supStarts: [[0, 'Alongside Theory'], [3, '3 Months After Theory Starts'], [6, '6 Months After Theory Starts'], [12, 'After the 12-Month Theory Course']]
     },
     {
       id: 'QBA', semesters: [3, 5, 5, 5], theoryFee: 265000, registration: 25000, sample: false,
       note: 'QASP-S and QBA share their first semester.',
-      sup: {type: 'monthly', fee: 10000, durations: [20, 25, 30]},
+      sup: {type: 'monthly', fee: 250000, durations: [20, 25, 30]},
       review: 'QBA supervision fees are a working estimate. Semester fees and periods are illustrative allocations for planning; CRIA confirms the final amounts and calendar dates. Practical completion depends on fieldwork progress and required supervision.',
       supStarts: [[0, 'Alongside Theory'], [3, '3 Months After Theory Starts'], [6, '6 Months After Theory Starts'], [18, 'After the 18-Month Theory Course']]
     }
@@ -367,9 +368,11 @@ button.ghost:hover{background:var(--lilac);filter:none}
         pts.push(['Supervision', `${m(c.sup.fee)} working total · paid once when supervision starts`]);
       } else {
         dur = +$('dur').value || c.sup.durations[0];
-        supTotal = c.sup.fee * dur;
-        for (let i = 0; i < dur; i++) add(sv, off + 1 + i, c.sup.fee);
-        pts.push(['Supervision', `${m(c.sup.fee)} a month × ${dur} months${off ? ` · from month ${off + 1}` : ''}`]);
+        supTotal = c.sup.fee;
+        const parts = split(c.sup.fee, dur);
+        parts.forEach((a, i) => add(sv, off + 1 + i, a));
+        const lo = Math.min(...parts), hi = Math.max(...parts);
+        pts.push(['Supervision', `${m(c.sup.fee)} total over ${dur} months · ${lo === hi ? m(lo) : `${m(lo)}–${m(hi)}`} a month${off ? ` · from month ${off + 1}` : ''}`]);
         pts.push(['Timeline', `Practical payments end around month ${off + dur} · theory lasts ${c.theoryMonths} months`]);
       }
     } else {
