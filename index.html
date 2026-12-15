@@ -159,6 +159,15 @@ select.fromSheet{background-position:right 34px center!important;padding-right:6
 .was{display:block;font-size:13px;color:var(--mute);font-weight:600;text-decoration:line-through}
 button.dl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
 button.dl svg{width:18px;height:18px}
+.dlrow{display:flex;gap:12px}.dlrow[hidden]{display:none}.dlrow button.dl{flex:1}
+.mailbox{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:grid;gap:12px}
+.mailbox[hidden]{display:none}
+.mailok{margin:0;font-size:14px;font-weight:700;color:#2E9E5B}
+.mailbox .mrow{display:flex;gap:8px}
+.mailbox textarea,.mailbox input{font-weight:400}.mailbox textarea{font-size:14px;line-height:1.5}
+button.mcopy{width:auto;min-height:44px;padding:8px 16px;background:var(--purple);color:#fff;border:0;border-radius:8px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+button.mcopy.wide{justify-self:start}
+@media print{.dlrow,.mailbox,#dlNote{display:none!important}}
 .psum{display:none}
 .cal{display:none}
 @media print{.adm .calc{display:none}}
@@ -396,8 +405,19 @@ button.dl svg{width:18px;height:18px}
     <p class="review" id="reviewBox"><b>For Planning &amp; CRIA Review</b><span id="review"></span></p>
     <p class="sample" id="sampleNote"></p>
     <section class="cal" id="cal"></section>
+    <div class="dlrow" id="dlRow">
     <button type="button" class="ghost dl" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download PDF</button>
+    <button type="button" class="ghost dl" id="mailBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>Copy Email</button>
+    </div>
     <p class="hint" id="dlNote" style="margin:8px 0 0;text-align:center">In the window that opens, choose “Save as PDF”.</p>
+    <section class="mailbox" id="mailBox" hidden aria-label="Email to the learner">
+      <p class="mailok" id="mailOk" role="status"></p>
+      <label class="f">To<span class="mrow"><input id="mailTo" type="text" readonly><button type="button" class="mcopy" data-copy="mailTo">Copy</button></span></label>
+      <label class="f">Subject<span class="mrow"><input id="mailSubj" type="text"><button type="button" class="mcopy" data-copy="mailSubj">Copy</button></span></label>
+      <label class="f">Message<textarea id="mailBody" rows="21"></textarea></label>
+      <button type="button" class="mcopy wide" data-copy="mailBody">Copy Message</button>
+      <p class="hint">In Gmail: New email → paste To, Subject and Message → attach the PDF → Send. You can edit the subject and message here before copying.</p>
+    </section>
   </section>
 </main>
 
@@ -526,7 +546,7 @@ button.dl svg{width:18px;height:18px}
     $('howPay').hidden = !adm;
     $('exclT').textContent = adm ? 'Not Included in These Fees' : "What's Outside This Estimate?";
     $('go').hidden = $('goHint').hidden = adm;
-    $('dl').hidden = $('dlNote').hidden = !adm;
+    $('dlRow').hidden = $('dlNote').hidden = !adm; if (!adm) $('mailBox').hidden = true;
     const pct0 = discPct();
     const fee = Math.round(c.theoryFee * (100 - pct0) / 100);
     const discAmt = c.theoryFee - fee;
@@ -749,17 +769,78 @@ button.dl svg{width:18px;height:18px}
     $('startHint').classList.remove('bad'); $('startHint').textContent = START_HINT;
     $('dlNote').classList.remove('bad'); $('dlNote').textContent = DL_NOTE;
   };
-  $('dl').addEventListener('click', () => {
-    if (!startMonth()) {
+  const needStart = () => {
+    if (startMonth()) return false;
+    {
       ['sMonth', 'sYear'].forEach(id => { if (!$(id).value) $(id).classList.add('needStart'); });
       $('startHint').classList.add('bad'); $('startHint').textContent = 'Choose the month and year the payments start, then download the PDF.';
       $('dlNote').classList.add('bad'); $('dlNote').textContent = 'Set “Payment Cycle Starts” at the top first.';
       $('sMonth').scrollIntoView({behavior: 'smooth', block: 'center'}); $((!$('sMonth').value ? 'sMonth' : 'sYear')).focus({preventScroll: true});
-      return;
+      return true;
     }
+  };
+  $('dl').addEventListener('click', () => {
+    if (needStart()) return;
     startOk();
     try { window.print(); } catch (e) {}
     if (window.self !== window.top) $('dlNote').textContent = 'If no window opened, open the calculator in its own browser tab and try again.';
+  });
+
+  // Copy Email: a ready-written email to send with the PDF. Accounts can edit it before copying.
+  function buildEmail() {
+    const p = plan, st = startMonth(), nm = $('lName').value.trim(), first = nm.split(/\s+/)[0] || 'there';
+    const due = p.months.filter(r => r.t + r.s), last = due.at(-1);
+    const sup = p.criaSup ? (p.dur ? `CRIA Supervision, ${p.dur} months` : 'CRIA Supervision') : 'External approved supervisor (not included in these fees)';
+    const lines = [
+      `Payment plan: ${p.pay.title}`,
+      `Supervision: ${sup}`,
+      `${p.criaSup ? 'Total course fees' : 'Total coursework fee'}: ${m(p.total)}` + (p.pct ? ` (includes a ${p.pct}% ${p.why} discount on the coursework fee)` : ''),
+      `First payment: ${m(due[0].t + due[0].s)}, due at enrolment`,
+      due.length > 2 ? `Payments run from ${calMonth(st, due[1].i, true)} to ${calMonth(st, last.i, true)} (${due.length} payments in total)` : due.length === 2 ? `Second and final payment: ${m(last.t + last.s)} in ${calMonth(st, last.i, true)}` : 'This is a single payment'
+    ];
+    if (validTo()) lines.push(`This offer is valid until ${validTo()}`);
+    const subject = `Your Approved CRIA Payment Plan – ${p.c.id}`;
+    const body = `Dear ${first},
+
+Thank you for your payment plan request. We're happy to confirm your approved payment plan for ${p.c.id}. The full plan is attached as a PDF.
+
+Your plan at a glance:
+${lines.map(l => '• ' + l).join('\n')}
+
+Page 2 of the PDF is a Monthly Payment Calendar. You can print it and tick off each payment as you make it.
+
+To pay, please follow the How to Pay steps in the PDF, and pay only into CRIA's official account. After each payment, reply to this email with your receipt or a screenshot.
+
+If you have any questions, or if anything doesn't look right, just reply to this email.
+
+Warm regards,
+CRIA Accounts Team`;
+    return {subject, body};
+  }
+  const copyText = async (text, el) => {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) { try { el.focus(); el.select(); return document.execCommand('copy'); } catch (e2) { return false; } }
+  };
+  $('mailBtn').addEventListener('click', async () => {
+    if (needStart()) return;
+    startOk();
+    const {subject, body} = buildEmail();
+    $('mailTo').value = $('lEmail').value.trim();
+    $('mailSubj').value = subject; $('mailBody').value = body;
+    $('mailBox').hidden = false;
+    const ok = await copyText(body, $('mailBody'));
+    $('mailOk').textContent = ok ? '✓ Message copied. Paste it into a new email and attach the PDF.' : 'Select the message below and copy it (Ctrl+C / ⌘C).';
+    $('mailBox').scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+  // The email goes out of date when the plan changes, so close it.
+  document.addEventListener('change', e => { if (!e.target.closest('#mailBox')) $('mailBox').hidden = true; });
+  document.addEventListener('click', e => { if (e.target.closest('#presets button')) $('mailBox').hidden = true; });
+  $('disc').addEventListener('input', () => { $('mailBox').hidden = true; });
+  $('mailBox').addEventListener('click', async e => {
+    const b = e.target.closest('button.mcopy'); if (!b) return;
+    const el = $(b.dataset.copy), ok = await copyText(el.value, el);
+    const label = b.textContent; b.textContent = ok ? 'Copied ✓' : 'Press Ctrl+C';
+    setTimeout(() => { b.textContent = label; }, 1500);
   });
 
   $('expand').addEventListener('click', () => {
@@ -794,6 +875,8 @@ button.dl svg{width:18px;height:18px}
   function fillFromRow(text) {
     const cells = parseRow(text), got = [], miss = [];
     if (cells.length < 3) { showPaste(['That doesn’t look like a whole row. Select the row number in the Sheet, copy, and paste again.'], [], true); return; }
+    // A new learner: clear the last one's discount so it isn't carried over by mistake.
+    $('disc').value = ''; $('validTo').value = ''; $('discWhy').selectedIndex = 0; $('supName').value = ''; syncPresets();
     const used = new Set();
     // Skip the form's Timestamp cell so it isn't mistaken for anything else.
     const ts = cells.find(x => dateRe.test(x));
