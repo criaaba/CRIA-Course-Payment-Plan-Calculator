@@ -65,9 +65,20 @@ Learners can't download a PDF themselves: they submit a request, and CRIA sends 
 
 Add `#accounts` to the end of the calculator link (for example `…/index.html#accounts`) to open the internal view (`#admin` also works):
 
-1. Open the learner's request in the Google Sheet.
-2. In the Sheet, click the learner's row number to select the whole row and copy it (Ctrl+C / ⌘C). In the accounts view, paste it into **Paste the Learner's Row From the Google Sheet** (Ctrl+V / ⌘V). The full name, email ID, cell number, course, supervision, start, timeline and payment plan fill in automatically; answers are matched by their text, so the column order doesn't matter. Each field filled from the row gets a green tick (the tick goes if you change that field by hand), and a green message confirms when everything was found. Anything it couldn't find gets an amber outline and is listed in an amber message, which also warns if the request's total doesn't match these choices. Check the choices, then add any agreed discount. If there is no request (for example a CRIA employee who hasn't used the calculator), choose **Enter Manually** and type the full name, email ID and cell number, then set the choices yourself.
+1. Open the learner's request: click **Open in Accounts** on their row in the Google Sheet (see below).
+2. Or, without the links: in the Sheet, click the learner's row number to select the whole row and copy it (Ctrl+C / ⌘C). In the accounts view, paste it into **Paste the Learner's Row From the Google Sheet** (Ctrl+V / ⌘V). The full name, email ID, cell number, course, supervision, start, timeline and payment plan fill in automatically; answers are matched by their text, so the column order doesn't matter. Each field filled from the row gets a green tick (the tick goes if you change that field by hand), and a green message confirms when everything was found. Anything it couldn't find gets an amber outline and is listed in an amber message, which also warns if the request's total doesn't match these choices. Check the choices, then add any agreed discount. If there is no request (for example a CRIA employee who hasn't used the calculator), choose **Enter Manually** and type the full name, email ID and cell number, then set the choices yourself.
 3. Once the plan is approved, press **Download PDF** and email it to the learner.
+
+**One-click "Open in Accounts" links (recommended).** Add this once to the responses Sheet and every request gets a link that opens the accounts view with that learner already filled in:
+
+1. Click the top cell (row 1) of the first empty column to the right of the answers. It must be column M or further right, after any Status or Discount columns.
+2. Paste this formula and press Enter:
+
+```
+={"Open in Accounts"; BYROW(B2:L, LAMBDA(r, IF(COUNTA(r)=0, "", HYPERLINK("https://criaaba.github.io/CRIA-Course-Payment-Plan-Calculator/#accounts&row=" & ENCODEURL(TEXTJOIN(CHAR(9), TRUE, FILTER(r, LEN(r)<200))), "Open in Accounts"))))}
+```
+
+Each new request gets its link automatically. The link carries that row's answers (columns B to L, leaving out the long schedule) in the part of the address after `#`, which browsers never send to any server. Opening a link clears the last learner's discount and Payment Cycle Starts. Pasting the row still works if a link ever doesn't.
 
 **Discounts** reduce the coursework (theory) fee only; the registration fee and supervision stay the same. Guide buttons fill in the usual rates (Early Bird 5%, Pair Discount 10%, Group Discount for 3 or more 15%, CRIA Employee 30–60%); staff can still type any percentage from 0 to 60. An optional **Offer Valid Until** date can be added.
 

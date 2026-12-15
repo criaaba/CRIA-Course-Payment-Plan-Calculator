@@ -259,8 +259,8 @@ button.dl svg{width:18px;height:18px}
   <div class="in">
     <h2 id="howS">Staff Steps: Preparing a Learner's Plan PDF</h2>
     <ol>
-      <li><span class="n">1</span><span>Open the Learner's Request<small>In the Google Sheet, click the row number and copy the row</small></span></li>
-      <li><span class="n">2</span><span>Add Their Details Here<small>Paste their row from the Sheet, or enter them manually; check the choices and add any agreed discount</small></span></li>
+      <li><span class="n">1</span><span>Open the Learner's Request<small>In the Google Sheet, click “Open in Accounts” on their row (or copy the row)</small></span></li>
+      <li><span class="n">2</span><span>Add Their Details Here<small>Their details fill in by themselves (or paste the row, or enter them manually); check the choices and add any agreed discount</small></span></li>
       <li><span class="n">3</span><span>Download &amp; Send the PDF<small>Once the plan is approved, email it to the learner</small></span></li>
     </ol>
   </div>
@@ -492,7 +492,7 @@ button.dl svg{width:18px;height:18px}
   let expanded = false;
 
   // Accounts view (link ending in #accounts or #admin): coursework discount, decided case by case.
-  const isAdmin = () => location.hash === "#accounts" || location.hash === "#admin";
+  const isAdmin = () => /^#(accounts|admin)(&|$)/.test(location.hash);
   // Course start month (Accounts view): Month 1 of the schedule is this calendar month.
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   {
@@ -772,7 +772,7 @@ button.dl svg{width:18px;height:18px}
   // Start up.
   $('f').addEventListener('change', e => { if (e.target.id === 'course') onCourse(); else calc(); });
   $('f').addEventListener('input', e => { if (e.target.id === 'disc') calc(); $('err').textContent = ''; });
-  window.addEventListener('hashchange', calc);
+  window.addEventListener('hashchange', () => { calc(); loadRowFromLink(); });
   // Paste a row copied from the Google Sheet of requests: fills in the name, date and choices.
   // Answers are matched by their text, so the column order in the Sheet does not matter.
   const parseRow = text => { // tab-separated, with "quoted" cells that may contain line breaks
@@ -891,7 +891,24 @@ button.dl svg{width:18px;height:18px}
   $('sMonth').addEventListener('change', () => { calc(); if (startMonth()) startOk(); else $('sMonth').classList.toggle('needStart', !$('sMonth').value); });
   $('sYear').addEventListener('change', () => { calc(); if (startMonth()) startOk(); else $('sYear').classList.toggle('needStart', !$('sYear').value); });
   ['input', 'change'].forEach(ev => { $('disc').addEventListener(ev, syncPresets); $('discWhy').addEventListener(ev, syncPresets); });
+  // "Open in Accounts" links from the Sheet carry the learner's row in the address: #accounts&row=<cells joined by tabs>.
+  // It fills the form exactly like a paste, then the address goes back to plain #accounts.
+  function loadRowFromLink() {
+    const mt = location.hash.match(/^#(?:accounts|admin)&row=([^&]*)/);
+    if (!mt) return;
+    let text = '';
+    try { text = decodeURIComponent(mt[1].replace(/\+/g, ' ')); } catch (e) { text = ''; }
+    history.replaceState(null, '', location.pathname + location.search + '#accounts');
+    // A new learner: clear what belonged to the last one.
+    ['disc', 'validTo', 'sMonth', 'sYear', 'lName', 'lEmail', 'lPhone', 'supName'].forEach(id => { $(id).value = ''; }); $('discWhy').selectedIndex = 0; calc();
+    startOk(); syncPresets();
+    setMode(false);
+    $('paste').value = text.replace(/\t/g, '  ·  ').replace(/\s*\n\s*/g, ' ');
+    fillFromRow(text);
+    window.scrollTo(0, 0);
+  }
   onCourse();
+  loadRowFromLink();
 }
 </script>
 </body>
