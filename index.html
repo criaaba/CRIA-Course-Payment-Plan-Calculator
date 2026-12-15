@@ -159,52 +159,55 @@ button.dl svg{width:18px;height:18px}
   @page{size:A4;margin:12mm 13mm 15mm;
     @bottom-left{content:"CRIA Coursework Payment Plan";font:9px Nunito,sans-serif;color:#6B7280}
     @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Nunito,sans-serif;color:#6B7280}}
-  body{background:#fff;font-size:11px;line-height:1.4}
+  body{background:#fff;font-size:10.5px;line-height:1.35}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .adminbar,.how,form,#expand,#dl,#dlNote,.sample,header p,.totbox,.split,#tlH,.tl,.review{display:none!important}
+  .adminbar,.how,form,#expand,#dl,#dlNote,.sample,header p,.totbox,.split,#tlH,.tl,.review,.facts div[data-k="Discount"]{display:none!important}
+  /* One spacing step (10px) between every block on the page */
   .top{border-bottom-width:3px}
-  .top header{padding:0 0 8px;gap:14px}
-  .logo{height:38px}
-  h1{font-size:20px;margin:0}
-  h2{font-size:15px}
-  h3{font-size:13px;margin:12px 0 5px}
+  .top header{padding:0 0 8px;gap:12px}
+  .logo{height:34px}
+  h1{font-size:19px;margin:0}
+  h2{font-size:14px}
+  h3{font-size:12px;margin:10px 0 5px}
   main{display:block;margin:10px 0 0;padding:0;max-width:none}
   main>section.card{position:static;max-height:none;overflow:visible;border:0;padding:0;background:none}
   .psum{display:block;margin:0 0 10px}
-  .psum h2{margin:0}
-  .psum dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 16px;margin:5px 0 0}
-  .psum dt{font-size:9.5px;color:#6B7280}
-  .psum dd{margin:0;font-weight:700;font-size:11px}
-  .psum p{font-size:9.5px;color:#6B7280;margin:6px 0 0}
-  .stamp{font-size:11px;padding:6px 10px;margin:0 0 8px}
+  .psum .stamp{font-size:10.5px;padding:5px 10px;margin:0 0 10px;border-radius:8px}
+  .psum h2{margin:0 0 6px}
+  .psum dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 14px;margin:0}
+  .psum dt{font-size:9px;color:#6B7280}
+  .psum dd{margin:0;font-weight:700;font-size:10.5px}
+  .psum p{font-size:9px;color:#6B7280;margin:6px 0 0}
   .fees{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:8px;margin:10px 0 0}
-  .fees div{border:1px solid #D9DDE5;border-radius:8px;padding:7px 10px}
-  .fees span{display:block;font-size:9.5px;color:#6B7280}
-  .fees b{font-size:15px;font-weight:800}
-  .fees s{color:#6B7280;font-size:10px}
-  .fees em{display:block;font-style:normal;font-size:9.5px;color:#6B7280}
+  .fees div{border:1px solid #D9DDE5;border-radius:8px;padding:6px 10px}
+  .fees span{display:block;font-size:9px;color:#6B7280}
+  .fees b{font-size:14px;font-weight:800}
+  .fees s{color:#6B7280;font-size:9.5px}
+  .fees em{display:block;font-style:normal;font-size:9px;color:#6B7280}
   .fees .tot{border:2px solid #7B4BB0;color:#7B4BB0}
   .fees .tot span{color:#7B4BB0;font-weight:700}
-  .fees .tot b{font-size:20px}
-  .rhead{margin:6px 0 6px}
-  .pill{font-size:11px;padding:3px 10px;background:none;border:1px solid #7B4BB0}
-  #sched{font-size:10.5px}
-  #sched th{padding:5px 8px;background:#F3F4F6}
-  #sched td{padding:4px 8px}
-  #sched small{font-size:9px}
+  .fees .tot b{font-size:18px}
+  .rhead{margin:0 0 5px}
+  .pill{font-size:10px;padding:2px 10px;background:none;border:1px solid #7B4BB0}
+  #sched{font-size:10px}
+  #sched th{padding:4px 8px;background:#F3F4F6;font-size:9.5px}
+  #sched td{padding:3px 8px;line-height:1.25}
+  #sched small{font-size:8.5px}
   #sched tr.mk td{background:#F6F1FB}
-  .fine{font-size:9px;margin:5px 0 0}
-  .facts{margin:0 0 10px}
-  .facts div{padding:4px 10px;grid-template-columns:120px minmax(0,1fr)}
-  .facts dt{font-size:9.5px}.facts dd{font-size:10.5px}
-  .excl{margin:0 0 10px;background:none;border:1px solid #D9DDE5}
-  .excl summary{min-height:0;padding:6px 10px 2px;font-size:11px}
-  .excl ul{padding:0 10px 6px;font-size:10px}
-  .howpay{padding:7px 10px}
-  .howpay h3{margin:0 0 3px}
-  .howpay ul{font-size:10px}
+  .fine{font-size:8.5px;margin:4px 0 0}
+  .facts{margin:0}
+  .facts div{padding:3px 10px;grid-template-columns:110px minmax(0,1fr)}
+  .facts dt{font-size:9px}.facts dd{font-size:10px}
+  .endgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px;margin:10px 0 0;align-items:start}
+  .excl{margin:0;background:none;border:1px solid #D9DDE5;border-radius:8px}
+  .excl summary{min-height:0;padding:6px 10px 3px;font-size:11px}
+  .excl ul{padding:0 10px 6px;font-size:9.5px}
+  .excl li{margin:2px 0}
+  .howpay{padding:6px 10px;margin:0;border-radius:8px}
+  .howpay h3{margin:0 0 3px;font-size:11px}
+  .howpay ul{font-size:9.5px;padding-left:14px}
   .howpay li{margin:1px 0}
-  tr,.facts div,.excl,.howpay,.fees{break-inside:avoid}
+  tr,.facts div,.excl,.howpay,.fees,.endgrid{break-inside:avoid}
   .excl summary::after{display:none}
 }
 .scroll{overflow-x:auto}
@@ -339,6 +342,7 @@ button.dl svg{width:18px;height:18px}
     <h3>How Your Plan Works</h3>
     <dl class="facts" id="pts"></dl>
 
+    <div class="endgrid">
     <details class="excl">
       <summary id="exclT">What's Outside This Estimate?</summary>
       <ul>
@@ -347,8 +351,6 @@ button.dl svg{width:18px;height:18px}
         <li>Optional or additional services, and charged exam retakes if required</li>
       </ul>
     </details>
-
-    <p class="review" id="reviewBox"><b>For Planning &amp; CRIA Review</b><span id="review"></span></p>
     <!-- Payment instructions shown in the Accounts view and on the PDF. Edit the wording here. -->
     <section class="howpay" id="howPay" hidden>
       <h3>How to Pay</h3>
@@ -360,6 +362,9 @@ button.dl svg{width:18px;height:18px}
         <li>If you can't pay on time, tell the accounts team before the due date. Overdue balances may pause access to classes or supervision until they are cleared.</li>
       </ul>
     </section>
+    </div>
+
+    <p class="review" id="reviewBox"><b>For Planning &amp; CRIA Review</b><span id="review"></span></p>
     <p class="sample" id="sampleNote"></p>
     <button type="button" class="ghost dl" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download PDF</button>
     <p class="hint" id="dlNote" style="margin:8px 0 0;text-align:center">In the window that opens, choose “Save as PDF”.</p>
@@ -596,7 +601,7 @@ button.dl svg{width:18px;height:18px}
     $('theoryTot').innerHTML = pct0 ? `<span class="was">${m(c.theoryFee)}</span>${m(fee)}` : m(fee);
     $('supLbl').textContent = appr ? 'Supervision Fees' : 'Supervision Estimate';
     $('supTot').textContent = criaSup ? m(supTotal) : 'Not Included';
-    $('pts').innerHTML = pts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+    $('pts').innerHTML = pts.map(([k, v]) => `<div data-k="${esc(k)}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
     $('review').textContent = ' ' + (c.review || DEFAULT_REVIEW);
     $('sampleNote').textContent = c.sample ? `Fees shown for ${c.id} are sample amounts until CRIA confirms the real fees.` : '';
     $('sampleNote').hidden = !c.sample;
@@ -671,7 +676,14 @@ button.dl svg{width:18px;height:18px}
     if (p.pct && !adm) items.push(['Coursework Discount', `${p.pct}% (${p.why})`]);
     if (!adm) items.push(['Total', m(p.total)]);
     const nm = $('lName').value.trim(), em = $('lEmail').value.trim(), ph = $('lPhone').value.trim();
-    if (adm) { const who = [['Full Name', nm], ['Email ID', em], ['Cell Number', ph]].filter(x => x[1]); items.unshift(...who); }
+    if (adm) {
+      // Two even rows on the PDF: who the plan is for, then the plan itself.
+      items.length = 0;
+      items.push(['Full Name', nm || '—'], ['Email ID', em || '—'], ['Cell Number', ph || '—'], ['Course Starts', stP ? calMonth(stP, 1, true) : 'To be confirmed'],
+        ['Course', p.c.id], ['Payment Plan', p.pay.title],
+        ['Supervision', p.criaSup ? (p.dur ? `CRIA Supervision, ${p.dur} Months` : 'CRIA Supervision') : 'External Approved Supervisor'],
+        ['Supervision Starts', p.criaSup ? p.supStartLabel : 'Not applicable']);
+    }
     const stamp = adm ? ['Prepared by CRIA', p.pct ? `Discount applied: ${p.pct}% (${p.why})` : '', vt ? `Valid until ${vt}` : ''].filter(Boolean).join(' · ') : '';
     const fees = adm ? `<div class="fees">
         <div><span>Coursework Fee</span>${p.pct ? `<s>${m(p.c.theoryFee)}</s> ` : ''}<b>${m(p.fee)}</b>${p.pct ? `<em>${p.pct}% discount (${esc(p.why)})</em>` : '<em>Includes the registration fee</em>'}</div>
