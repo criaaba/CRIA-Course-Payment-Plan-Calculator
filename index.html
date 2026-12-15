@@ -166,7 +166,7 @@ ul.pts li{margin:4px 0}
     <p class="fine">Month 1 is the first payment period after registration. Months are relative to enrolment; CRIA confirms calendar dates. Figures are rounded to whole rupees, with the final instalment adjusted. Choosing a plan is a request for review, not confirmed admission or a payment instruction.</p>
 
     <div class="totbox">
-      <div class="lbl">Total estimated course fees</div>
+      <div class="lbl" id="totalLbl">Total estimated course fees</div>
       <div class="big" id="total"></div>
       <div class="sub" id="totalSub"></div>
     </div>
@@ -217,10 +217,10 @@ ul.pts li{margin:4px 0}
       supStarts: [[0, 'Alongside theory'], [3, '3 months after theory starts'], [6, '6 months after theory starts'], [12, 'After the 12-month theory course']]
     },
     {
-      // SAMPLE fees and semester lengths: replace with the real ones.
-      id: 'QBA', semesters: [3, 4, 5, 6], theoryFee: 280000, registration: 25000, sample: true,
+      id: 'QBA', semesters: [3, 5, 5, 5], theoryFee: 265000, registration: 25000, sample: false,
       note: 'QASP-S and QBA share their first semester.',
-      sup: {type: 'monthly', fee: 13000, durations: [20, 25, 30]},
+      sup: {type: 'monthly', fee: 10000, durations: [20, 25, 30]},
+      review: 'QBA supervision fees are a working estimate. Semester fees and periods are illustrative allocations for planning; CRIA confirms the final amounts and calendar dates. Practical completion depends on fieldwork progress and required supervision.',
       supStarts: [[3, '3 months after theory starts'], [6, '6 months after theory starts'], [18, 'After the 18-month theory course']]
     }
   ];
@@ -342,7 +342,7 @@ ul.pts li{margin:4px 0}
         pts.push(`Practical payment schedule ends around month ${off + dur}; theory lasts ${c.theoryMonths} months.`);
       }
     } else {
-      pts.push('Supervision: with your own approved supervisor, so no CRIA supervision fee.');
+      pts.push('External supervisor costs are not included.');
     }
 
     const last = Math.max(th.length, sv.length) - 1;
@@ -356,16 +356,18 @@ ul.pts li{margin:4px 0}
     }
     const total = c.theoryFee + supTotal;
     const cell = (v, dash) => v ? m(v) : (dash ? '—' : m(0));
+    const supCell = r => criaSup ? cell(r.s, r.i === 0) : 'Not included';
 
     $('pill').textContent = c.id;
     $('sched').tBodies[0].innerHTML = rows.map(r =>
-      `<tr><td>${r.label}</td><td class="n${r.t ? '' : ' z'}">${cell(r.t)}</td><td class="n${r.s ? '' : ' z'}">${cell(r.s, r.i === 0)}</td><td class="n">${m(r.t + r.s)}</td></tr>`).join('');
+      `<tr><td>${r.label}</td><td class="n${r.t ? '' : ' z'}">${cell(r.t)}</td><td class="n${r.s ? '' : ' z'}">${supCell(r)}</td><td class="n">${m(r.t + r.s)}</td></tr>`).join('');
 
     $('total').textContent = m(total);
-    $('totalSub').textContent = payKey === 'full' ? 'Theory paid in full at registration.' : 'Registration is included in theory.';
+    $('totalLbl').textContent = criaSup ? 'Total estimated course fees' : 'Theory fee only';
+    $('totalSub').textContent = !criaSup ? 'Supervision fees are separate.' : payKey === 'full' ? 'Theory paid in full at registration.' : 'Registration is included in theory.';
     $('theoryTot').textContent = m(c.theoryFee);
-    $('supLbl').textContent = criaSup ? 'Supervision estimate' : 'Supervision';
-    $('supTot').textContent = m(supTotal);
+    $('supLbl').textContent = 'Supervision estimate';
+    $('supTot').textContent = criaSup ? m(supTotal) : 'Not included';
     $('pts').innerHTML = pts.map(x => `<li>${esc(x)}</li>`).join('');
     $('review').textContent = ' ' + (c.review || DEFAULT_REVIEW);
     $('sampleNote').textContent = c.sample ? `Fees shown for ${c.id} are sample amounts until CRIA confirms the real fees.` : '';
