@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRIA QABA Payment Plan Calculator</title>
+<meta name="claude:search" content="A course fee payment plan calculator. Pick a course, adjust fees, discount, tax and deposit, then choose how many instalments and how often to see the amount per payment and a dated payment schedule. Clean white layout with a green results band, like a loan or instalment calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f1);--mute:light-dark(#5b6168,#9fb1a7);--line:light-dark(#e3e6e8,#1f3329);--mist:light-dark(#eafaf2,#0d2018);--green:#00a862;--field:light-dark(#fff,#0b1a13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05}
+h1{font-size:clamp(30px,5vw,46px);margin:0 0 6px}
+h2{font-size:20px;margin:0 0 14px}
+header,main{max-width:1240px;margin:0 auto;padding:28px 20px 0}
+header p{margin:0;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;padding-bottom:48px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:22px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+legend{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:18px;padding:0 0 4px}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+.full{grid-column:1/-1}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+.band{background:var(--green);color:#fff;border-radius:14px;padding:26px 24px}
+.band .lbl{font-size:15px;opacity:.92}
+.big{font-size:clamp(40px,7vw,64px);margin:6px 0}
+.band .sub{font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:22px 0}
+.figs div{padding:14px 12px 14px 0}
+.figs span{display:block;font-size:13px;color:var(--mute)}
+.figs b{font-family:"Space Grotesk",sans-serif;font-size:22px;font-weight:600}
+.figs .neg b{color:var(--green)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--mist);margin:0 0 8px}
+.bar i{display:block;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);margin-bottom:24px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right}
+tr.dep td{background:var(--mist)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+#msg{font-size:14px;color:var(--green)}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}fieldset{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <h1>CRIA QABA Payment Plan Calculator</h1>
+  <p>Work out a student's course fee, deposit and instalment plan.</p>
+</header>
+
+<main>
+  <form id="f" autocomplete="off">
+    <fieldset>
+      <legend>Student &amp; course</legend>
+      <label class="full">Student name (optional)<input id="student" type="text" placeholder="e.g. Alex Lee"></label>
+      <label class="full">Course<select id="course"></select></label>
+      <label>Course fee<input id="fee" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <label>Registration / admin fee<input id="reg" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label>
+      <label>Currency<select id="cur">
+        <option value="AUD">AUD $</option><option value="NZD">NZD $</option><option value="USD">USD $</option>
+        <option value="GBP">GBP £</option><option value="EUR">EUR €</option><option value="INR">INR ₹</option><option value="AED">AED</option>
+      </select></label>
+      <label>Tax / GST %<input id="tax" type="number" min="0" step="0.1" inputmode="decimal" value="0"></label>
+      <p class="note full">Course list and fees are sample values. Tell me your real courses to replace them.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Discount</legend>
+      <label class="full">Discount on course fee
+        <span class="pair"><input id="disc" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+        <select id="discType" aria-label="Discount type"><option value="pct">%</option><option value="amt">Amount</option></select></span>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Payment plan</legend>
+      <label>Deposit / upfront payment<input id="dep" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label>
+      <label>Number of instalments<input id="n" type="number" min="1" max="120" step="1" value="6"></label>
+      <label>Frequency<select id="freq">
+        <option value="week">Weekly</option><option value="fortnight">Fortnightly</option><option value="month" selected>Monthly</option>
+      </select></label>
+      <label>First instalment date<input id="start" type="date"></label>
+    </fieldset>
+
+    <div class="row"><button type="button" class="ghost" id="reset">Reset</button></div>
+  </form>
+
+  <section aria-live="polite">
+    <div class="band">
+      <div class="lbl" id="bandLbl">Each monthly instalment</div>
+      <div class="big" id="per">$0.00</div>
+      <div class="sub" id="bandSub"></div>
+    </div>
+
+    <div class="figs" id="figs"></div>
+
+    <div class="bar" id="bar"></div>
+    <div class="key" id="key"></div>
+
+    <div class="row">
+      <h2 style="margin:0">Payment schedule</h2>
+      <span><span id="msg"></span> <button type="button" id="copy">Copy plan</button></span>
+    </div>
+    <div class="scroll">
+      <table class="stack" id="sched">
+        <thead><tr><th>Payment</th><th>Due date</th><th class="n">Amount</th><th class="n">Balance left</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+  // Sample courses: replace with real CRIA QABA courses and fees.
+  const COURSES = [
+    {name: 'Course A (sample)', fee: 3000},
+    {name: 'Course B (sample)', fee: 4500},
+    {name: 'Course C (sample)', fee: 6000},
+    {name: 'Custom amount', fee: null}
+  ];
+  const KEY = 'cria-qaba-ppc-v1';
+  const $ = id => document.getElementById(id);
+  const ids = ['student','course','fee','reg','cur','tax','disc','discType','dep','n','freq','start'];
+
+  $('course').innerHTML = COURSES.map((c, i) => `<option value="${i}">${c.name}${c.fee != null ? '' : ''}</option>`).join('');
+
+  const pad = x => String(x).padStart(2, '0');
+  const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+  const parseDate = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+  const fmtDate = d => d.toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
+  const addPeriod = (d0, i, f) => {
+    if (f === 'week') return new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 7*i);
+    if (f === 'fortnight') return new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 14*i);
+    const d = new Date(d0.getFullYear(), d0.getMonth() + i, 1);
+    const last = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+    d.setDate(Math.min(d0.getDate(), last));
+    return d;
+  };
+  const num = id => { const v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : 0; };
+  const cents = x => Math.round(x * 100);
+
+  function defaults() {
+    $('student').value = ''; $('course').value = '0'; $('fee').value = COURSES[0].fee;
+    $('reg').value = 0; $('cur').value = 'AUD'; $('tax').value = 0; $('disc').value = 0;
+    $('discType').value = 'pct'; $('dep').value = 0; $('n').value = 6; $('freq').value = 'month';
+    $('start').value = todayStr();
+  }
+
+  function load() {
+    defaults();
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s) ids.forEach(k => { if (s[k] != null && $(k)) $(k).value = s[k]; });
+    } catch (e) {}
+    if (!$('start').value) $('start').value = todayStr();
+  }
+  function save() {
+    try { const s = {}; ids.forEach(k => s[k] = $(k).value); localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+
+  let plan = null;
+
+  function calc() {
+    const money = new Intl.NumberFormat(undefined, {style:'currency', currency:$('cur').value});
+    const m = c => money.format(c / 100);
+
+    const fee = cents(num('fee'));
+    const reg = cents(num('reg'));
+    const discRaw = num('disc');
+    let disc = $('discType').value === 'pct' ? Math.round(fee * Math.min(discRaw, 100) / 100) : Math.min(cents(discRaw), fee);
+    const net = fee - disc + reg;
+    const tax = Math.round(net * num('tax') / 100);
+    const total = net + tax;
+    const dep = Math.min(cents(num('dep')), total);
+    const rest = total - dep;
+    const n = Math.max(1, Math.min(120, Math.round(num('n')) || 1));
+    const f = $('freq').value;
+    const fWord = {week:'weekly', fortnight:'fortnightly', month:'monthly'}[f];
+
+    // Equal instalments; any leftover cents go on the last one.
+    const each = Math.floor(rest / n);
+    const last = rest - each * (n - 1);
+    const start = $('start').value ? parseDate($('start').value) : parseDate(todayStr());
+
+    const rows = [];
+    let bal = total;
+    if (dep > 0) { bal -= dep; rows.push({label:'Deposit', date:'On enrolment', amt:dep, bal, dep:true}); }
+    for (let i = 0; i < n; i++) {
+      const a = i === n - 1 ? last : each;
+      bal -= a;
+      rows.push({label:`Instalment ${i+1} of ${n}`, date:fmtDate(addPeriod(start, i, f)), amt:a, bal});
+    }
+    const endDate = fmtDate(addPeriod(start, n - 1, f));
+
+    $('bandLbl').textContent = `Each ${fWord} instalment`;
+    $('per').textContent = m(each);
+    $('bandSub').textContent = rest > 0
+      ? `${n} ${fWord} payments from ${fmtDate(start)} to ${endDate}` + (last !== each ? ` (last one ${m(last)})` : '')
+      : 'Nothing left to pay after the deposit';
+
+    const figs = [
+      ['Course fee', m(fee)],
+      disc ? ['Discount', '−' + m(disc), 'neg'] : null,
+      reg ? ['Registration fee', m(reg)] : null,
+      tax ? [`Tax (${num('tax')}%)`, m(tax)] : null,
+      ['Total payable', m(total)],
+      ['Deposit', m(dep)],
+      ['Paid by instalments', m(rest)]
+    ].filter(Boolean);
+    $('figs').innerHTML = figs.map(([l, v, c]) => `<div class="${c || ''}"><span>${l}</span><b>${v}</b></div>`).join('');
+
+    const parts = [['Deposit', dep, '#0b0b10'], ['Instalments', rest, '#00a862']].filter(p => p[1] > 0);
+    $('bar').innerHTML = total ? parts.map(p => `<i style="width:${p[1] / total * 100}%;background:${p[2]}"></i>`).join('') : '';
+    $('key').innerHTML = parts.map(p => `<span><i style="background:${p[2]}"></i>${p[0]} ${Math.round(p[1] / total * 100)}%</span>`).join('');
+
+    $('sched').tBodies[0].innerHTML = rows.map(r =>
+      `<tr class="${r.dep ? 'dep' : ''}"><td>${r.label}</td><td>${r.date}</td><td class="n">${m(r.amt)}</td><td class="n">${m(r.bal)}</td></tr>`).join('');
+
+    const c = COURSES[+$('course').value];
+    plan = {student: $('student').value.trim(), course: c ? c.name : '', m, fee, disc, reg, tax, total, dep, rest, rows};
+    save();
+  }
+
+  $('course').addEventListener('change', () => {
+    const c = COURSES[+$('course').value];
+    if (c && c.fee != null) $('fee').value = c.fee;
+    else $('fee').focus();
+    calc();
+  });
+  $('fee').addEventListener('input', () => {
+    const c = COURSES[+$('course').value];
+    if (c && c.fee != null && +$('fee').value !== c.fee) $('course').value = String(COURSES.length - 1);
+  });
+  $('f').addEventListener('input', calc);
+  $('f').addEventListener('change', calc);
+  $('f').addEventListener('submit', e => e.preventDefault());
+  $('reset').addEventListener('click', () => { defaults(); calc(); });
+
+  $('copy').addEventListener('click', async () => {
+    const p = plan, m = p.m;
+    const lines = ['CRIA QABA Payment Plan'];
+    if (p.student) lines.push(`Student: ${p.student}`);
+    lines.push(`Course: ${p.course}`, `Course fee: ${m(p.fee)}`);
+    if (p.disc) lines.push(`Discount: -${m(p.disc)}`);
+    if (p.reg) lines.push(`Registration fee: ${m(p.reg)}`);
+    if (p.tax) lines.push(`Tax: ${m(p.tax)}`);
+    lines.push(`Total payable: ${m(p.total)}`, '', 'Schedule:');
+    p.rows.forEach(r => lines.push(`${r.label} - ${r.date} - ${m(r.amt)}`));
+    try { await navigator.clipboard.writeText(lines.join('\n')); $('msg').textContent = 'Copied'; }
+    catch (e) { $('msg').textContent = 'Copy not allowed here'; }
+    setTimeout(() => $('msg').textContent = '', 2000);
+  });
+
+  load();
+  calc();
+}
+</script>
+</body>
+</html>
