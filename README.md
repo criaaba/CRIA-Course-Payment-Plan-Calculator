@@ -1,58 +1,55 @@
 # CRIA QABA Payment Plan Calculator
 
-Learners request a payment plan, the accounts team approves it, and the learner is emailed their final plan.
+1. The learner opens the calculator page, picks a course and sets up their plan (deposit, number of instalments, how often, start date). They see their instalment amount and payment schedule straight away.
+2. They click **Continue to send my request**. A **Google Form opens already filled in** with their details and plan. They check it and press **Submit**.
+3. The answers land in a **Google Sheet**. The accounts team reviews each request there, marks it Approved or Declined, and emails the learner their plan.
 
-1. **Learner sends a request.** On the web page, the learner picks a course and sets up their preferred plan (deposit, number of instalments, how often, start date), then clicks **Send payment plan request**. They get a "request received" email.
-2. **Accounts team is notified.** They get an email with the request and a link to it in the Google Sheet. The request shows as **Pending** in the **Submissions** tab.
-3. **Accounts reviews it.** In the sheet they can change the deposit, number of instalments, frequency or first due date, or add a discount, then click **Payment plans → Recalculate selected request** to update the totals.
-4. **Accounts approves or declines** using the **Payment plans** menu:
-   - **Approve:** the learner is emailed their final payment plan with a PDF, and each payment is added to the **Instalments** tab with a **Paid** tick box.
-   - **Decline:** accounts types a reason, and the learner is emailed it.
+## Setup (once)
 
-## What's in this repository
+### Step 1: Make the Google Form
 
-| File | What it is |
-| --- | --- |
-| `apps-script/Code.gs` | The back end. Saves requests to the Google Sheet, checks the numbers, adds the accounts menu, sends the emails and PDF. |
-| `apps-script/Index.html` | The front end. The page learners fill in. |
-| `index.html` | A quick calculator for staff. Open it in any browser; it saves nothing. |
+Go to [forms.new](https://forms.new). Title it "CRIA QABA Payment Plan Request". Add these 12 questions **in this order**, all of type **Short answer** except the two marked *Paragraph*:
 
-## The Google Sheet
+| # | Question | Type |
+| --- | --- | --- |
+| 1 | Full name | Short answer |
+| 2 | Email | Short answer |
+| 3 | Phone | Short answer |
+| 4 | Course | Short answer |
+| 5 | Total payable | Short answer |
+| 6 | Deposit | Short answer |
+| 7 | Number of instalments | Short answer |
+| 8 | Frequency | Short answer |
+| 9 | Instalment amount | Short answer |
+| 10 | First instalment date | Short answer |
+| 11 | Payment schedule | *Paragraph* |
+| 12 | Notes | *Paragraph* |
 
-- **Courses**: the courses learners can choose. Edit this to add, change or hide courses.
-  Columns: Course, Course fee, Registration fee, Minimum deposit, Max instalments, Active (Yes/No).
-- **Settings**: organisation name, currency, tax %, **accounts team email**, allowed frequencies (Weekly, Fortnightly, Monthly), whether to send emails, and how far ahead the first payment may be.
-- **Submissions**: one row per request. **Status** is Pending, Approved or Declined. The green-shaded column headers (Discount, Deposit, Instalments, Frequency, First due, Accounts notes) are the ones accounts may edit before approving.
-- **Instalments**: one row per payment of each approved plan, with **Paid** and **Paid on** columns for tracking.
+Optional: make Full name and Email **Required**.
 
-The server works out every amount again from the Courses tab, so a learner can't change prices in their browser.
+### Step 2: Get the pre-filled link and send it to me
 
-## Setting it up (about 10 minutes, once)
+1. In the form editor, click the **⋮** (three dots, top right) → **Get pre-filled link**.
+2. Type these exact placeholder words as the answers, one per question:
+   `NAME`, `EMAIL`, `PHONE`, `COURSE`, `TOTAL`, `DEPOSIT`, `INSTALMENTS`, `FREQUENCY`, `AMOUNT`, `FIRSTDATE`, `SCHEDULE`, `NOTES`
+3. Click **Get link** → **Copy link**, and send the link to Claude, or paste it into `index.html` as `FORM_PREFILL_LINK`.
 
-1. **Create the sheet.** Go to [sheets.new](https://sheets.new) and name the spreadsheet e.g. "CRIA QABA Payment Plans".
-2. **Open the script editor.** In the sheet, click **Extensions → Apps Script**.
-3. **Add the back end.** Delete everything in `Code.gs` in the editor. Paste in the whole contents of `apps-script/Code.gs` from this repository.
-4. **Add the front end.** Click **+** next to *Files* → **HTML** and name it exactly `Index`. Delete what's in it and paste in the whole contents of `apps-script/Index.html`.
-5. **Save** (the disk icon, or Ctrl/Cmd + S).
-6. **Create the tabs.** In the function dropdown at the top, choose `setup` and click **Run**. Google asks for permission the first time: click **Review permissions**, choose your account, then **Advanced → Go to (project name) → Allow**. This lets the script use your sheet and send email.
-7. **Fill in your details.** Back in the sheet, edit the **Courses** tab (replace the sample courses) and the **Settings** tab (put the accounts team's email in *Accounts team email*). Reload the sheet. A **Payment plans** menu appears next to *Help*.
-8. **Give the accounts team access.** Click **Share** on the sheet and add the accounts team as **Editors**. The first time each person uses the Payment plans menu, Google asks them to allow it, as in step 6.
-9. **Publish the learner page.** In the Apps Script editor click **Deploy → New deployment**, click the gear ⚙ → **Web app**, then set:
-   - *Execute as*: **Me**
-   - *Who has access*: **Anyone**
+### Step 3: Connect the form to a Google Sheet
 
-   Click **Deploy** and copy the **Web app URL**. That's the link you send to learners or put on your website.
+In the form, open the **Responses** tab → **Link to Sheets** → **Create a new spreadsheet**. In that sheet, add a column called **Status** (Pending / Approved / Declined) for the accounts team.
 
-### After changing the code later
+### Step 4: Put the calculator page online
 
-Paste the new code in, save, then **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**. The learner link stays the same.
+The calculator is the single file `index.html`. The free way to host it is **GitHub Pages**:
 
-You don't need to redeploy after editing the Courses or Settings tabs. Changes show up for the next learner who opens the page.
+1. GitHub Pages is free only for public repositories. Go to the repository's **Settings → General → Danger Zone → Change visibility → Public**. The code has no passwords or private data in it.
+2. **Settings → Pages**: under *Branch* choose `main` and `/ (root)`, then click **Save**.
+3. After a minute, the page is live at `https://prachicria.github.io/CRIA-QABA-Payment-Plan-Calculator/`. Send that link to learners or put it on your website.
 
-## Notes
+## Changing courses and fees
 
-- "Request received" and accounts notification emails are sent from the account that deployed the web app. Approval and decline emails are sent from the account of the accounts team member who clicks Approve or Decline. They show the organisation name as the sender name, and replies go to the accounts team email.
-- Free Gmail accounts can send about 100 emails a day, Google Workspace accounts about 1,500.
-- Tax (if set) applies to course fee − discount + registration fee.
-- Instalments are equal; any leftover cents go on the last instalment. If a monthly first due date is the 29th–31st, shorter months use their last day.
-- A plan can be approved again (e.g. after a correction) until any of its instalments is ticked as Paid.
+Edit the `COURSES` list near the top of the script in `index.html`. Each course has a name, fee, registration fee, minimum deposit and maximum number of instalments. `TAX_PCT` and `CURRENCY` are just below it.
+
+## Advanced option (not needed)
+
+`apps-script/` holds a fuller version built on Google Apps Script. It adds automatic approval emails with a PDF, an Approve/Decline menu in the sheet, and per-instalment Paid tracking. Its setup is more involved; see the comments at the top of `apps-script/Code.gs`.
