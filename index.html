@@ -6,37 +6,46 @@
 <title>CRIA QABA Payment Plan Calculator</title>
 <meta name="claude:search" content="A learner payment plan calculator. Choose a course, deposit, number of instalments, frequency and start date to see the amount per payment and a dated schedule, then continue to a pre-filled request form. Clean white layout with a green results band.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f1);--mute:light-dark(#5b6168,#9fb1a7);--line:light-dark(#e3e6e8,#1f3329);--mist:light-dark(#eafaf2,#0d2018);--green:#00a862;--field:light-dark(#fff,#0b1a13);--red:light-dark(#c62828,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#F3F5FA,#11131B);--card:light-dark(#fff,#1A1D28);--ink:light-dark(#1D2233,#E9EBF2);--mute:light-dark(#5B6275,#A3A9BA);--line:light-dark(#DCE1EC,#2E3344);--mist:light-dark(#E4F1FA,#16293A);--blue:light-dark(#1A7EC2,#5BB2EA);--purple:light-dark(#7B4BB0,#B79AE0);--field:light-dark(#fff,#141722);--red:light-dark(#B3261E,#F2968E);--grad:linear-gradient(115deg,#1a72b8 0%,#4f5fa8 45%,#7B4BB0 75%,#9b3a9b 100%)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05}
-h1{font-size:clamp(30px,5vw,46px);margin:0 0 6px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Lexend,system-ui,sans-serif;font-weight:600;line-height:1.1}
+h1{font-size:clamp(26px,4.4vw,40px);margin:0 0 6px}
+.top{background:var(--card);border-bottom:4px solid transparent;border-image:var(--grad) 1}
+.top header{display:flex;align-items:center;gap:20px;padding-bottom:22px}
+.logo{height:64px;width:auto;flex:none}
+@media(max-width:600px){.top header{flex-direction:column;align-items:flex-start;gap:12px}.logo{height:48px}}
+main>form,main>section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+main{margin-top:28px}
 h2{font-size:20px;margin:0 0 14px}
-header,main{max-width:1240px;margin:0 auto;padding:28px 20px 0}
+header,main{max-width:1240px;margin:0 auto;padding:22px 20px 0}
 header p{margin:0;color:var(--mute)}
-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;padding-bottom:48px}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;padding-bottom:48px;align-items:start}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 form{display:grid;gap:22px;align-content:start}
+
 fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-legend{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:18px;padding:0 0 4px}
+fieldset:first-of-type{border-top:0;padding-top:0}
+legend{font-family:Lexend,sans-serif;color:var(--blue);font-weight:600;font-size:18px;padding:0 0 4px}
 label{display:grid;gap:6px;font-size:14px;font-weight:500;align-content:start}
 .full{grid-column:1/-1}
 input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
 textarea{min-height:80px;resize:vertical}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hint{font-size:13px;color:var(--mute);font-weight:400}
-button{font:inherit;font-weight:600;min-height:48px;padding:10px 20px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
-.band{background:var(--green);color:#fff;border-radius:14px;padding:26px 24px}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 20px;border-radius:8px;border:0;background:#7B4BB0;color:#fff;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+.band{background:var(--grad);color:#fff;border-radius:14px;padding:26px 24px}
 .band .lbl{font-size:15px;opacity:.92}
 .big{font-size:clamp(40px,7vw,64px);margin:6px 0}
 .band .sub{font-size:15px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:22px 0}
 .figs div{padding:14px 12px 14px 0}
 .figs span{display:block;font-size:13px;color:var(--mute)}
-.figs b{font-family:"Space Grotesk",sans-serif;font-size:22px;font-weight:600}
+.figs b{font-family:Lexend,sans-serif;color:var(--ink);font-size:22px;font-weight:600}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--mute);font-weight:500}
@@ -50,10 +59,15 @@ tr.dep td{background:var(--mist)}
 </style>
 </head>
 <body>
+<div class="top">
 <header>
-  <h1>CRIA QABA Payment Plan Calculator</h1>
-  <p>Choose your course and the payment plan that suits you, then send it to our accounts team for approval.</p>
+  <img class="logo" src="cria-logo.png" alt="CRIA">
+  <div>
+    <h1>QABA Payment Plan Calculator</h1>
+    <p>Choose your course and the payment plan that suits you, then send it to our accounts team for approval.</p>
+  </div>
 </header>
+</div>
 
 <main>
   <form id="f" novalidate>
