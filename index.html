@@ -141,6 +141,12 @@ button.ghost:hover{background:var(--lilac);filter:none}
 .pmsg{font-size:13px;border-radius:8px;padding:8px 12px;margin-top:8px;background:var(--card);border:1px solid var(--line)}
 .pmsg b{display:block}.pmsg.warn{border-color:#C98A12;background:light-dark(#FFF7E6,#2A2412)}
 .pmsg ul{margin:4px 0 0;padding-left:18px}
+.pmsg.ok{border-color:#2E9E5B;background:light-dark(#EAF7EF,#12291C)}
+.pmsg .ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;margin-right:6px;font-size:11px;color:#fff;background:#2E9E5B;vertical-align:-3px}
+.pmsg.warn .ic{background:#C98A12}
+.fromSheet{border:2px solid #2E9E5B!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%232E9E5B'/%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-size:18px!important;background-position:right 12px center!important;padding-right:40px!important}
+.needSheet{border:2px solid #C98A12!important}
+select.fromSheet{background-position:right 34px center!important;padding-right:60px!important}
 .presets{display:grid;grid-template-columns:repeat(4,minmax(86px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px}
 .presets button{min-height:44px;padding:6px 8px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:12.5px;font-weight:700;line-height:1.2;text-align:left;white-space:nowrap;width:auto}
 .presets button b{display:block;color:var(--purple);font-size:14px}
@@ -784,6 +790,7 @@ button.dl svg{width:18px;height:18px}
       $('sup').value = own ? 'own' : 'cria';
       const nm = own && supv.match(/\(([^)]+)\)\s*$/); $('supName').value = nm ? nm[1] : '';
       got.push('Supervision');
+      if (nm) got.push('Supervisor name');
     } else miss.push('Supervision');
     calc();
     if ($('sup').value === 'cria') {
@@ -813,11 +820,19 @@ button.dl svg{width:18px;height:18px}
     }
     showPaste(got, miss, false, warn);
   }
+  // Green tick on each field the pasted row filled in; it goes when staff change that field by hand.
+  const FIELD_OF = {'Course': 'course', 'Supervision': 'sup', 'Supervision start': 'supStart', 'Practical timeline': 'dur', 'Payment plan': 'pay', 'Supervisor name': 'supName', 'Full name': 'lName', 'Email': 'lEmail', 'Cell number': 'lPhone'};
+  const clearTicks = () => document.querySelectorAll('.fromSheet,.needSheet').forEach(x => x.classList.remove('fromSheet', 'needSheet'));
+  Object.values(FIELD_OF).forEach(id => { const unmark = () => $(id).classList.remove('fromSheet', 'needSheet'); $(id).addEventListener('input', unmark); $(id).addEventListener('change', () => { unmark(); if (id === 'course') ['sup', 'supStart', 'dur', 'pay'].forEach(k => $(k).classList.remove('fromSheet')); }); });
   function showPaste(got, miss, bad, warn = []) {
     const el = $('pasteMsg'); el.hidden = false;
-    el.className = 'pmsg' + (bad || miss.length || warn.length ? ' warn' : '');
-    el.innerHTML = bad ? esc(got[0]) :
-      `<b>Filled in: ${esc(got.join(', ') || 'nothing')}</b>` +
+    clearTicks();
+    if (!bad) { got.forEach(g => FIELD_OF[g] && $(FIELD_OF[g]).classList.add('fromSheet')); miss.forEach(g => FIELD_OF[g] && $(FIELD_OF[g]).classList.add('needSheet')); }
+    const ok = !bad && got.length && !miss.length && !warn.length;
+    el.className = 'pmsg' + (ok ? ' ok' : ' warn');
+    el.innerHTML = bad ? `<span class="ic" aria-hidden="true">!</span>${esc(got[0])}` :
+      (ok ? `<b><span class="ic" aria-hidden="true">✓</span>All Details Filled In From the Sheet</b>${esc(got.join(', '))}. Ticked fields below came from the row.` :
+      `<b><span class="ic" aria-hidden="true">!</span>Filled in: ${esc(got.join(', ') || 'nothing')}</b>`) +
       (miss.length ? `Not found, please set by hand: ${esc(miss.join(', '))}` : '') +
       (warn.length ? `<ul>${warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '');
   }
@@ -826,7 +841,7 @@ button.dl svg{width:18px;height:18px}
     $('modeSheet').setAttribute('aria-checked', String(!manual));
     $('modeManual').setAttribute('aria-checked', String(manual));
     $('pasteWrap').hidden = manual;
-    if (manual) $('pasteMsg').hidden = true; else if ($('pasteMsg').innerHTML) $('pasteMsg').hidden = false;
+    if (manual) { $('pasteMsg').hidden = true; clearTicks(); } else if ($('pasteMsg').innerHTML) $('pasteMsg').hidden = false;
     if (manual) $('lName').focus();
   };
   $('modeSheet').addEventListener('click', () => setMode(false));
