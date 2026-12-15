@@ -65,11 +65,11 @@ Learners can't download a PDF themselves: they submit a request, and CRIA sends 
 Add `#accounts` to the end of the calculator link (for example `…/index.html#accounts`) to open the internal view (`#admin` also works):
 
 1. Open the learner's request in the Google Sheet.
-2. In the Sheet, click the learner's row number to select the whole row and copy it (Ctrl+C / ⌘C). In the accounts view, paste it into **Paste the Learner's Row From the Google Sheet** (Ctrl+V / ⌘V). The name, request date, course, supervision, start, timeline and payment plan fill in automatically; answers are matched by their text, so the column order doesn't matter. A message lists anything it couldn't find, and warns if the request's total doesn't match these choices. Check the choices, then add any agreed discount.
+2. In the Sheet, click the learner's row number to select the whole row and copy it (Ctrl+C / ⌘C). In the accounts view, paste it into **Paste the Learner's Row From the Google Sheet** (Ctrl+V / ⌘V). The full name, email ID, cell number, course, supervision, start, timeline and payment plan fill in automatically; answers are matched by their text, so the column order doesn't matter. A message lists anything it couldn't find, and warns if the request's total doesn't match these choices. Check the choices, then add any agreed discount.
 3. Once the plan is approved, press **Download PDF** and email it to the learner.
 
 **Discounts** reduce the coursework (theory) fee only; the registration fee and supervision stay the same. Guide buttons fill in the usual rates (Early Bird 5%, Pair Discount 10%, Group Discount for 3 or more 15%, CRIA Employee 30–60%); staff can still type any percentage from 0 to 60. An optional **Offer Valid Until** date can be added.
 
-The PDF is stamped "Prepared by CRIA · Discount applied: …% (reason) · Valid until …" and shows "Prepared For: [learner's name]". Tip: add **Discount** and **Status** columns to the Sheet to record what was approved.
+The PDF is stamped "Prepared by CRIA · Discount applied: …% (reason) · Valid until …" and lists the learner's full name, email ID and cell number. Tip: add **Discount** and **Status** columns to the Sheet to record what was approved.
 
 The accounts view is hidden from learners but not secret: anyone who learns the link can open it.

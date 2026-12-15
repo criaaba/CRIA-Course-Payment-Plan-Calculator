@@ -207,8 +207,9 @@ button.dl svg{width:18px;height:18px}
       <label class="f" style="margin-top:8px">Paste the Learner's Row From the Google Sheet<textarea id="paste" rows="2" placeholder="In the Sheet, click the row number to select the whole row, copy it (Ctrl+C / ⌘C) and paste it here (Ctrl+V / ⌘V)"></textarea></label>
       <div id="pasteMsg" class="pmsg" hidden></div>
       <div class="fields" style="margin-top:8px">
-        <label class="f">Learner's Name<input id="lName" type="text" maxlength="100" autocomplete="off"><span class="hint">Shown on the PDF</span></label>
-        <label class="f">Request Date (Optional)<input id="lDate" type="date"><span class="hint">From the request in the Sheet</span></label>
+        <label class="f full">Full Name<input id="lName" type="text" maxlength="100" autocomplete="off"></label>
+        <label class="f">Email ID<input id="lEmail" type="email" maxlength="200" autocomplete="off"></label>
+        <label class="f">Cell Number<input id="lPhone" type="tel" maxlength="40" autocomplete="off"></label>
       </div>
     </section>
     <section class="step">
@@ -585,9 +586,8 @@ button.dl svg{width:18px;height:18px}
     if (p.pct) items.push(['Coursework Discount', `${p.pct}% (${p.why})`]);
     items.push(['Total', m(p.total)]);
     const adm = isAdmin(), vt = validTo();
-    const nm = $('lName').value.trim(), rq = $('lDate').value ? longDate(new Date(...$('lDate').value.split('-').map((x, i) => i === 1 ? x - 1 : +x))) : '';
-    if (adm && nm) items.unshift(['Prepared For', nm]);
-    if (adm && rq) items.push(['Request Date', rq]);
+    const nm = $('lName').value.trim(), em = $('lEmail').value.trim(), ph = $('lPhone').value.trim();
+    if (adm) { const who = [['Full Name', nm], ['Email ID', em], ['Cell Number', ph]].filter(x => x[1]); items.unshift(...who); }
     const stamp = adm ? ['Prepared by CRIA', p.pct ? `Discount applied: ${p.pct}% (${p.why})` : '', vt ? `Valid until ${vt}` : ''].filter(Boolean).join(' · ') : '';
     $('psum').innerHTML = (stamp ? `<p class="stamp">${esc(stamp)}</p>` : '') + `<h2>${adm ? 'Your Payment Plan' : 'Your Choices'}</h2><dl>` + items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') +
       `</dl><p>${adm ? 'Prepared by CRIA on' : 'Estimate generated on'} ${esc(longDate(new Date()))}. ${adm ? 'CRIA confirms calendar dates.' : 'For planning only; CRIA confirms the final schedule.'}</p>`;
@@ -634,15 +634,9 @@ button.dl svg{width:18px;height:18px}
     const cells = parseRow(text), got = [], miss = [];
     if (cells.length < 3) { showPaste(['That doesn’t look like a whole row. Select the row number in the Sheet, copy, and paste again.'], [], true); return; }
     const used = new Set();
-    // Request date: the form's Timestamp cell (Indian date order: day/month/year).
+    // Skip the form's Timestamp cell so it isn't mistaken for anything else.
     const ts = cells.find(x => dateRe.test(x));
-    if (ts) {
-      used.add(ts);
-      let [, a, b2, c3] = ts.match(dateRe).map(Number);
-      // Day first unless the middle number can't be a month (a US-style sheet, e.g. 12/15/2026).
-      const [y, mo, d] = a > 999 ? [a, b2, c3] : b2 > 12 ? [c3 < 100 ? 2000 + c3 : c3, a, b2] : [c3 < 100 ? 2000 + c3 : c3, b2, a];
-      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) { $('lDate').value = `${y}-${pad(mo)}-${pad(d)}`; got.push('Request date'); }
-    }
+    if (ts) used.add(ts);
     const find = test => { const x = cells.find(v => !used.has(v) && test(v)); if (x) used.add(x); return x; };
     const crs = find(v => COURSES.some(c => norm(c.id) === norm(v)));
     if (crs) { $('course').value = COURSES.find(c => norm(c.id) === norm(crs)).id; onCourse(); got.push('Course'); } else miss.push('Course');
@@ -666,7 +660,11 @@ button.dl svg{width:18px;height:18px}
     if (py) { pickOpt('pay', py); got.push('Payment plan'); } else miss.push('Payment plan');
     // Name: the first remaining cell that is plain text (not an email, phone, amount or long schedule).
     const name = find(v => !/@/.test(v) && !/^[+\d\s()-]{6,}$/.test(v) && !/₹|^rs\.?\s?\d/i.test(v) && !/:/.test(v) && v.length <= 80 && !/^(pending|approved|declined|replaced|one-off charge)$/i.test(v));
-    if (name) { $('lName').value = name; got.unshift('Name'); } else miss.unshift('Name');
+    if (name) { $('lName').value = name; got.unshift('Full name'); } else miss.unshift('Full name');
+    const em = find(v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+    if (em) { $('lEmail').value = em; got.splice(1, 0, 'Email'); } else miss.push('Email');
+    const ph = find(v => /^[+\d\s()-]{6,}$/.test(v) && v.replace(/\D/g, '').length >= 7);
+    if (ph) { $('lPhone').value = ph; got.splice(2, 0, 'Cell number'); } else { $('lPhone').value = ''; miss.push('Cell number'); }
     calc();
     // Check against the total the learner saw (before any discount).
     const tot = cells.find(v => /^₹\s?[\d,]+$/.test(v));
