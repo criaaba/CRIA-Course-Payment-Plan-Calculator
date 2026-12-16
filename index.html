@@ -278,7 +278,7 @@ button.mcopy.wide{justify-self:start}
   <img class="logo" src="cria-logo.png" alt="CRIA">
   <div>
     <h1><span class="hl">Plan Your Fees &amp; Register with CRIA</span><span class="ha">Accounts: Payment Plan Builder</span><span class="hp">CRIA Coursework Payment Plan</span></h1>
-    <p class="hl">Explore your course, supervision and payment options. When you're ready, register and pay your registration fee.</p>
+    <p class="hl">Explore your course, supervision and payment options. When you're ready, submit your request for a payment plan, pay the advance registration fee and register.</p>
   </div>
 </header>
 </div>
@@ -398,12 +398,13 @@ button.mcopy.wide{justify-self:start}
       <h2>4. Registration Fee (Advance Payment)</h2>
       <div class="advpay">
         <div class="advamt"><span>To register and secure your spot, pay now:</span><b id="regAmt"></b></div>
-        <p class="advnote">This registration fee (advance payment) is <b>part of your coursework fee</b>, not an extra added charge. It is the “Registration Fee” line in your plan.</p>
-        <h3>When You’re Ready to Register</h3>
+        <p class="advnote">The registration fee (advance payment you make right now) is <b>part of your coursework fee</b>, not an added extra charge. It is mentioned in the “Registration Fee” line of your payment plan.</p>
+        <h3>Ready to Register?</h3>
         <ol>
-          <li>Press <b>Submit Payment Plan Request &amp; Register Now</b> below. The registration form opens in a new tab with your payment plan already filled in.</li>
-          <li>Add your details.</li>
-          <li>Pay <span id="regAmt2"></span> using CRIA’s bank or UPI details shown in the form, and take a screenshot of the payment.</li>
+          <li>Press <b>“Submit Payment Plan Request &amp; Register Now”</b> below.</li>
+          <li>A Google Form will open in a new tab with your payment plan already filled in for registration.</li>
+          <li>Add any other required details that are asked.</li>
+          <li>Pay the advance (as discussed) using CRIA’s bank or UPI details shown in the Google Form, and take a screenshot of the payment.</li>
           <li>Upload the screenshot and press <b>Submit</b>.</li>
         </ol>
       </div>
@@ -412,7 +413,7 @@ button.mcopy.wide{justify-self:start}
     <p class="err" id="err" role="alert"></p>
     <p class="ok" id="ok" hidden></p>
     <button type="submit" id="go">Submit Payment Plan Request &amp; Register Now</button>
-    <p class="hint" id="goHint" style="margin:0"><b>What happens next:</b> our accounts team will email you your payment plan as a PDF.</p>
+    <p class="hint" id="goHint" style="margin:0"><b>What happens next:</b> Our accounts team will confirm your registration/advance payment, review, approve and email your payment plan as a PDF.</p>
   </form>
 
   <section class="card" aria-live="polite">
@@ -607,7 +608,7 @@ button.mcopy.wide{justify-self:start}
     $('adminBox').hidden = $('regBox').hidden = $('supBox').hidden = $('adminTop').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
     document.documentElement.classList.toggle('acc', adm);
     $('howLearner').hidden = $('learnPay').hidden = adm;
-    $('regAmt').textContent = $('regAmt2').textContent = m(c.registration);
+    $('regAmt').textContent = m(c.registration);
     document.body.classList.toggle('adm', adm);
     const st = startMonth();
     $('fine').textContent = (st
