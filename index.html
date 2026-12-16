@@ -135,7 +135,20 @@ td .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;bord
 button.ghost{width:auto;min-height:44px;margin-top:12px;padding:8px 16px;background:transparent;color:var(--purple);border:2px solid var(--purple);font-size:15px}
 button.ghost:hover{background:var(--lilac);filter:none}
 [hidden]{display:none!important}
-.adm .lo{display:none}
+.adm .lo,.adm .hsup{display:none}
+/* Accounts view: one look for all five steps (number badge, heading, content on one rail) */
+.sn{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--grad);color:#fff;font-size:14px;font-weight:800;margin-right:10px}
+.adm .step.admin h2{display:flex;align-items:center;flex-wrap:wrap;font-size:19px;color:var(--ink);margin:0 0 6px}
+.adm .step.admin .ahead h2{margin:0}
+.adm .step.admin>:not(h2):not(.ahead),.adm .step.sh{margin-left:38px!important}
+.adm .step.admin>p.hint,.adm .step.admin .hint{font-size:13px;line-height:1.45}
+.adm .step.sh h2{font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 6px;line-height:1.3}
+.adm .step.sh{padding-top:0}
+.adm .step.sh+.step.sh{margin-top:-4px}
+.adm .step.admin{padding-top:22px}.adm #adminTop{padding-top:0}
+.adm .fields{gap:12px 14px}
+.adm details.adj>summary{font-size:14.5px}
+@media(max-width:560px){.adm .step.admin>:not(h2):not(.ahead),.adm .step.sh{margin-left:0!important}}
 .adm .step.sh{border-top:0;padding-top:6px}.adm .step.sh h2{font-size:15px;color:var(--ink);margin-bottom:6px}
 #howStaff ol{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}#howStaff li{font-size:14px;padding:10px 12px}#howStaff li small{font-size:12.5px}
 @media(max-width:980px){#howStaff ol{grid-template-columns:1fr;gap:22px}#howStaff li+li::before{content:"↓";left:50%;top:-20px;transform:translateX(-50%)}}
@@ -143,8 +156,8 @@ button.ghost:hover{background:var(--lilac);filter:none}
 details.adj{border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:10px;padding:0 14px}
 details.adj>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:12px 0;font-weight:800;font-size:15px}
 details.adj>summary::-webkit-details-marker{display:none}
-details.adj>summary span::before{content:"▸";display:inline-block;width:16px;color:var(--purple);transition:transform .15s}
-details.adj[open]>summary span::before{transform:rotate(90deg)}
+details.adj>summary span{display:inline-flex;align-items:center}details.adj>summary span::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--purple);border-bottom:2px solid var(--purple);transform:rotate(-45deg);margin:0 12px 0 2px;transition:transform .15s}
+details.adj[open]>summary span::before{transform:rotate(45deg)}
 details.adj>summary em{font-style:normal;font-weight:700;font-size:13px;color:var(--mute);text-align:right}
 details.adj[open]{padding-bottom:14px}
 .fee{margin-top:10px;border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:3px;font-size:13.5px}
@@ -157,7 +170,7 @@ details.adj[open]{padding-bottom:14px}
 .todo li.y::before{content:"✓";background:#2E9E5B}.todo li.n::before{content:"!";background:#C98A12}.todo li.q::before{content:"?";background:#8A94A6}
 .todo li.next{padding:8px 10px;border-radius:8px;background:var(--mist);margin-top:4px}.todo li.next::before{display:none}
 .adminbar{background:var(--bar);color:#fff;font-size:14px;font-weight:700;text-align:center;padding:8px 16px}
-#adminTop{border:2px solid var(--purple);border-radius:12px;padding:14px 16px;background:var(--lilac)}
+
 .admin h2{color:var(--purple)}
 .ahead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ahead h2{margin:0}
 #supPresets{grid-template-columns:minmax(0,220px)!important}
@@ -330,7 +343,7 @@ button.mcopy.wide{justify-self:start}
 <main>
   <form id="f" class="card" novalidate>
     <section class="step admin" id="adminTop" hidden>
-      <div class="ahead"><h2>1. Paste the Learner's Row</h2><button type="button" class="clearbtn" id="clearL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Clear for Next Learner</button></div>
+      <div class="ahead"><h2><span class="sn">1</span>Paste the Learner's Row</h2><button type="button" class="clearbtn" id="clearL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Clear for Next Learner</button></div>
       <p class="clearok" id="clearOk" role="status" hidden>Cleared. Paste the next learner's row.</p>
       <div class="seg" role="radiogroup" aria-label="How to add the learner's details">
         <button type="button" role="radio" id="modeSheet" aria-checked="true">Paste From Google Sheet<small>Learner submitted a request</small></button>
@@ -342,7 +355,7 @@ button.mcopy.wide{justify-self:start}
     </section>
 
     <section class="step admin" id="adminWho" hidden>
-      <h2>2. Check the Learner's Details &amp; Choices</h2>
+      <h2><span class="sn">2</span>Check the Learner's Details &amp; Choices</h2>
       <p class="hint" style="margin:0">Green ticks came from the Sheet. Fix anything without a tick.</p>
       <div class="fields">
         <label class="f full">Full Name<input id="lName" type="text" maxlength="100" autocomplete="off"></label>
@@ -363,7 +376,7 @@ button.mcopy.wide{justify-self:start}
     </section>
 
     <section class="step sh">
-      <h2><span class="hl">2. Choose Your Supervision Arrangement</span><span class="ha">Supervision</span></h2>
+      <h2 class="hsup"><span class="hl">2. Choose Your Supervision Arrangement</span><span class="ha">Supervision</span></h2>
       <p class="note lo"><b>Please note:</b> Theory/coursework and practical work can finish separately. The practical timeline depends on fieldwork progress and completion of required supervision.</p>
       <div class="fields">
         <label class="f full">Supervision Arrangement<select id="sup">
@@ -384,14 +397,14 @@ button.mcopy.wide{justify-self:start}
     </section>
 
     <section class="step admin" id="adminStart" hidden>
-      <h2>3. Set the Payment Cycle Start <span class="tag req">Required</span></h2>
+      <h2><span class="sn">3</span>Set the Payment Cycle Start <span class="tag req">Required</span></h2>
       <p class="hint" style="margin:0 0 8px">The month of the learner's first instalment (Month 1). The schedule, PDF and email then show real months, e.g. Mar 2027.</p>
       <span class="pair"><select id="sMonth" aria-label="Start month" aria-required="true"></select><select id="sYear" aria-label="Start year" aria-required="true"></select></span>
       <span class="hint" id="startHint"></span>
     </section>
 
     <section class="step admin" id="adjBox" hidden>
-      <h2>4. Discounts &amp; Concessions <span class="tag">Only If Agreed</span></h2>
+      <h2><span class="sn">4</span>Discounts &amp; Concessions <span class="tag">Only If Agreed</span></h2>
       <p class="hint" style="margin:0">Leave these as “None” if the learner pays the standard fees. Click a row to open it.</p>
     <details class="adj" id="adminBox">
       <summary><span>Coursework Discount</span><em id="adjDisc">None</em></summary>
@@ -450,7 +463,7 @@ button.mcopy.wide{justify-self:start}
     <p class="ok" id="ok" hidden></p>
     <button type="submit" id="go">Submit Payment Plan Request &amp; Register Now</button>
     <section class="step admin" id="adminSend" hidden>
-      <h2>5. Send the Plan</h2>
+      <h2><span class="sn">5</span>Send the Plan</h2>
       <ul class="todo" id="todo"></ul>
     <div class="dlrow" id="dlRow">
     <button type="button" class="ghost dl" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download PDF</button>
@@ -715,7 +728,7 @@ button.mcopy.wide{justify-self:start}
     // Registration fee concession (accounts only): part paid at enrolment, the balance moved to a later month.
     let regC = null;
     {
-      const stR = startMonth(), maxM = c.theoryMonths, keep = +$('rcMonth').value || 1;
+      const stR = startMonth(), maxM = 12, keep = +$('rcMonth').value || 1;
       $('rcMonth').innerHTML = Array.from({length: maxM}, (_, k) => k + 1).map(i => `<option value="${i}">${stR ? `${calMonth(stR, i, true)} (Month ${i})` : `Month ${i}`}</option>`).join('');
       $('rcMonth').value = String(Math.min(keep, maxM));
       const raw = $('rcNow').value.trim(), now = Math.round(+raw);
