@@ -42,7 +42,9 @@ form{display:grid;gap:18px}
 .advpay{border:1px solid var(--line);border-radius:12px;background:var(--mist);padding:14px 16px}
 .advamt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:10px;margin-bottom:8px}
 .advamt span{font-weight:700}.advamt b{font-size:26px;font-weight:800;color:var(--purple)}
-.advpay ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}.advpay li+li{margin-top:4px}
+.advnote{margin:0 0 12px;font-size:13.5px;line-height:1.5}
+.advpay h3{font-size:14px;margin:0 0 6px}
+.advpay ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.5}.advpay li+li{margin-top:4px}
 .step:first-child,.admin[hidden]:first-child+.step{border-top:0;padding-top:0}
 .step>p{margin:0 0 12px;color:var(--mute);font-size:15px}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -395,19 +397,22 @@ button.mcopy.wide{justify-self:start}
     <section class="step" id="learnPay">
       <h2>4. Registration Fee (Advance Payment)</h2>
       <div class="advpay">
-        <div class="advamt"><span>To register, pay</span><b id="regAmt"></b></div>
-        <ul>
-          <li>This advance payment is <b>part of your coursework fee</b>, not an extra charge. It is the “Registration Fee” line in your plan.</li>
-          <li>Press the button below. The registration form shows CRIA’s bank and UPI details.</li>
-          <li>Pay <span id="regAmt2"></span>, take a screenshot of the payment and upload it in the form.</li>
-        </ul>
+        <div class="advamt"><span>To register and secure your spot, pay now:</span><b id="regAmt"></b></div>
+        <p class="advnote">This registration fee (advance payment) is <b>part of your coursework fee</b>, not an extra added charge. It is the “Registration Fee” line in your plan.</p>
+        <h3>When You’re Ready to Register</h3>
+        <ol>
+          <li>Press <b>Submit Payment Plan Request &amp; Register Now</b> below. The registration form opens in a new tab with your payment plan already filled in.</li>
+          <li>Add your details.</li>
+          <li>Pay <span id="regAmt2"></span> using CRIA’s bank or UPI details shown in the form, and take a screenshot of the payment.</li>
+          <li>Upload the screenshot and press <b>Submit</b>.</li>
+        </ol>
       </div>
     </section>
 
     <p class="err" id="err" role="alert"></p>
     <p class="ok" id="ok" hidden></p>
     <button type="submit" id="go">Submit Payment Plan Request &amp; Register Now</button>
-    <p class="hint" id="goHint" style="margin:0">The registration form opens in a new tab with your payment plan already filled in. Add your details, pay the registration fee, upload the payment screenshot and press Submit. Our accounts team will then email you your payment plan as a PDF.</p>
+    <p class="hint" id="goHint" style="margin:0"><b>What happens next:</b> our accounts team will email you your payment plan as a PDF.</p>
   </form>
 
   <section class="card" aria-live="polite">
