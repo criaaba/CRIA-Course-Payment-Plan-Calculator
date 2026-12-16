@@ -835,14 +835,16 @@ button.mcopy.wide{justify-self:start}
     if (adm) accountsSummary(plan);
   }
 
+  // Supervision duration and start are required in the form; with an external supervisor there is nothing to choose.
+  const NA_EXT = 'Not Applicable (External Supervisor)';
   function answers() {
     const p = plan;
     return {
       COURSE: p.c.id,
       PAYMENT: p.pay.title,
       SUPERVISION: p.criaSup ? 'I Will Be Taking CRIA Supervision' : 'I Am Opting for an External Approved Supervisor' + ($('supName').value.trim() ? ` (${$('supName').value.trim()})` : ''),
-      SUPDURATION: p.criaSup ? (p.dur ? `${p.dur} Months` : 'One-Off Charge') : '',
-      SUPSTART: p.criaSup ? p.supStartLabel : '',
+      SUPDURATION: p.criaSup ? (p.dur ? `${p.dur} Months` : 'One-Off Charge') : NA_EXT,
+      SUPSTART: p.criaSup ? p.supStartLabel : NA_EXT,
       TOTAL: m(p.total),
       EMPLOYEE: EMP[employee] || '',
       REGFEE: String(p.due0),
@@ -1081,7 +1083,7 @@ CRIA Accounts Team`;
     const py = find(v => [...$('pay').options].some(o => norm(o.text) === norm(v)));
     if (py) { pickOpt('pay', py); got.push('Payment plan'); } else miss.push('Payment plan');
     // Name: the first remaining cell that is plain text (not an email, phone, amount or long schedule).
-    const name = find(v => !/@/.test(v) && !/^[+\d\s()-]{6,}$/.test(v) && !/₹|^rs\.?\s?\d/i.test(v) && !/:/.test(v) && !/^[\d,.\s₹/-]+$/.test(v) && v.length <= 80 && !/^(pending|approved|declined|replaced|one-off charge|yes|no)$/i.test(v) && !/^yes\b/i.test(v));
+    const name = find(v => !/@/.test(v) && !/^[+\d\s()-]{6,}$/.test(v) && !/₹|^rs\.?\s?\d/i.test(v) && !/:/.test(v) && !/^[\d,.\s₹/-]+$/.test(v) && v.length <= 80 && !/^(pending|approved|declined|replaced|one-off charge|yes|no)$/i.test(v) && !/^not applicable/i.test(v) && !/^yes\b/i.test(v));
     if (name) { $('lName').value = name; got.unshift('Full name'); } else miss.unshift('Full name');
     const em = find(v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
     if (em) { $('lEmail').value = em; got.splice(1, 0, 'Email'); } else miss.push('Email');
