@@ -146,7 +146,7 @@ button.clearbtn svg{width:16px;height:16px}
 .seg button small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
 .seg button[aria-checked=true]{background:var(--btn);color:#fff}.seg button[aria-checked=true] small{color:var(--btnsoft)}
 .seg button:hover{filter:none}
-.emp{margin-top:16px}.emp .elab{display:block;font-size:13px;font-weight:700}.emp .seg{max-width:320px}
+.emp{margin-top:16px}.emp .elab{display:block;font-size:13px;font-weight:700}.emp .seg{max-width:600px;grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:560px){.emp .seg{grid-template-columns:1fr}}
 .emp.need .seg{border:2px solid var(--red)}
 .pmsg{font-size:13px;border-radius:8px;padding:8px 12px;margin-top:8px;background:var(--card);border:1px solid var(--line)}
 .pmsg b{display:block}.pmsg.warn{border-color:#C98A12;background:light-dark(#FFF7E6,#2A2412)}
@@ -322,7 +322,8 @@ button.mcopy.wide{justify-self:start}
       <div class="emp" id="empWrap">
         <span class="elab" id="empL">Are You a Current CRIA Employee?</span>
         <div class="seg" id="emp" role="radiogroup" aria-labelledby="empL">
-          <button type="button" role="radio" aria-checked="false" id="empYes">Yes</button>
+          <button type="button" role="radio" aria-checked="false" id="empLt6">Yes<small>Less Than 6 Months</small></button>
+          <button type="button" role="radio" aria-checked="false" id="empGe6">Yes<small>6 Months or More</small></button>
           <button type="button" role="radio" aria-checked="false" id="empNo">No</button>
         </div>
       </div>
@@ -505,15 +506,17 @@ button.mcopy.wide{justify-self:start}
   const DEFAULT_REVIEW = 'The calculator does not promise a practical completion date. CRIA confirms the final schedule.';
 
   // The Google Form the plan is sent to (pre-filled link). Connected later.
-  const FORM_PREFILL_LINK = 'https://docs.google.com/forms/d/e/1FAIpQLSeefiSlqT1xTmhLKCfSOdjQqRx3tHPGmpEZRh2Zt6cYN43HVA/viewform?usp=pp_url&entry.1429928909=COURSE&entry.1379040485=PAYMENT&entry.88697700=SUPERVISION&entry.453335304=SUPDURATION&entry.611018288=SUPSTART&entry.1956530196=TOTAL&entry.15309420=SCHEDULE&entry.882594542=Yes,+I+Am+a+Current+CRIA+Employee';
+  const FORM_PREFILL_LINK = 'https://docs.google.com/forms/d/e/1FAIpQLSeefiSlqT1xTmhLKCfSOdjQqRx3tHPGmpEZRh2Zt6cYN43HVA/viewform?usp=pp_url&entry.1429928909=COURSE&entry.1379040485=PAYMENT&entry.88697700=SUPERVISION&entry.453335304=SUPDURATION&entry.611018288=SUPSTART&entry.1956530196=TOTAL&entry.15309420=SCHEDULE&entry.882594542=Yes,+Less+Than+6+Months';
 
   /* ======================================================== */
 
   // Name, email and phone are asked in the Google Form itself.
   const FIELDS = ['COURSE', 'PAYMENT', 'SUPERVISION', 'SUPDURATION', 'SUPSTART', 'TOTAL', 'SCHEDULE', 'EMPLOYEE'];
-  // "Are you a current CRIA employee?" The Yes wording must match the Form's option exactly.
-  const EMP_YES = 'Yes, I Am a Current CRIA Employee', EMP_NO = 'No';
-  let employee = ''; // 'yes' | 'no' | '' (not answered)
+  // "Are you a current CRIA employee?" The wording must match the Form's options exactly.
+  const EMP = {lt6: 'Yes, Less Than 6 Months', ge6: 'Yes, 6 Months or More', no: 'No'};
+  const EMP_NOTE = {lt6: 'less than 6 months', ge6: '6 months or more'};
+  let employee = ''; // 'lt6' | 'ge6' | 'no' | '' (not answered)
+  const isEmp = () => employee === 'lt6' || employee === 'ge6';
 
   const $ = id => document.getElementById(id);
   const rs = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR', maximumFractionDigits: 0});
@@ -758,7 +761,7 @@ button.mcopy.wide{justify-self:start}
       SUPDURATION: p.criaSup ? (p.dur ? `${p.dur} Months` : 'One-Off Charge') : '',
       SUPSTART: p.criaSup ? p.supStartLabel : '',
       TOTAL: m(p.total),
-      EMPLOYEE: employee === 'yes' ? EMP_YES : employee === 'no' ? EMP_NO : '',
+      EMPLOYEE: EMP[employee] || '',
       SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}${r.to > r.from ? " (each month)" : ""}${r.mark ? ` – ${r.mark}` : ""}: ${p.criaSup ? `theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}` : `theory ${m(r.t)}`}`).join('\n') + (p.criaSup ? '' : '\nSupervision: external supervisor, not included')
     };
   }
@@ -770,7 +773,7 @@ button.mcopy.wide{justify-self:start}
       const map = {};
       u.searchParams.forEach((v, k) => { if (k.startsWith('entry.')) map[v.trim().toUpperCase()] = k; });
       // The employee question is multiple choice: its pre-filled answer is the Yes option, not a placeholder word.
-      if (!map.EMPLOYEE) { const y = Object.keys(map).find(x => /CRIA EMPLOYEE/.test(x)); if (y) map.EMPLOYEE = map[y]; }
+      if (!map.EMPLOYEE) { const y = Object.keys(map).find(x => /6 MONTHS|CRIA EMPLOYEE/.test(x)); if (y) map.EMPLOYEE = map[y]; }
       return {base: u.origin + u.pathname.replace(/\/(viewform|formResponse)$/, '') + '/viewform', map};
     } catch (e) { return null; }
   })();
@@ -782,7 +785,7 @@ button.mcopy.wide{justify-self:start}
     if (!employee) {
       $('empWrap').classList.add('need');
       $('err').textContent = 'Please answer “Are You a Current CRIA Employee?” in step 1.';
-      $('empWrap').scrollIntoView({behavior: 'smooth', block: 'center'}); $('empYes').focus({preventScroll: true});
+      $('empWrap').scrollIntoView({behavior: 'smooth', block: 'center'}); $('empLt6').focus({preventScroll: true});
       return;
     }
     if (!form) { $('err').textContent = 'The request form is not connected yet. Please contact our accounts team.'; return; }
@@ -1002,11 +1005,11 @@ CRIA Accounts Team`;
     if (ph) { $('lPhone').value = ph; got.splice(2, 0, 'Cell number'); } else { $('lPhone').value = ''; miss.push('Cell number'); }
     // CRIA employee? Only the Yes answer is matched by its words; a lone "No" counts as not an employee.
     const notes = [];
-    const emp = find(v => /current cria employee/i.test(v));
+    const emp = find(v => /^yes,?\s*(less than 6 months|6 months or more)$/i.test(v));
     if (emp) {
-      setEmployee('yes'); got.push('CRIA employee');
+      setEmployee(/less/i.test(emp) ? 'lt6' : 'ge6'); got.push('CRIA employee');
       $('discWhy').value = 'CRIA Employee'; syncPresets();
-      notes.push('CRIA employee: type the agreed CRIA Employee discount (30–60%) under Coursework Discount.');
+      notes.push(`CRIA employee (${EMP_NOTE[employee]}): type the agreed CRIA Employee discount under Coursework Discount.`);
       if (applyFreeSup()) notes.push('ABAT supervision has been set to free for this CRIA employee (Supervision Discount).');
     } else if (find(v => /^no$/i.test(v))) { setEmployee('no'); got.push('CRIA employee'); }
     calc();
@@ -1014,7 +1017,7 @@ CRIA Accounts Team`;
     const tot = cells.find(v => /^₹\s?[\d,]+$/.test(v));
     const warn = [];
     if (tot) {
-      const theirs = +tot.replace(/[^\d]/g, ''), ours = plan.total + plan.discAmt;
+      const theirs = +tot.replace(/[^\d]/g, ''), ours = plan.total + plan.discAmt + (plan.sdPct ? plan.supOrig - plan.supTotal : 0);
       if (theirs !== ours) warn.push(`The request’s total was ${m(theirs)}, but these choices give ${m(ours)} before any discount. Check the choices above.`);
     }
     showPaste(got, miss, false, warn, notes);
@@ -1039,25 +1042,26 @@ CRIA Accounts Team`;
   // Two ways to add the learner: paste their Sheet row, or type the details (e.g. a CRIA employee with no request).
   // ABAT supervision is free for CRIA employees: filled in for Accounts, who can still change it.
   const applyFreeSup = () => {
-    if (!isAdmin() || employee !== 'yes' || course().id !== 'ABAT' || $('sup').value !== 'cria' || $('sdisc').value !== '') return false;
+    if (!isAdmin() || !isEmp() || course().id !== 'ABAT' || $('sup').value !== 'cria' || $('sdisc').value !== '') return false;
     $('sdisc').value = '100'; $('sdWhy').value = 'CRIA Employee'; calc(); return true;
   };
   const setEmployee = v => {
     employee = v;
-    $('empYes').setAttribute('aria-checked', String(v === 'yes'));
+    $('empLt6').setAttribute('aria-checked', String(v === 'lt6'));
+    $('empGe6').setAttribute('aria-checked', String(v === 'ge6'));
     $('empNo').setAttribute('aria-checked', String(v === 'no'));
     $('empWrap').classList.remove('need');
   };
-  ['empYes', 'empNo'].forEach(id => $(id).addEventListener('click', () => {
-    setEmployee(id === 'empYes' ? 'yes' : 'no');
+  ['empLt6', 'empGe6', 'empNo'].forEach(id => $(id).addEventListener('click', () => {
+    setEmployee({empLt6: 'lt6', empGe6: 'ge6', empNo: 'no'}[id]);
     $('emp').classList.remove('fromSheet');
     $('err').textContent = '';
     // In the accounts view, a CRIA employee's discount reason is set ready; the % is still typed.
     if (isAdmin() && !$('disc').value) {
-      if (employee === 'yes') $('discWhy').value = 'CRIA Employee';
+      if (isEmp()) $('discWhy').value = 'CRIA Employee';
       else if ($('discWhy').value === 'CRIA Employee') $('discWhy').selectedIndex = 0;
     }
-    if (employee === 'yes') applyFreeSup();
+    if (isEmp()) applyFreeSup();
     syncPresets();
   }));
   const setMode = manual => {
@@ -1095,10 +1099,10 @@ CRIA Accounts Team`;
     const v = +$('disc').value || 0, why = $('discWhy').value;
     document.querySelectorAll('#presets button').forEach(b => {
       const r = RANGE[b.dataset.why];
-      b.setAttribute('aria-pressed', String(b.dataset.why === why && (r ? (v === 0 && employee === 'yes') || (v >= r[0] && v <= r[1]) : v === +b.dataset.pct)));
+      b.setAttribute('aria-pressed', String(b.dataset.why === why && (r ? (v === 0 && isEmp()) || (v >= r[0] && v <= r[1]) : v === +b.dataset.pct)));
     });
     const r = RANGE[why];
-    $('discHint').textContent = r && v && (v < r[0] || v > r[1]) ? `Usual range for ${why}: ${r[0]}–${r[1]}%` : r && !v && employee === 'yes' ? `Type the agreed ${why} discount (${r[0]}–${r[1]}%)` : 'Between 5% and 60%';
+    $('discHint').textContent = r && v && (v < r[0] || v > r[1]) ? `Usual range for ${why}: ${r[0]}–${r[1]}%` : r && !v && isEmp() ? `Type the agreed ${why} discount (${r[0]}–${r[1]}%)` : 'Between 5% and 60%';
   };
   $('supPresets').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
