@@ -42,7 +42,7 @@ form{display:grid;gap:18px}
 .advpay{border:1px solid var(--line);border-radius:12px;background:var(--mist);padding:14px 16px}
 .advamt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:10px;margin-bottom:8px}
 .advamt span{font-weight:700}.advamt b{font-size:26px;font-weight:800;color:var(--purple)}
-.advnote{margin:0 0 12px;font-size:13.5px;line-height:1.5}
+.advnote{margin:0 0 12px;font-size:13.5px;line-height:1.5}.advnote.fullnote{font-weight:700;color:var(--purple)}
 .advpay h3{font-size:14px;margin:0 0 6px}
 .advpay ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.5}.advpay li+li{margin-top:4px}
 .step:first-child,.admin[hidden]:first-child+.step{border-top:0;padding-top:0}
@@ -449,6 +449,7 @@ button.mcopy.wide{justify-self:start}
       <h2>4. Registration Fee (Advance Payment)</h2>
       <div class="advpay">
         <div class="advamt"><span>To register and secure your spot, pay now:</span><b id="regAmt"></b></div>
+        <p class="advnote fullnote" id="fullNote" hidden></p>
         <p class="advnote">The registration fee (advance payment you make right now) is <b>part of your coursework fee</b>, not an added extra charge. It is mentioned in the “Registration Fee” line of your payment plan.</p>
         <h3>Ready to Register?</h3>
         <ol>
@@ -661,7 +662,6 @@ button.mcopy.wide{justify-self:start}
     $('adminWho').hidden = $('adminStart').hidden = $('adjBox').hidden = $('adminSend').hidden = $('adminTop').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
     document.documentElement.classList.toggle('acc', adm);
     $('howLearner').hidden = $('learnPay').hidden = adm;
-    $('regAmt').textContent = m(c.registration);
     document.body.classList.toggle('adm', adm);
     const st = startMonth();
     $('fine').textContent = (st
@@ -728,7 +728,7 @@ button.mcopy.wide{justify-self:start}
     // Registration fee concession (accounts only): part paid at enrolment, the balance moved to a later month.
     let regC = null;
     {
-      const stR = startMonth(), maxM = 12, keep = +$('rcMonth').value || 1;
+      const stR = startMonth(), maxM = c.theoryMonths, keep = +$('rcMonth').value || 1;
       $('rcMonth').innerHTML = Array.from({length: maxM}, (_, k) => k + 1).map(i => `<option value="${i}">${stR ? `${calMonth(stR, i, true)} (Month ${i})` : `Month ${i}`}</option>`).join('');
       $('rcMonth').value = String(Math.min(keep, maxM));
       const raw = $('rcNow').value.trim(), now = Math.round(+raw);
@@ -826,6 +826,12 @@ button.mcopy.wide{justify-self:start}
     $('tl').innerHTML = tl;
 
     plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, months, supTotal, supOrig: c.sup.fee, sdPct, sdWhy: $('sdWhy').value || 'Approved', regC, pct: pct0, fee, discAmt, why: $('discWhy').value || 'Approved'};
+    // What the learner pays to register: the registration fee, or the whole coursework fee on Full Payment.
+    plan.due0 = months[0] ? months[0].t + months[0].s : c.registration;
+    plan.full = $('pay').value === 'full';
+    $('regAmt').textContent = m(plan.due0);
+    $('fullNote').hidden = !plan.full;
+    $('fullNote').textContent = `You chose Full Payment at Registration, so this is your whole coursework fee. It already includes the ${m(c.registration)} registration fee.`;
     if (adm) accountsSummary(plan);
   }
 
@@ -839,7 +845,7 @@ button.mcopy.wide{justify-self:start}
       SUPSTART: p.criaSup ? p.supStartLabel : '',
       TOTAL: m(p.total),
       EMPLOYEE: EMP[employee] || '',
-      REGFEE: String(p.c.registration),
+      REGFEE: String(p.due0),
       SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}${r.to > r.from ? " (each month)" : ""}${r.mark ? ` – ${r.mark}` : ""}: ${p.criaSup ? `theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}` : `theory ${m(r.t)}`}`).join('\n') + (p.criaSup ? '' : '\nSupervision: external supervisor, not included')
     };
   }
@@ -1092,21 +1098,29 @@ CRIA Accounts Team`;
     } else if (find(v => /^no$/i.test(v))) { setEmployee('no'); got.push('CRIA employee'); }
     // Registration fee paid: a plain amount no bigger than this course's registration fee, plus the screenshot link.
     const regAmt = v => { const t = v.replace(/^(₹|rs\.?|inr)\s*/i, '').replace(/\/-$/, ''); return /^\d[\d,]*(\.\d+)?$/.test(t) ? Math.round(+t.replace(/,/g, '')) : NaN; };
-    const reg = course().registration, paidCell = find(v => regAmt(v) > 0 && regAmt(v) <= reg);
+    // The amount paid is the last plain amount in the row (its column comes after the total); the total is the first ₹ amount.
+    calc();
+    const reg = course().registration, due0 = plan.due0, full = plan.full;
+    const ti = cells.findIndex(v => /^₹\s?[\d,]+$/.test(v) && regAmt(v) > reg);
+    const pi = cells.map((v, i) => i).filter(i => i !== ti && regAmt(cells[i]) > 0 && regAmt(cells[i]) <= Math.max(due0, reg)).pop();
     const shot = cells.find(v => /drive\.google\.com/i.test(v));
+    const what = full ? 'Full Coursework Fee' : 'Registration Fee';
     let paidNote = null;
-    if (paidCell) {
-      const paid = regAmt(paidCell);
-      if (paid < reg) {
+    if (pi !== undefined) {
+      const paid = regAmt(cells[pi]);
+      if (paid >= due0) paidNote = {cls: 'paid', head: `✓ ${what} Paid: ${m(paid)}`, text: full ? 'Full Payment at Registration: the whole coursework fee is paid. Check the screenshot matches.' : 'Check the screenshot matches before sending the plan.'};
+      else if (paid < reg && !full) {
         $('rcNow').value = String(paid); $('regBox').open = true;
         paidNote = {cls: 'part', head: `⚠ Registration Fee Part Paid: ${m(paid)} of ${m(reg)}`, text: `The ${m(reg - paid)} balance is set up in step 4 (Registration Fee Concession). Choose the month it is due.`};
-      } else paidNote = {cls: 'paid', head: `✓ Registration Fee Paid: ${m(paid)}`, text: 'Check the screenshot matches before sending the plan.'};
-    } else paidNote = {cls: 'part', head: '⚠ Registration Fee: Amount Not Found in the Row', text: 'Check the payment screenshot before sending the plan.'};
+      } else paidNote = {cls: 'part', head: `⚠ Paid ${m(paid)} of ${m(due0)} Due at Registration`, text: full
+        ? 'This learner chose Full Payment at Registration but paid less. Check with the learner, or change the payment plan in step 2.'
+        : 'Check the payment screenshot and agree the balance with the learner.'};
+    } else paidNote = {cls: 'part', head: `⚠ ${what}: Amount Not Found in the Row`, text: 'Check the payment screenshot before sending the plan.'};
     feeState = paidNote;
     if (shot) paidNote.link = shot.split(/[\s,]+/)[0];
     calc();
     // Check against the total the learner saw (before any discount).
-    const tot = cells.find(v => /^₹\s?[\d,]+$/.test(v) && regAmt(v) > reg);
+    const tot = ti >= 0 ? cells[ti] : null;
     const warn = [];
     if (tot) {
       const theirs = +tot.replace(/[^\d]/g, ''), ours = plan.total + plan.discAmt + (plan.sdPct ? plan.supOrig - plan.supTotal : 0);
