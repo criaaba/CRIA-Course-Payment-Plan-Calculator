@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CRIA Coursework Payment Plan Calculator</title>
+<title>CRIA Course Fees &amp; Registration</title>
 <meta name="claude:search" content="A course payment plan calculator for ABAT, QASP-S and QBA. Learners choose a course, a coursework payment option (monthly, semester or full) and a supervision arrangement, and see their fees in rupees, a timeline of theory and supervision, and a dated payment schedule. Branded blue-to-purple design with option cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -154,6 +154,7 @@ button.clearbtn svg{width:16px;height:16px}
 .pmsg.ok{border-color:#2E9E5B;background:light-dark(#EAF7EF,#12291C)}
 .pmsg .ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;margin-right:6px;font-size:11px;color:#fff;background:#2E9E5B;vertical-align:-3px}
 .pmsg.warn .ic{background:#C98A12}
+.pmsg .pfee{margin:6px 0 0;padding:6px 10px;border-radius:6px;font-weight:700;color:var(--ink)}.pmsg .pfee.paid{background:light-dark(#E6F4EC,#1C3326)}.pmsg .pfee.part{background:light-dark(#FFF4DC,#3A2F17)}.pmsg .pfee a{color:inherit}
 .pmsg .pnote{margin:6px 0 0;padding:6px 10px;border-radius:6px;background:light-dark(#F3ECFA,#2A2036);color:var(--ink);font-weight:700}
 .fromSheet{border:2px solid #2E9E5B!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%232E9E5B'/%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-size:18px!important;background-position:right 12px center!important;padding-right:40px!important}
 .needSheet{border:2px solid #C98A12!important}
@@ -181,7 +182,8 @@ button.mcopy.wide{justify-self:start}
 @media print{.dlrow,.mailbox,#dlNote{display:none!important}}
 .psum{display:none}
 .cal{display:none}
-@media print{.adm .calc{display:none}}
+.ha,.hp,.adm .hl{display:none}.adm .ha{display:inline}
+@media print{.hl,.ha{display:none!important}.hp{display:inline!important}}
 .stamp{border:2px solid #7B4BB0;color:#7B4BB0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;margin:0 0 10px}
 @media print{
   :root,:root[data-theme=dark]{color-scheme:light}
@@ -269,8 +271,8 @@ button.mcopy.wide{justify-self:start}
 <header>
   <img class="logo" src="cria-logo.png" alt="CRIA">
   <div>
-    <h1>CRIA Coursework Payment Plan<span class="calc"> Calculator</span></h1>
-    <p>Choose your course, your supervision and how you'd like to pay, then send it to our accounts team for approval.</p>
+    <h1><span class="hl">Plan Your Fees &amp; Register with CRIA</span><span class="ha">Accounts: Payment Plan Builder</span><span class="hp">CRIA Coursework Payment Plan</span></h1>
+    <p class="hl">Explore your course, supervision and payment options. When you're ready, register and pay your registration fee.</p>
   </div>
 </header>
 </div>
@@ -288,11 +290,11 @@ button.mcopy.wide{justify-self:start}
 
 <section class="how" id="howLearner" aria-labelledby="howT">
   <div class="in">
-    <h2 id="howT">How to Request Your Payment Plan</h2>
+    <h2 id="howT">How to Register</h2>
     <ol>
-      <li><span class="n">1</span><span>Choose Your Options<small>Course, supervision and payment plan</small></span></li>
-      <li><span class="n">2</span><span>Press “Continue to the Request Form”<small>A Google Form opens with your choices and payments already filled in</small></span></li>
-      <li><span class="n">3</span><span>Add Your Name, Email &amp; Cell Number<small>Check the details, then press Submit</small></span></li>
+      <li><span class="n">1</span><span>Explore Your Options<small>Course, supervision and payment plan</small></span></li>
+      <li><span class="n">2</span><span>Press “Register Now”<small>The registration form opens with your choices and payments already filled in</small></span></li>
+      <li><span class="n">3</span><span>Pay the Registration Fee &amp; Submit<small>Add your details, pay the registration fee, upload the screenshot and press Submit</small></span></li>
     </ol>
   </div>
 </section>
@@ -388,8 +390,8 @@ button.mcopy.wide{justify-self:start}
 
     <p class="err" id="err" role="alert"></p>
     <p class="ok" id="ok" hidden></p>
-    <button type="submit" id="go">Continue to the Request Form</button>
-    <p class="hint" id="goHint" style="margin:0">A Google Form opens in a new tab with your choices and payment summary already filled in. Add your name, email and cell number, check the details and press Submit. Our accounts team will review it and email you the approved plan as a PDF.</p>
+    <button type="submit" id="go">Register Now</button>
+    <p class="hint" id="goHint" style="margin:0">The registration form opens in a new tab with your choices and payment summary already filled in. Add your details, pay the registration fee, upload the payment screenshot and press Submit. Our accounts team will then email you your payment plan as a PDF.</p>
   </form>
 
   <section class="card" aria-live="polite">
@@ -504,14 +506,14 @@ button.mcopy.wide{justify-self:start}
   const DEFAULT_REVIEW = 'The calculator does not promise a practical completion date. CRIA confirms the final schedule.';
 
   // The Google Form the plan is sent to (pre-filled link). Connected later.
-  const FORM_PREFILL_LINK = 'https://docs.google.com/forms/d/e/1FAIpQLSeefiSlqT1xTmhLKCfSOdjQqRx3tHPGmpEZRh2Zt6cYN43HVA/viewform?usp=pp_url&entry.1429928909=COURSE&entry.1379040485=PAYMENT&entry.88697700=SUPERVISION&entry.453335304=SUPDURATION&entry.611018288=SUPSTART&entry.1956530196=TOTAL&entry.15309420=SCHEDULE&entry.882594542=Yes,+Less+Than+6+Months';
+  const FORM_PREFILL_LINK = 'https://docs.google.com/forms/d/e/1FAIpQLSeefiSlqT1xTmhLKCfSOdjQqRx3tHPGmpEZRh2Zt6cYN43HVA/viewform?usp=pp_url&entry.1429928909=COURSE&entry.1379040485=PAYMENT&entry.88697700=SUPERVISION&entry.453335304=SUPDURATION&entry.611018288=SUPSTART&entry.1956530196=TOTAL&entry.15309420=SCHEDULE&entry.882594542=Yes+(less+than+6+months)&entry.1059834365=REGFEE';
 
   /* ======================================================== */
 
   // Name, email and phone are asked in the Google Form itself.
-  const FIELDS = ['COURSE', 'PAYMENT', 'SUPERVISION', 'SUPDURATION', 'SUPSTART', 'TOTAL', 'SCHEDULE', 'EMPLOYEE'];
+  const FIELDS = ['COURSE', 'PAYMENT', 'SUPERVISION', 'SUPDURATION', 'SUPSTART', 'TOTAL', 'SCHEDULE', 'EMPLOYEE', 'REGFEE'];
   // "Are you a current CRIA employee?" The wording must match the Form's options exactly.
-  const EMP = {lt6: 'Yes, Less Than 6 Months', ge6: 'Yes, 6 Months or More', no: 'No'};
+  const EMP = {lt6: 'Yes (less than 6 months)', ge6: 'Yes (6 months or more)', no: 'No'};
   const EMP_NOTE = {lt6: 'less than 6 months', ge6: '6 months or more'};
   let employee = ''; // 'lt6' | 'ge6' | 'no' | '' (not answered)
   const isEmp = () => employee === 'lt6' || employee === 'ge6';
@@ -590,7 +592,7 @@ button.mcopy.wide{justify-self:start}
       ? `The payment cycle starts in ${calMonth(st, 1, true)} (Month 1). The registration fee is paid at enrolment.`
       : 'Month 1 is the first payment period after the registration fee. Months are relative to enrolment; CRIA confirms calendar dates.') +
       ' Figures are rounded to whole rupees, with the final instalment adjusted.' +
-      (adm ? '' : ' Choosing a plan is a request for review, not confirmed admission or a payment instruction.');
+      (adm ? '' : ' CRIA Accounts confirms your payment plan by email after you register.');
     $('reviewBox').hidden = adm;
     $('howPay').hidden = !adm;
     $('exclT').textContent = adm ? 'Not Included in These Fees' : "What's Outside This Estimate?";
@@ -760,6 +762,7 @@ button.mcopy.wide{justify-self:start}
       SUPSTART: p.criaSup ? p.supStartLabel : '',
       TOTAL: m(p.total),
       EMPLOYEE: EMP[employee] || '',
+      REGFEE: String(p.c.registration),
       SCHEDULE: p.rows.filter(r => r.t + r.s).map(r => `${r.label}${r.to > r.from ? " (each month)" : ""}${r.mark ? ` – ${r.mark}` : ""}: ${p.criaSup ? `theory ${m(r.t)}, supervision ${m(r.s)}, total ${m(r.t + r.s)}` : `theory ${m(r.t)}`}`).join('\n') + (p.criaSup ? '' : '\nSupervision: external supervisor, not included')
     };
   }
@@ -786,7 +789,7 @@ button.mcopy.wide{justify-self:start}
       $('empWrap').scrollIntoView({behavior: 'smooth', block: 'center'}); $('emp').focus({preventScroll: true});
       return;
     }
-    if (!form) { $('err').textContent = 'The request form is not connected yet. Please contact our accounts team.'; return; }
+    if (!form) { $('err').textContent = 'The registration form is not connected yet. Please contact our accounts team.'; return; }
     const a = answers();
     const q = new URLSearchParams({usp: 'pp_url'});
     FIELDS.forEach(k => { if (form.map[k] && a[k]) q.append(form.map[k], a[k]); });
@@ -795,8 +798,8 @@ button.mcopy.wide{justify-self:start}
     if (w) w.opener = null;
     $('ok').hidden = false;
     $('ok').innerHTML = w
-      ? 'Your request form has opened in a new tab. Check the details and press <b>Submit</b> there to send it.'
-      : `Please <a href="${esc(url)}" target="_blank" rel="noopener">open your request form</a>, check the details and press <b>Submit</b>.`;
+      ? 'Your registration form has opened in a new tab. Fill in your details, pay the registration fee and press <b>Submit</b> there.'
+      : `Please <a href="${esc(url)}" target="_blank" rel="noopener">open your registration form</a>, fill in your details, pay the registration fee and press <b>Submit</b>.`;
   });
 
   // Download PDF: the browser's print window, with a print layout of the results.
@@ -995,7 +998,7 @@ CRIA Accounts Team`;
     const py = find(v => [...$('pay').options].some(o => norm(o.text) === norm(v)));
     if (py) { pickOpt('pay', py); got.push('Payment plan'); } else miss.push('Payment plan');
     // Name: the first remaining cell that is plain text (not an email, phone, amount or long schedule).
-    const name = find(v => !/@/.test(v) && !/^[+\d\s()-]{6,}$/.test(v) && !/₹|^rs\.?\s?\d/i.test(v) && !/:/.test(v) && v.length <= 80 && !/^(pending|approved|declined|replaced|one-off charge)$/i.test(v));
+    const name = find(v => !/@/.test(v) && !/^[+\d\s()-]{6,}$/.test(v) && !/₹|^rs\.?\s?\d/i.test(v) && !/:/.test(v) && !/^[\d,.\s₹/-]+$/.test(v) && v.length <= 80 && !/^(pending|approved|declined|replaced|one-off charge|yes|no)$/i.test(v) && !/^yes\b/i.test(v));
     if (name) { $('lName').value = name; got.unshift('Full name'); } else miss.unshift('Full name');
     const em = find(v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
     if (em) { $('lEmail').value = em; got.splice(1, 0, 'Email'); } else miss.push('Email');
@@ -1003,28 +1006,41 @@ CRIA Accounts Team`;
     if (ph) { $('lPhone').value = ph; got.splice(2, 0, 'Cell number'); } else { $('lPhone').value = ''; miss.push('Cell number'); }
     // CRIA employee? Only the Yes answer is matched by its words; a lone "No" counts as not an employee.
     const notes = [];
-    const emp = find(v => /^yes,?\s*(less than 6 months|6 months or more)$/i.test(v));
+    const emp = find(v => /^yes\W*(less than 6 months|6 months or more|more than 6 months)\W*$/i.test(v));
     if (emp) {
       setEmployee(/less/i.test(emp) ? 'lt6' : 'ge6'); got.push('CRIA employee');
       $('discWhy').value = 'CRIA Employee'; syncPresets();
       notes.push(`CRIA employee (${EMP_NOTE[employee]}): type the agreed CRIA Employee discount under Coursework Discount.`);
       if (applyFreeSup()) notes.push('ABAT supervision has been set to free for this CRIA employee (Supervision Discount).');
     } else if (find(v => /^no$/i.test(v))) { setEmployee('no'); got.push('CRIA employee'); }
+    // Registration fee paid: a plain amount no bigger than this course's registration fee, plus the screenshot link.
+    const regAmt = v => { const t = v.replace(/^(₹|rs\.?|inr)\s*/i, '').replace(/\/-$/, ''); return /^\d[\d,]*(\.\d+)?$/.test(t) ? Math.round(+t.replace(/,/g, '')) : NaN; };
+    const reg = course().registration, paidCell = find(v => regAmt(v) > 0 && regAmt(v) <= reg);
+    const shot = cells.find(v => /drive\.google\.com/i.test(v));
+    let paidNote = null;
+    if (paidCell) {
+      const paid = regAmt(paidCell);
+      if (paid < reg) {
+        $('rcNow').value = String(paid);
+        paidNote = {cls: 'part', text: `Registration fee: paid ${m(paid)} of ${m(reg)}. Choose the month for the ${m(reg - paid)} balance under Registration Fee Concession.`};
+      } else paidNote = {cls: 'paid', text: `✓ Registration fee paid: ${m(paid)}`};
+    } else paidNote = {cls: 'part', text: 'Registration fee paid: not found in the row. Check the payment screenshot.'};
+    if (shot) paidNote.link = shot.split(/[\s,]+/)[0];
     calc();
     // Check against the total the learner saw (before any discount).
-    const tot = cells.find(v => /^₹\s?[\d,]+$/.test(v));
+    const tot = cells.find(v => /^₹\s?[\d,]+$/.test(v) && regAmt(v) > reg);
     const warn = [];
     if (tot) {
       const theirs = +tot.replace(/[^\d]/g, ''), ours = plan.total + plan.discAmt + (plan.sdPct ? plan.supOrig - plan.supTotal : 0);
       if (theirs !== ours) warn.push(`The request’s total was ${m(theirs)}, but these choices give ${m(ours)} before any discount. Check the choices above.`);
     }
-    showPaste(got, miss, false, warn, notes);
+    showPaste(got, miss, false, warn, notes, paidNote);
   }
   // Green tick on each field the pasted row filled in; it goes when staff change that field by hand.
   const FIELD_OF = {'Course': 'course', 'Supervision': 'sup', 'Supervision start': 'supStart', 'Practical timeline': 'dur', 'Payment plan': 'pay', 'CRIA employee': 'emp', 'Supervisor name': 'supName', 'Full name': 'lName', 'Email': 'lEmail', 'Cell number': 'lPhone'};
   const clearTicks = () => document.querySelectorAll('.fromSheet,.needSheet').forEach(x => x.classList.remove('fromSheet', 'needSheet'));
   Object.values(FIELD_OF).forEach(id => { const unmark = () => $(id).classList.remove('fromSheet', 'needSheet'); $(id).addEventListener('input', unmark); $(id).addEventListener('change', () => { unmark(); if (id === 'course') ['sup', 'supStart', 'dur', 'pay'].forEach(k => $(k).classList.remove('fromSheet')); }); });
-  function showPaste(got, miss, bad, warn = [], notes = []) {
+  function showPaste(got, miss, bad, warn = [], notes = [], paid = null) {
     const el = $('pasteMsg'); el.hidden = false;
     clearTicks();
     if (!bad) { got.forEach(g => FIELD_OF[g] && $(FIELD_OF[g]).classList.add('fromSheet')); miss.forEach(g => FIELD_OF[g] && $(FIELD_OF[g]).classList.add('needSheet')); }
@@ -1035,7 +1051,8 @@ CRIA Accounts Team`;
       `<b><span class="ic" aria-hidden="true">!</span>Filled in: ${esc(got.join(', ') || 'nothing')}</b>`) +
       (miss.length ? `Not found, please set by hand: ${esc(miss.join(', '))}` : '') +
       (warn.length ? `<ul>${warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '') +
-      notes.map(n => `<p class="pnote">${esc(n)}</p>`).join('');
+      notes.map(n => `<p class="pnote">${esc(n)}</p>`).join('') +
+      (paid && !bad ? `<p class="pfee ${paid.cls}">${esc(paid.text)}${paid.link && /^https:\/\//.test(paid.link) ? ` · <a href="${esc(paid.link)}" target="_blank" rel="noopener">View payment screenshot</a>` : ''}</p>` : '');
   }
   // Two ways to add the learner: paste their Sheet row, or type the details (e.g. a CRIA employee with no request).
   // ABAT supervision is free for CRIA employees: filled in for Accounts, who can still change it.
