@@ -975,7 +975,7 @@ button.mcopy.wide{justify-self:start}
       due.length > 2 ? `Payments run from ${calMonth(st, due[1].i, true)} to ${calMonth(st, last.i, true)} (${due.length} payments in total)` : due.length === 2 ? `Second and final payment: ${m(last.t + last.s)} in ${calMonth(st, last.i, true)}` : 'This is a single payment'
     ];
     if (validTo()) lines.push(`This offer is valid until ${validTo()}`);
-    const subject = `Your Approved CRIA Payment Plan – ${p.c.id}`;
+    const subject = `Your Approved CRIA Payment Plan – ${nm ? `${nm} (${p.c.id})` : p.c.id}`;
     const body = `Dear ${first},
 
 Thank you for your payment plan request. We're happy to confirm your approved payment plan for ${p.c.id}. The full plan is attached as a PDF.
