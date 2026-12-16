@@ -135,8 +135,29 @@ td .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;bord
 button.ghost{width:auto;min-height:44px;margin-top:12px;padding:8px 16px;background:transparent;color:var(--purple);border:2px solid var(--purple);font-size:15px}
 button.ghost:hover{background:var(--lilac);filter:none}
 [hidden]{display:none!important}
+.adm .lo{display:none}
+.adm .step.sh{border-top:0;padding-top:6px}.adm .step.sh h2{font-size:15px;color:var(--ink);margin-bottom:6px}
+#howStaff ol{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}#howStaff li{font-size:14px;padding:10px 12px}#howStaff li small{font-size:12.5px}
+@media(max-width:980px){#howStaff ol{grid-template-columns:1fr;gap:22px}#howStaff li+li::before{content:"↓";left:50%;top:-20px;transform:translateX(-50%)}}
+.tag{display:inline-block;vertical-align:middle;font-size:11.5px;font-weight:800;letter-spacing:.02em;padding:2px 8px;border-radius:999px;background:var(--mist);color:var(--purple);margin-left:6px}.tag.req{background:#FDE7E7;color:#B42318}
+details.adj{border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:10px;padding:0 14px}
+details.adj>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:12px 0;font-weight:800;font-size:15px}
+details.adj>summary::-webkit-details-marker{display:none}
+details.adj>summary span::before{content:"▸";display:inline-block;width:16px;color:var(--purple);transition:transform .15s}
+details.adj[open]>summary span::before{transform:rotate(90deg)}
+details.adj>summary em{font-style:normal;font-weight:700;font-size:13px;color:var(--mute);text-align:right}
+details.adj[open]{padding-bottom:14px}
+.fee{margin-top:10px;border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:3px;font-size:13.5px}
+.fee b{font-size:16px}.fee a{font-weight:800;color:inherit;margin-top:4px}.fee .nolink{color:var(--mute);font-style:italic}
+.fee.paid{border-color:#2E9E5B;background:light-dark(#E6F4EC,#1C3326)}.fee.paid b{color:light-dark(#1E7A44,#8FD9AE)}
+.fee.part{border-color:#C98A12;background:light-dark(#FFF7E6,#2A2412)}.fee.part b{color:light-dark(#8A5A00,#F0C46A)}
+.admin textarea.pasted{min-height:0;height:42px;overflow:hidden;resize:none;color:var(--mute)}
+.todo{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px;font-size:14px}
+.todo li{padding-left:26px;position:relative}.todo li::before{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.todo li.y::before{content:"✓";background:#2E9E5B}.todo li.n::before{content:"!";background:#C98A12}.todo li.q::before{content:"?";background:#8A94A6}
+.todo li.next{padding:8px 10px;border-radius:8px;background:var(--mist);margin-top:4px}.todo li.next::before{display:none}
 .adminbar{background:var(--bar);color:#fff;font-size:14px;font-weight:700;text-align:center;padding:8px 16px}
-.admin,.step.admin:first-child{border:2px dashed var(--purple);border-radius:12px;padding:14px 16px;background:var(--lilac)}
+#adminTop{border:2px solid var(--purple);border-radius:12px;padding:14px 16px;background:var(--lilac)}
 .admin h2{color:var(--purple)}
 .ahead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ahead h2{margin:0}
 #supPresets{grid-template-columns:minmax(0,220px)!important}
@@ -160,7 +181,6 @@ button.clearbtn svg{width:16px;height:16px}
 .pmsg.ok{border-color:#2E9E5B;background:light-dark(#EAF7EF,#12291C)}
 .pmsg .ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;margin-right:6px;font-size:11px;color:#fff;background:#2E9E5B;vertical-align:-3px}
 .pmsg.warn .ic{background:#C98A12}
-.pmsg .pfee{margin:6px 0 0;padding:6px 10px;border-radius:6px;font-weight:700;color:var(--ink)}.pmsg .pfee.paid{background:light-dark(#E6F4EC,#1C3326)}.pmsg .pfee.part{background:light-dark(#FFF4DC,#3A2F17)}.pmsg .pfee a{color:inherit}
 .pmsg .pnote{margin:6px 0 0;padding:6px 10px;border-radius:6px;background:light-dark(#F3ECFA,#2A2036);color:var(--ink);font-weight:700}
 .fromSheet{border:2px solid #2E9E5B!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%232E9E5B'/%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-size:18px!important;background-position:right 12px center!important;padding-right:40px!important}
 .needSheet{border:2px solid #C98A12!important}
@@ -285,11 +305,13 @@ button.mcopy.wide{justify-self:start}
 
 <section class="how" id="howStaff" aria-labelledby="howS" hidden>
   <div class="in">
-    <h2 id="howS">Staff Steps: Preparing a Learner's Plan PDF</h2>
+    <h2 id="howS">How to Prepare a Learner's Payment Plan</h2>
     <ol>
-      <li><span class="n">1</span><span>Open the Learner's Request<small>In the Google Sheet, click the row number and copy the row</small></span></li>
-      <li><span class="n">2</span><span>Add Their Details Here<small>Paste their row from the Sheet, or enter them manually; check the choices and add any agreed discount</small></span></li>
-      <li><span class="n">3</span><span>Download &amp; Send the PDF<small>Once the plan is approved, email it to the learner</small></span></li>
+      <li><span class="n">1</span><span>Paste the Row<small>Copy the learner's row from the Google Sheet</small></span></li>
+      <li><span class="n">2</span><span>Check the Details<small>Green ticks came from the Sheet</small></span></li>
+      <li><span class="n">3</span><span>Set the Start Month<small>Required</small></span></li>
+      <li><span class="n">4</span><span>Discounts<small>Only if agreed</small></span></li>
+      <li><span class="n">5</span><span>Send the Plan<small>Download PDF, Copy Email, send from Gmail</small></span></li>
     </ol>
   </div>
 </section>
@@ -308,26 +330,31 @@ button.mcopy.wide{justify-self:start}
 <main>
   <form id="f" class="card" novalidate>
     <section class="step admin" id="adminTop" hidden>
-      <div class="ahead"><h2>Accounts: Learner Details</h2><button type="button" class="clearbtn" id="clearL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Clear for Next Learner</button></div>
+      <div class="ahead"><h2>1. Paste the Learner's Row</h2><button type="button" class="clearbtn" id="clearL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Clear for Next Learner</button></div>
       <p class="clearok" id="clearOk" role="status" hidden>Cleared. Paste the next learner's row.</p>
       <div class="seg" role="radiogroup" aria-label="How to add the learner's details">
         <button type="button" role="radio" id="modeSheet" aria-checked="true">Paste From Google Sheet<small>Learner submitted a request</small></button>
-        <button type="button" role="radio" id="modeManual" aria-checked="false">Enter Manually<small>e.g. a CRIA employee with no request</small></button>
+        <button type="button" role="radio" id="modeManual" aria-checked="false">Enter Manually<small>No form submitted</small></button>
       </div>
-      <label class="f" id="pasteWrap" style="margin-top:10px">Paste the Learner's Row From the Google Sheet<textarea id="paste" rows="2" placeholder="In the Sheet, click the row number to select the whole row, copy it (Ctrl+C / ⌘C) and paste it here (Ctrl+V / ⌘V)"></textarea></label>
+      <label class="f" id="pasteWrap" style="margin-top:10px"><span class="hint" style="margin:0 0 4px">In the Google Sheet, click the learner's row number, copy (Ctrl+C / ⌘C) and paste below (Ctrl+V / ⌘V)</span><textarea id="paste" rows="2" placeholder="Paste the row here"></textarea></label>
       <div id="pasteMsg" class="pmsg" hidden></div>
-      <div class="fields" style="margin-top:8px">
+      <div id="feeBadge" class="fee" hidden></div>
+    </section>
+
+    <section class="step admin" id="adminWho" hidden>
+      <h2>2. Check the Learner's Details &amp; Choices</h2>
+      <p class="hint" style="margin:0">Green ticks came from the Sheet. Fix anything without a tick.</p>
+      <div class="fields">
         <label class="f full">Full Name<input id="lName" type="text" maxlength="100" autocomplete="off"></label>
         <label class="f">Email ID<input id="lEmail" type="email" maxlength="200" autocomplete="off"></label>
         <label class="f">Cell Number<input id="lPhone" type="tel" maxlength="40" autocomplete="off"></label>
-        <label class="f full">Payment Cycle Starts<span class="pair"><select id="sMonth" aria-label="Start month" aria-required="true"></select><select id="sYear" aria-label="Start year" aria-required="true"></select></span><span class="hint" id="startHint">Required. The month of the first instalment (Month 1). Shows calendar months, e.g. Mar 2027, in the schedule and PDF</span></label>
       </div>
     </section>
-    <section class="step">
-      <h2>1. Choose Your Course</h2>
+    <section class="step sh">
+      <h2><span class="hl">1. Choose Your Course</span><span class="ha">Course</span></h2>
       <select id="course" aria-label="Course"></select>
       <p class="hint" id="courseNote" style="margin:8px 0 0;font-size:13px"></p>
-      <label class="f emp" id="empWrap">Are You a Current CRIA Employee?<select id="emp">
+      <label class="f emp" id="empWrap"><span class="hl">Are You a Current CRIA Employee?</span><span class="ha">CRIA Employee?</span><select id="emp">
         <option value="" disabled selected>Please choose</option>
         <option value="lt6">Yes, Less Than 6 Months</option>
         <option value="ge6">Yes, 6 Months or More</option>
@@ -335,9 +362,9 @@ button.mcopy.wide{justify-self:start}
       </select></label>
     </section>
 
-    <section class="step">
-      <h2>2. Choose Your Supervision Arrangement</h2>
-      <p class="note"><b>Please note:</b> Theory/coursework and practical work can finish separately. The practical timeline depends on fieldwork progress and completion of required supervision.</p>
+    <section class="step sh">
+      <h2><span class="hl">2. Choose Your Supervision Arrangement</span><span class="ha">Supervision</span></h2>
+      <p class="note lo"><b>Please note:</b> Theory/coursework and practical work can finish separately. The practical timeline depends on fieldwork progress and completion of required supervision.</p>
       <div class="fields">
         <label class="f full">Supervision Arrangement<select id="sup">
           <option value="cria">I Will Be Taking CRIA Supervision</option>
@@ -349,15 +376,25 @@ button.mcopy.wide{justify-self:start}
       </div>
     </section>
 
-    <section class="step">
-      <h2>3. Choose Your Payment Plan Preference</h2>
-      <p>How you'd like to pay the theory/coursework fee.</p>
+    <section class="step sh">
+      <h2><span class="hl">3. Choose Your Payment Plan Preference</span><span class="ha">Payment Plan</span></h2>
+      <p class="lo">How you'd like to pay the theory/coursework fee.</p>
       <select id="pay" aria-label="Payment plan preference"></select>
       <p class="hint" id="payDesc" style="margin:8px 0 0;font-size:13px"></p>
     </section>
 
-    <section class="step admin" id="adminBox" hidden>
-      <h2>Accounts: Coursework Discount</h2>
+    <section class="step admin" id="adminStart" hidden>
+      <h2>3. Set the Payment Cycle Start <span class="tag req">Required</span></h2>
+      <p class="hint" style="margin:0 0 8px">The month of the learner's first instalment (Month 1). The schedule, PDF and email then show real months, e.g. Mar 2027.</p>
+      <span class="pair"><select id="sMonth" aria-label="Start month" aria-required="true"></select><select id="sYear" aria-label="Start year" aria-required="true"></select></span>
+      <span class="hint" id="startHint"></span>
+    </section>
+
+    <section class="step admin" id="adjBox" hidden>
+      <h2>4. Discounts &amp; Concessions <span class="tag">Only If Agreed</span></h2>
+      <p class="hint" style="margin:0">Leave these as “None” if the learner pays the standard fees. Click a row to open it.</p>
+    <details class="adj" id="adminBox">
+      <summary><span>Coursework Discount</span><em id="adjDisc">None</em></summary>
       <p class="hint" style="margin:0">Applies to the coursework (theory) fee only. The registration fee and supervision stay the same.</p>
       <p class="hint" style="margin:10px 0 6px;font-weight:700;color:var(--ink)">Guide: tap one to fill it in, then adjust if needed</p>
       <div class="presets" id="presets">
@@ -368,30 +405,31 @@ button.mcopy.wide{justify-self:start}
       </div>
       <div class="fields">
         <label class="f">Discount on Coursework<span class="pctwrap"><input id="disc" type="number" inputmode="numeric" min="0" max="60" step="1" placeholder="0"><span>%</span></span><span class="hint" id="discHint">Between 5% and 60%</span></label>
-        <label class="f">Reason<select id="discWhy"><option>Early Bird</option><option>Pair Discount</option><option>Group Discount (3 or More)</option><option>CRIA Employee</option><option>Approved Concession</option><option>Scholarship</option><option>Other</option></select></label>
+        <label class="f">Reason<select id="discWhy"><option value="">Choose a reason</option><option>Early Bird</option><option>Pair Discount</option><option>Group Discount (3 or More)</option><option>CRIA Employee</option><option>Approved Concession</option><option>Scholarship</option><option>Other</option></select></label>
         <label class="f">Offer Valid Until (Optional)<input id="validTo" type="date"><span class="hint">Shown on the PDF</span></label>
       </div>
-    </section>
+    </details>
 
-    <section class="step admin" id="supBox" hidden>
-      <h2>Accounts: Supervision Discount</h2>
+    <details class="adj" id="supBox">
+      <summary><span>Supervision Discount</span><em id="adjSup">None</em></summary>
       <p class="hint" style="margin:0" id="supBoxHint">Optional. Applies to CRIA supervision fees only.</p>
       <div class="presets" id="supPresets">
-        <button type="button" data-pct="100" data-why="CRIA Employee">CRIA Employee (ABAT)<b>Free</b></button>
+        <button type="button" data-pct="100" data-why="CRIA Employee">CRIA Employee<b>Free</b></button>
       </div>
       <div class="fields">
         <label class="f">Discount on Supervision<span class="pctwrap"><input id="sdisc" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="0"><span>%</span></span><span class="hint">100% makes supervision free</span></label>
-        <label class="f">Reason<select id="sdWhy"><option>CRIA Employee</option><option>Approved Concession</option><option>Scholarship</option><option>Other</option></select></label>
+        <label class="f">Reason<select id="sdWhy"><option value="">Choose a reason</option><option>CRIA Employee</option><option>Approved Concession</option><option>Scholarship</option><option>Other</option></select></label>
       </div>
-    </section>
+    </details>
 
-    <section class="step admin" id="regBox" hidden>
-      <h2>Accounts: Registration Fee Concession</h2>
-      <p class="hint" style="margin:0">Optional. Only when Accounts has agreed the learner pays the registration fee in two parts. The total stays the same: the balance moves to a later month.</p>
+    <details class="adj" id="regBox">
+      <summary><span>Registration Fee Concession</span><em id="adjReg">None</em></summary>
+      <p class="hint" style="margin:0">Only when Accounts has agreed the learner pays the registration fee in two parts. The total stays the same: the balance moves to a later month.</p>
       <div class="fields">
         <label class="f">Paid at Enrolment<span class="pctwrap rs"><span>₹</span><input id="rcNow" type="number" inputmode="numeric" min="0" step="500" placeholder="Full amount"></span><span class="hint" id="rcHint">Leave blank if the full registration fee is paid</span></label>
         <label class="f">Balance Due In<select id="rcMonth"></select></label>
       </div>
+    </details>
     </section>
 
     <section class="step" id="learnPay">
@@ -411,6 +449,23 @@ button.mcopy.wide{justify-self:start}
     <p class="err" id="err" role="alert"></p>
     <p class="ok" id="ok" hidden></p>
     <button type="submit" id="go">Submit Payment Plan Request &amp; Register Now</button>
+    <section class="step admin" id="adminSend" hidden>
+      <h2>5. Send the Plan</h2>
+      <ul class="todo" id="todo"></ul>
+    <div class="dlrow" id="dlRow">
+    <button type="button" class="ghost dl" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download PDF</button>
+    <button type="button" class="ghost dl" id="mailBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>Copy Email</button>
+    </div>
+    <p class="hint" id="dlNote" style="margin:8px 0 0;text-align:center">In the window that opens, choose “Save as PDF”.</p>
+    <section class="mailbox" id="mailBox" hidden aria-label="Email to the learner">
+      <p class="mailok" id="mailOk" role="status"></p>
+      <label class="f">To<span class="mrow"><input id="mailTo" type="text" readonly><button type="button" class="mcopy" data-copy="mailTo">Copy</button></span></label>
+      <label class="f">Subject<span class="mrow"><input id="mailSubj" type="text"><button type="button" class="mcopy" data-copy="mailSubj">Copy</button></span></label>
+      <label class="f">Message<textarea id="mailBody" rows="21"></textarea></label>
+      <button type="button" class="mcopy wide" data-copy="mailBody">Copy Message</button>
+      <p class="hint">In Gmail: New email → paste To, Subject and Message → attach the PDF → Send. You can edit the subject and message here before copying.</p>
+    </section>
+    </section>
     <p class="hint" id="goHint" style="margin:0"><b>What happens next:</b> Our accounts team will confirm your registration/advance payment, review, approve and email your payment plan as a PDF.</p>
   </form>
 
@@ -466,19 +521,6 @@ button.mcopy.wide{justify-self:start}
     <p class="review" id="reviewBox"><b>For Planning &amp; CRIA Review</b><span id="review"></span></p>
     <p class="sample" id="sampleNote"></p>
     <section class="cal" id="cal"></section>
-    <div class="dlrow" id="dlRow">
-    <button type="button" class="ghost dl" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download PDF</button>
-    <button type="button" class="ghost dl" id="mailBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>Copy Email</button>
-    </div>
-    <p class="hint" id="dlNote" style="margin:8px 0 0;text-align:center">In the window that opens, choose “Save as PDF”.</p>
-    <section class="mailbox" id="mailBox" hidden aria-label="Email to the learner">
-      <p class="mailok" id="mailOk" role="status"></p>
-      <label class="f">To<span class="mrow"><input id="mailTo" type="text" readonly><button type="button" class="mcopy" data-copy="mailTo">Copy</button></span></label>
-      <label class="f">Subject<span class="mrow"><input id="mailSubj" type="text"><button type="button" class="mcopy" data-copy="mailSubj">Copy</button></span></label>
-      <label class="f">Message<textarea id="mailBody" rows="21"></textarea></label>
-      <button type="button" class="mcopy wide" data-copy="mailBody">Copy Message</button>
-      <p class="hint">In Gmail: New email → paste To, Subject and Message → attach the PDF → Send. You can edit the subject and message here before copying.</p>
-    </section>
   </section>
 </main>
 
@@ -603,7 +645,7 @@ button.mcopy.wide{justify-self:start}
   function calc() {
     const c = course();
     const adm = isAdmin();
-    $('adminBox').hidden = $('regBox').hidden = $('supBox').hidden = $('adminTop').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
+    $('adminWho').hidden = $('adminStart').hidden = $('adjBox').hidden = $('adminSend').hidden = $('adminTop').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
     document.documentElement.classList.toggle('acc', adm);
     $('howLearner').hidden = $('learnPay').hidden = adm;
     $('regAmt').textContent = m(c.registration);
@@ -731,8 +773,8 @@ button.mcopy.wide{justify-self:start}
     }
     // Only offer the button when some months are grouped.
     $('expand').hidden = !expanded && !rows.some(r => r.to > r.from);
-    if (sdPct) pts.unshift(['Supervision Discount', `${sdPct}% off supervision · ${m(c.sup.fee)} → ${m(supFee)} · ${$('sdWhy').value}`]);
-    if (pct0) pts.unshift(['Discount', `${pct0}% off coursework · ${m(c.theoryFee)} → ${m(fee)} (saves ${m(discAmt)}) · ${$('discWhy').value}`]);
+    if (sdPct) pts.unshift(['Supervision Discount', `${sdPct}% off supervision · ${m(c.sup.fee)} → ${m(supFee)} · ${$('sdWhy').value || 'Approved Discount'}`]);
+    if (pct0) pts.unshift(['Discount', `${pct0}% off coursework · ${m(c.theoryFee)} → ${m(fee)} (saves ${m(discAmt)}) · ${$('discWhy').value || 'Approved Discount'}`]);
     const total = fee + supTotal;
     const cell = (v, dash) => v ? m(v) : (dash ? '—' : m(0));
     const supCell = r => criaSup ? cell(r.s, r.i === 0) : 'Not Included';
@@ -770,7 +812,8 @@ button.mcopy.wide{justify-self:start}
     tl += `<div class="scale"><span>Enrolment</span><span>Month ${span}</span></div>`;
     $('tl').innerHTML = tl;
 
-    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, months, supTotal, supOrig: c.sup.fee, sdPct, sdWhy: $('sdWhy').value, regC, pct: pct0, fee, discAmt, why: $('discWhy').value};
+    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, months, supTotal, supOrig: c.sup.fee, sdPct, sdWhy: $('sdWhy').value || 'Approved', regC, pct: pct0, fee, discAmt, why: $('discWhy').value || 'Approved'};
+    if (adm) accountsSummary(plan);
   }
 
   function answers() {
@@ -886,8 +929,8 @@ button.mcopy.wide{justify-self:start}
     if (startMonth()) return false;
     {
       ['sMonth', 'sYear'].forEach(id => { if (!$(id).value) $(id).classList.add('needStart'); });
-      $('startHint').classList.add('bad'); $('startHint').textContent = 'Choose the month and year the payments start, then download the PDF.';
-      $('dlNote').classList.add('bad'); $('dlNote').textContent = 'Set “Payment Cycle Starts” at the top first.';
+      $('startHint').classList.add('bad'); $('startHint').textContent = 'Choose the month and year the payments start.';
+      $('dlNote').classList.add('bad'); $('dlNote').textContent = 'Set the payment cycle start in step 3 first.';
       $('sMonth').scrollIntoView({behavior: 'smooth', block: 'center'}); $((!$('sMonth').value ? 'sMonth' : 'sYear')).focus({preventScroll: true});
       return true;
     }
@@ -1030,9 +1073,9 @@ CRIA Accounts Team`;
     const emp = find(v => /^yes\W*(less than 6 months|6 months or more|more than 6 months)\W*$/i.test(v));
     if (emp) {
       setEmployee(/less/i.test(emp) ? 'lt6' : 'ge6'); got.push('CRIA employee');
-      $('discWhy').value = 'CRIA Employee'; syncPresets();
-      notes.push(`CRIA employee (${EMP_NOTE[employee]}): type the agreed CRIA Employee discount under Coursework Discount.`);
-      if (applyFreeSup()) notes.push('ABAT supervision has been set to free for this CRIA employee (Supervision Discount).');
+      $('discWhy').value = 'CRIA Employee'; $('adminBox').open = true; syncPresets();
+      notes.push(`CRIA employee (${EMP_NOTE[employee]}): type the agreed CRIA Employee discount in step 4, Coursework Discount.`);
+      if (applyFreeSup()) notes.push('CRIA supervision has been set to free for this CRIA employee (step 4, Supervision Discount).');
     } else if (find(v => /^no$/i.test(v))) { setEmployee('no'); got.push('CRIA employee'); }
     // Registration fee paid: a plain amount no bigger than this course's registration fee, plus the screenshot link.
     const regAmt = v => { const t = v.replace(/^(₹|rs\.?|inr)\s*/i, '').replace(/\/-$/, ''); return /^\d[\d,]*(\.\d+)?$/.test(t) ? Math.round(+t.replace(/,/g, '')) : NaN; };
@@ -1042,10 +1085,11 @@ CRIA Accounts Team`;
     if (paidCell) {
       const paid = regAmt(paidCell);
       if (paid < reg) {
-        $('rcNow').value = String(paid);
-        paidNote = {cls: 'part', text: `Registration fee: paid ${m(paid)} of ${m(reg)}. Choose the month for the ${m(reg - paid)} balance under Registration Fee Concession.`};
-      } else paidNote = {cls: 'paid', text: `✓ Registration fee paid: ${m(paid)}`};
-    } else paidNote = {cls: 'part', text: 'Registration fee paid: not found in the row. Check the payment screenshot.'};
+        $('rcNow').value = String(paid); $('regBox').open = true;
+        paidNote = {cls: 'part', head: `⚠ Registration Fee Part Paid: ${m(paid)} of ${m(reg)}`, text: `The ${m(reg - paid)} balance is set up in step 4 (Registration Fee Concession). Choose the month it is due.`};
+      } else paidNote = {cls: 'paid', head: `✓ Registration Fee Paid: ${m(paid)}`, text: 'Check the screenshot matches before sending the plan.'};
+    } else paidNote = {cls: 'part', head: '⚠ Registration Fee: Amount Not Found in the Row', text: 'Check the payment screenshot before sending the plan.'};
+    feeState = paidNote;
     if (shot) paidNote.link = shot.split(/[\s,]+/)[0];
     calc();
     // Check against the total the learner saw (before any discount).
@@ -1072,13 +1116,46 @@ CRIA Accounts Team`;
       `<b><span class="ic" aria-hidden="true">!</span>Filled in: ${esc(got.join(', ') || 'nothing')}</b>`) +
       (miss.length ? `Not found, please set by hand: ${esc(miss.join(', '))}` : '') +
       (warn.length ? `<ul>${warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '') +
-      notes.map(n => `<p class="pnote">${esc(n)}</p>`).join('') +
-      (paid && !bad ? `<p class="pfee ${paid.cls}">${esc(paid.text)}${paid.link && /^https:\/\//.test(paid.link) ? ` · <a href="${esc(paid.link)}" target="_blank" rel="noopener">View payment screenshot</a>` : ''}</p>` : '');
+      notes.map(n => `<p class="pnote">${esc(n)}</p>`).join('');
+    showFee(bad ? null : paid);
+    if (!bad) $('paste').classList.add('pasted');
+  }
+  // Registration fee result of the last paste, shown as its own badge in step 1.
+  let feeState = null;
+  function showFee(f) {
+    feeState = f; const el = $('feeBadge');
+    el.hidden = !f; if (!f) { el.innerHTML = ''; calc(); return; }
+    el.className = 'fee ' + f.cls;
+    el.innerHTML = `<b>${esc(f.head)}</b><span>${esc(f.text)}</span>` +
+      (f.link && /^https:\/\//.test(f.link) ? `<a href="${esc(f.link)}" target="_blank" rel="noopener">View Payment Screenshot ↗</a>` : '<span class="nolink">No screenshot link in the row</span>');
+    calc();
+  }
+  // Step 4 summaries and the step 5 checklist, kept up to date on every change.
+  function accountsSummary(p) {
+    const st = startMonth();
+    $('adjDisc').textContent = p.pct ? `${p.pct}% · ${$('discWhy').value || 'choose a reason'}` : 'None';
+    $('adjSup').textContent = !p.criaSup ? 'Not needed (external supervisor)' : p.sdPct ? `${p.sdPct === 100 ? 'Free' : p.sdPct + '% off'} · ${$('sdWhy').value || 'choose a reason'}` : 'None';
+    $('adjReg').textContent = p.regC ? `${m(p.regC.now)} now · ${m(p.regC.bal)} in ${st ? calMonth(st, p.regC.month) : 'Month ' + p.regC.month}` : 'None (paid in full)';
+    if (p.pct) $('adminBox').open = true;
+    if (p.sdPct) $('supBox').open = true;
+    if (p.regC) $('regBox').open = true;
+    const nm = $('lName').value.trim(), em = $('lEmail').value.trim();
+    const items = [
+      [!!(nm && em), nm && em ? `Learner: ${nm}` : 'Add the learner’s name and email (step 2)'],
+      [!!st, st ? `Payments start ${calMonth(st, 1)}` : 'Set the payment cycle start (step 3)'],
+      p.regC ? [true, `Registration fee: ${m(p.regC.now)} paid now, ${m(p.regC.bal)} balance in ${st ? calMonth(st, p.regC.month) : 'Month ' + p.regC.month}`]
+        : [feeState ? feeState.cls === 'paid' : null, feeState ? feeState.head.replace(/^[✓⚠]\s*/, '') : 'Registration fee: check the payment in the Sheet'],
+    ];
+    if (isEmp() && !p.pct) items.push([null, 'CRIA employee: enter the agreed coursework discount, if any (step 4)']);
+    if (p.pct && !$('discWhy').value) items.push([false, 'Choose a reason for the coursework discount (step 4)']);
+    if (p.sdPct && !$('sdWhy').value) items.push([false, 'Choose a reason for the supervision discount (step 4)']);
+    $('todo').innerHTML = items.map(([ok, t]) => `<li class="${ok === true ? 'y' : ok === false ? 'n' : 'q'}">${esc(t)}</li>`).join('') +
+      '<li class="next">Then: <b>Download PDF</b> → <b>Copy Email</b> → send from Gmail, replying in the learner’s email thread.</li>';
   }
   // Two ways to add the learner: paste their Sheet row, or type the details (e.g. a CRIA employee with no request).
-  // ABAT supervision is free for CRIA employees: filled in for Accounts, who can still change it.
+  // CRIA supervision is free for CRIA employees (all courses): filled in for Accounts, who can still change it.
   const applyFreeSup = () => {
-    if (!isAdmin() || !isEmp() || course().id !== 'ABAT' || $('sup').value !== 'cria' || $('sdisc').value !== '') return false;
+    if (!isAdmin() || !isEmp() || $('sup').value !== 'cria' || $('sdisc').value !== '') return false;
     $('sdisc').value = '100'; $('sdWhy').value = 'CRIA Employee'; calc(); return true;
   };
   const setEmployee = v => {
@@ -1101,13 +1178,13 @@ CRIA Accounts Team`;
     $('modeSheet').setAttribute('aria-checked', String(!manual));
     $('modeManual').setAttribute('aria-checked', String(manual));
     $('pasteWrap').hidden = manual;
-    if (manual) { $('pasteMsg').hidden = true; clearTicks(); } else if ($('pasteMsg').innerHTML) $('pasteMsg').hidden = false;
+    if (manual) { $('pasteMsg').hidden = true; $('feeBadge').hidden = true; clearTicks(); } else { if ($('pasteMsg').innerHTML) $('pasteMsg').hidden = false; if (feeState) $('feeBadge').hidden = false; }
     if (manual) $('lName').focus();
   };
   // Clear for Next Learner: empties everything that belonged to the last learner.
   $('clearL').addEventListener('click', () => {
     ['paste', 'lName', 'lEmail', 'lPhone', 'supName', 'disc', 'validTo', 'sMonth', 'sYear', 'rcNow', 'sdisc'].forEach(id => { $(id).value = ''; }); $('sdWhy').selectedIndex = 0; $('rcMonth').value = '1';
-    $('pasteMsg').hidden = true; $('pasteMsg').innerHTML = '';
+    $('pasteMsg').hidden = true; $('pasteMsg').innerHTML = ''; $('paste').classList.remove('pasted'); ['adminBox', 'supBox', 'regBox'].forEach(id => { $(id).open = false; }); showFee(null);
     $('discWhy').selectedIndex = 0; setEmployee(''); clearTicks(); startOk();
     $('mailBox').hidden = true; $('ok').hidden = true; $('err').textContent = '';
     $('course').selectedIndex = 0; $('sup').selectedIndex = 0; $('pay').value = 'monthly'; $('dur').selectedIndex = 0;
@@ -1152,6 +1229,7 @@ CRIA Accounts Team`;
   $('sMonth').addEventListener('change', () => { calc(); if (startMonth()) startOk(); else $('sMonth').classList.toggle('needStart', !$('sMonth').value); });
   $('sYear').addEventListener('change', () => { calc(); if (startMonth()) startOk(); else $('sYear').classList.toggle('needStart', !$('sYear').value); });
   ['input', 'change'].forEach(ev => { $('disc').addEventListener(ev, syncPresets); $('discWhy').addEventListener(ev, syncPresets); });
+  ['lName', 'lEmail', 'discWhy', 'sdWhy'].forEach(id => $(id).addEventListener(id.endsWith('Why') ? 'change' : 'input', calc));
   onCourse();
 }
 </script>
