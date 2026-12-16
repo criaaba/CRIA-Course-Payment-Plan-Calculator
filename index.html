@@ -146,8 +146,8 @@ button.clearbtn svg{width:16px;height:16px}
 .seg button small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
 .seg button[aria-checked=true]{background:var(--btn);color:#fff}.seg button[aria-checked=true] small{color:var(--btnsoft)}
 .seg button:hover{filter:none}
-.emp{margin-top:16px}.emp .elab{display:block;font-size:13px;font-weight:700}.emp .seg{max-width:600px;grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:560px){.emp .seg{grid-template-columns:1fr}}
-.emp.need .seg{border:2px solid var(--red)}
+.emp{margin-top:16px}
+.emp.need select{border:2px solid var(--red)}
 .pmsg{font-size:13px;border-radius:8px;padding:8px 12px;margin-top:8px;background:var(--card);border:1px solid var(--line)}
 .pmsg b{display:block}.pmsg.warn{border-color:#C98A12;background:light-dark(#FFF7E6,#2A2412)}
 .pmsg ul{margin:4px 0 0;padding-left:18px}
@@ -319,14 +319,12 @@ button.mcopy.wide{justify-self:start}
       <h2>1. Choose Your Course</h2>
       <select id="course" aria-label="Course"></select>
       <p class="hint" id="courseNote" style="margin:8px 0 0;font-size:13px"></p>
-      <div class="emp" id="empWrap">
-        <span class="elab" id="empL">Are You a Current CRIA Employee?</span>
-        <div class="seg" id="emp" role="radiogroup" aria-labelledby="empL">
-          <button type="button" role="radio" aria-checked="false" id="empLt6">Yes<small>Less Than 6 Months</small></button>
-          <button type="button" role="radio" aria-checked="false" id="empGe6">Yes<small>6 Months or More</small></button>
-          <button type="button" role="radio" aria-checked="false" id="empNo">No</button>
-        </div>
-      </div>
+      <label class="f emp" id="empWrap">Are You a Current CRIA Employee?<select id="emp">
+        <option value="" disabled selected>Please choose</option>
+        <option value="lt6">Yes, Less Than 6 Months</option>
+        <option value="ge6">Yes, 6 Months or More</option>
+        <option value="no">No</option>
+      </select></label>
     </section>
 
     <section class="step">
@@ -785,7 +783,7 @@ button.mcopy.wide{justify-self:start}
     if (!employee) {
       $('empWrap').classList.add('need');
       $('err').textContent = 'Please answer “Are You a Current CRIA Employee?” in step 1.';
-      $('empWrap').scrollIntoView({behavior: 'smooth', block: 'center'}); $('empLt6').focus({preventScroll: true});
+      $('empWrap').scrollIntoView({behavior: 'smooth', block: 'center'}); $('emp').focus({preventScroll: true});
       return;
     }
     if (!form) { $('err').textContent = 'The request form is not connected yet. Please contact our accounts team.'; return; }
@@ -1047,14 +1045,11 @@ CRIA Accounts Team`;
   };
   const setEmployee = v => {
     employee = v;
-    $('empLt6').setAttribute('aria-checked', String(v === 'lt6'));
-    $('empGe6').setAttribute('aria-checked', String(v === 'ge6'));
-    $('empNo').setAttribute('aria-checked', String(v === 'no'));
+    $('emp').value = v;
     $('empWrap').classList.remove('need');
   };
-  ['empLt6', 'empGe6', 'empNo'].forEach(id => $(id).addEventListener('click', () => {
-    setEmployee({empLt6: 'lt6', empGe6: 'ge6', empNo: 'no'}[id]);
-    $('emp').classList.remove('fromSheet');
+  $('emp').addEventListener('change', () => {
+    setEmployee($('emp').value);
     $('err').textContent = '';
     // In the accounts view, a CRIA employee's discount reason is set ready; the % is still typed.
     if (isAdmin() && !$('disc').value) {
@@ -1063,7 +1058,7 @@ CRIA Accounts Team`;
     }
     if (isEmp()) applyFreeSup();
     syncPresets();
-  }));
+  });
   const setMode = manual => {
     $('modeSheet').setAttribute('aria-checked', String(!manual));
     $('modeManual').setAttribute('aria-checked', String(manual));
