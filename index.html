@@ -133,6 +133,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
 .admin,.step.admin:first-child{border:2px dashed var(--purple);border-radius:12px;padding:14px 16px;background:var(--lilac)}
 .admin h2{color:var(--purple)}
 .ahead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ahead h2{margin:0}
+#supPresets{grid-template-columns:minmax(0,220px)!important}
 button.clearbtn{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:40px;padding:6px 14px;background:var(--card);color:var(--purple);border:2px solid var(--purple);border-radius:8px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 button.clearbtn svg{width:16px;height:16px}
 .clearok{margin:8px 0 0;font-size:13px;font-weight:700;color:#2E9E5B}
@@ -157,7 +158,7 @@ button.clearbtn svg{width:16px;height:16px}
 .fromSheet{border:2px solid #2E9E5B!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%232E9E5B'/%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-size:18px!important;background-position:right 12px center!important;padding-right:40px!important}
 .needSheet{border:2px solid #C98A12!important}
 .needStart{border:2px solid var(--red)!important}
-#startHint.bad,#dlNote.bad{color:var(--red);font-weight:700}
+#startHint.bad,#dlNote.bad,#rcHint.bad{color:var(--red);font-weight:700}
 select.fromSheet{background-position:right 34px center!important;padding-right:60px!important}
 .presets{display:grid;grid-template-columns:repeat(4,minmax(86px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px}
 .presets button{min-height:44px;padding:6px 8px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:12.5px;font-weight:700;line-height:1.2;text-align:left;white-space:nowrap;width:auto}
@@ -165,7 +166,7 @@ select.fromSheet{background-position:right 34px center!important;padding-right:6
 @media(max-width:480px){.presets{grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}.presets button{white-space:normal;padding:6px 4px;font-size:11px;overflow-wrap:normal}.presets button b{font-size:12.5px;white-space:nowrap}}
 .presets button:hover{border-color:var(--purple);filter:none}
 .presets button[aria-pressed=true]{border-color:var(--purple);background:var(--lilac)}
-.pctwrap{position:relative}.pctwrap input{-moz-appearance:textfield}.pctwrap input::-webkit-inner-spin-button,.pctwrap input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.pctwrap input{padding-right:36px}.pctwrap span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:700}
+.pctwrap{position:relative}.pctwrap input{-moz-appearance:textfield}.pctwrap input::-webkit-inner-spin-button,.pctwrap input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.pctwrap input{padding-right:36px}.pctwrap span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:700}.pctwrap.rs span{left:12px;right:auto}.pctwrap.rs input{padding-left:30px;padding-right:12px}
 .was{display:block;font-size:13px;color:var(--mute);font-weight:600;text-decoration:line-through}
 button.dl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
 button.dl svg{width:18px;height:18px}
@@ -365,6 +366,27 @@ button.mcopy.wide{justify-self:start}
       </div>
     </section>
 
+    <section class="step admin" id="supBox" hidden>
+      <h2>Accounts: Supervision Discount</h2>
+      <p class="hint" style="margin:0" id="supBoxHint">Optional. Applies to CRIA supervision fees only.</p>
+      <div class="presets" id="supPresets">
+        <button type="button" data-pct="100" data-why="CRIA Employee">CRIA Employee (ABAT)<b>Free</b></button>
+      </div>
+      <div class="fields">
+        <label class="f">Discount on Supervision<span class="pctwrap"><input id="sdisc" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="0"><span>%</span></span><span class="hint">100% makes supervision free</span></label>
+        <label class="f">Reason<select id="sdWhy"><option>CRIA Employee</option><option>Approved Concession</option><option>Scholarship</option><option>Other</option></select></label>
+      </div>
+    </section>
+
+    <section class="step admin" id="regBox" hidden>
+      <h2>Accounts: Registration Fee Concession</h2>
+      <p class="hint" style="margin:0">Optional. Only when Accounts has agreed the learner pays the registration fee in two parts. The total stays the same: the balance moves to a later month.</p>
+      <div class="fields">
+        <label class="f">Paid at Enrolment<span class="pctwrap rs"><span>₹</span><input id="rcNow" type="number" inputmode="numeric" min="0" step="500" placeholder="Full amount"></span><span class="hint" id="rcHint">Leave blank if the full registration fee is paid</span></label>
+        <label class="f">Balance Due In<select id="rcMonth"></select></label>
+      </div>
+    </section>
+
     <p class="err" id="err" role="alert"></p>
     <p class="ok" id="ok" hidden></p>
     <button type="submit" id="go">Continue to the Request Form</button>
@@ -545,6 +567,10 @@ button.mcopy.wide{justify-self:start}
   const calMonth = (st, i, long) => { const d = new Date(st.getFullYear(), st.getMonth() + i - 1, 1); return long ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`; };
   const longDate = d => d.toLocaleDateString('en-IN', {day: 'numeric', month: 'long', year: 'numeric'});
   const validTo = () => { const v = $('validTo').value; if (!isAdmin() || !v) return ''; const [y, mo, d] = v.split('-').map(Number); return longDate(new Date(y, mo - 1, d)); };
+  const supDiscPct = () => {
+    if (!isAdmin() || $('sup').value !== 'cria') return 0;
+    return Math.min(100, Math.max(0, Math.round(+$('sdisc').value || 0)));
+  };
   const discPct = () => {
     if (!isAdmin()) return 0;
     const v = Math.round(+$('disc').value || 0);
@@ -554,7 +580,7 @@ button.mcopy.wide{justify-self:start}
   function calc() {
     const c = course();
     const adm = isAdmin();
-    $('adminBox').hidden = $('adminTop').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
+    $('adminBox').hidden = $('regBox').hidden = $('supBox').hidden = $('adminTop').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
     document.documentElement.classList.toggle('acc', adm);
     $('howLearner').hidden = adm;
     document.body.classList.toggle('adm', adm);
@@ -620,21 +646,48 @@ button.mcopy.wide{justify-self:start}
       pts.push(['Registration Fee', `${m(reg)} · included in theory, not added to it`]);
     }
 
+    // Registration fee concession (accounts only): part paid at enrolment, the balance moved to a later month.
+    let regC = null;
+    {
+      const stR = startMonth(), maxM = c.theoryMonths, keep = +$('rcMonth').value || 1;
+      $('rcMonth').innerHTML = Array.from({length: maxM}, (_, k) => k + 1).map(i => `<option value="${i}">${stR ? `${calMonth(stR, i, true)} (Month ${i})` : `Month ${i}`}</option>`).join('');
+      $('rcMonth').value = String(Math.min(keep, maxM));
+      const raw = $('rcNow').value.trim(), now = Math.round(+raw);
+      if (adm && raw !== '' && now >= 0 && now < reg) {
+        const mo = +$('rcMonth').value, bal = reg - now;
+        add(th, 0, -bal); add(th, mo, bal);
+        marks[mo] = (marks[mo] ? marks[mo] + ' · ' : '') + 'Includes Registration Fee Balance';
+        regC = {now, bal, month: mo};
+        const ri = pts.findIndex(x => x[0] === 'Registration Fee');
+        const line = `${m(now)} at enrolment · balance ${m(bal)} in month ${mo}${stR ? ` (${calMonth(stR, mo)})` : ''} · included in theory`;
+        if (ri >= 0) pts[ri] = ['Registration Fee', line]; else pts.push(['Registration Fee', line]);
+      }
+      $('rcHint').textContent = adm && raw !== '' && !(now >= 0 && now < reg)
+        ? `Enter less than the registration fee (${m(reg)}), or leave blank`
+        : regC ? `Balance: ${m(regC.bal)}, added to month ${regC.month}` : 'Leave blank if the full registration fee is paid';
+      $('rcHint').classList.toggle('bad', adm && raw !== '' && !regC);
+    }
+
     let supTotal = 0, dur = 0, off = null, supStartLabel = '';
+    // Supervision discount (accounts only), e.g. free ABAT supervision for CRIA employees.
+    const sdPct = supDiscPct(), supFee = Math.round(c.sup.fee * (100 - sdPct) / 100);
+    $('sdisc').disabled = $('sdWhy').disabled = !criaSup;
+    $('supPresets').querySelectorAll('button').forEach(b => { b.disabled = !criaSup; b.setAttribute('aria-pressed', String(criaSup && sdPct === +b.dataset.pct && $('sdWhy').value === b.dataset.why)); });
+    $('supBoxHint').textContent = criaSup ? 'Optional. Applies to CRIA supervision fees only.' : 'Not needed: this learner has an external supervisor.';
     if (criaSup) {
       off = +$('supStart').value;
       supStartLabel = (c.supStarts.find(s => s[0] === off) || [, ''])[1];
       if (c.sup.type === 'once') {
-        supTotal = c.sup.fee;
-        add(sv, off + 1, c.sup.fee);
-        pts.push(['Supervision', `${m(c.sup.fee)} working total · paid once when supervision starts`]);
+        supTotal = supFee;
+        if (supFee) add(sv, off + 1, supFee);
+        pts.push(['Supervision', supFee ? `${m(supFee)} working total · paid once when supervision starts` : 'Free (no supervision fee)']);
       } else {
         dur = +$('dur').value || c.sup.durations[0];
-        supTotal = c.sup.fee;
-        const parts = split(c.sup.fee, dur);
-        parts.forEach((a, i) => add(sv, off + 1 + i, a));
+        supTotal = supFee;
+        const parts = split(supFee, dur);
+        if (supFee) parts.forEach((a, i) => add(sv, off + 1 + i, a));
         const lo = Math.min(...parts), hi = Math.max(...parts);
-        pts.push(['Supervision', `${m(c.sup.fee)} total over ${dur} months · ${lo === hi ? m(lo) : `${m(lo)}–${m(hi)}`} a month${off ? ` · from month ${off + 1}` : ''}`]);
+        pts.push(['Supervision', supFee ? `${m(supFee)} total over ${dur} months · ${lo === hi ? m(lo) : `${m(lo)}–${m(hi)}`} a month${off ? ` · from month ${off + 1}` : ''}` : `Free · ${dur} months`]);
         const stT = startMonth();
         pts.push(['Timeline', `Practical payments end around month ${off + dur}${stT ? ` (${calMonth(stT, off + dur)})` : ''} · theory lasts ${c.theoryMonths} months`]);
       }
@@ -654,6 +707,7 @@ button.mcopy.wide{justify-self:start}
     }
     // Only offer the button when some months are grouped.
     $('expand').hidden = !expanded && !rows.some(r => r.to > r.from);
+    if (sdPct) pts.unshift(['Supervision Discount', `${sdPct}% off supervision · ${m(c.sup.fee)} → ${m(supFee)} · ${$('sdWhy').value}`]);
     if (pct0) pts.unshift(['Discount', `${pct0}% off coursework · ${m(c.theoryFee)} → ${m(fee)} (saves ${m(discAmt)}) · ${$('discWhy').value}`]);
     const total = fee + supTotal;
     const cell = (v, dash) => v ? m(v) : (dash ? '—' : m(0));
@@ -673,7 +727,7 @@ button.mcopy.wide{justify-self:start}
     $('totalSub').textContent = criaSup ? 'The registration fee is included in theory.' : 'Supervision fees are separate.';
     $('theoryTot').innerHTML = pct0 ? `<span class="was">${m(c.theoryFee)}</span>${m(fee)}` : m(fee);
     $('supLbl').textContent = appr ? 'Supervision Fees' : 'Supervision Estimate';
-    $('supTot').textContent = criaSup ? m(supTotal) : 'Not Included';
+    $('supTot').innerHTML = !criaSup ? 'Not Included' : sdPct ? `<span class="was">${m(c.sup.fee)}</span>${supFee ? m(supFee) : 'Free'}` : m(supTotal);
     $('pts').innerHTML = pts.map(([k, v]) => `<div data-k="${esc(k)}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
     $('review').textContent = ' ' + (c.review || DEFAULT_REVIEW);
     $('sampleNote').textContent = c.sample ? `Fees shown for ${c.id} are sample amounts until CRIA confirms the real fees.` : '';
@@ -692,7 +746,7 @@ button.mcopy.wide{justify-self:start}
     tl += `<div class="scale"><span>Enrolment</span><span>Month ${span}</span></div>`;
     $('tl').innerHTML = tl;
 
-    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, months, supTotal, pct: pct0, fee, discAmt, why: $('discWhy').value};
+    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, months, supTotal, supOrig: c.sup.fee, sdPct, sdWhy: $('sdWhy').value, regC, pct: pct0, fee, discAmt, why: $('discWhy').value};
   }
 
   function answers() {
@@ -768,10 +822,13 @@ button.mcopy.wide{justify-self:start}
         ['Supervision', p.criaSup ? (p.dur ? `CRIA Supervision, ${p.dur} Months` : 'CRIA Supervision') : 'External Approved Supervisor'],
         ['Supervision Starts', p.criaSup ? p.supStartLabel : 'Not applicable']);
     }
-    const stamp = adm ? ['Prepared by CRIA', p.pct ? `Discount applied: ${p.pct}% (${p.why})` : '', vt ? `Valid until ${vt}` : ''].filter(Boolean).join(' · ') : '';
+    const stamp = adm ? ['Prepared by CRIA', p.pct ? `Discount applied: ${p.pct}% (${p.why})` : '',
+      p.sdPct ? (p.sdPct === 100 ? `Supervision free (${p.sdWhy})` : `Supervision discount: ${p.sdPct}% (${p.sdWhy})`) : '',
+      p.regC ? `Registration fee in two parts: ${m(p.regC.now)} at enrolment, ${m(p.regC.bal)} in ${stP ? calMonth(stP, p.regC.month, true) : `Month ${p.regC.month}`}` : '',
+      vt ? `Valid until ${vt}` : ''].filter(Boolean).join(' · ') : '';
     const fees = adm ? `<div class="fees">
         <div><span>Coursework Fee</span>${p.pct ? `<s>${m(p.c.theoryFee)}</s> ` : ''}<b>${m(p.fee)}</b>${p.pct ? `<em>${p.pct}% discount (${esc(p.why)})</em>` : '<em>Includes the registration fee</em>'}</div>
-        <div><span>Supervision Fees</span><b>${p.criaSup ? m(p.supTotal) : 'Not included'}</b><em>${p.criaSup ? (p.dur ? `Over ${p.dur} months` : 'One-time charge') : 'External supervisor'}</em></div>
+        <div><span>Supervision Fees</span>${p.sdPct ? `<s>${m(p.supOrig)}</s> ` : ''}<b>${p.criaSup ? (p.sdPct && !p.supTotal ? 'Free' : m(p.supTotal)) : 'Not included'}</b><em>${p.sdPct ? (p.sdPct === 100 ? `Free (${esc(p.sdWhy)})` : `${p.sdPct}% discount (${esc(p.sdWhy)})`) : p.criaSup ? (p.dur ? `Over ${p.dur} months` : 'One-time charge') : 'External supervisor'}</em></div>
         <div class="tot"><span>${p.criaSup ? 'Total Course Fees' : 'Total Coursework Fee'}</span><b>${m(p.total)}</b></div></div>` : '';
     $('psum').innerHTML = (stamp ? `<p class="stamp">${esc(stamp)}</p>` : '') + `<h2>${adm ? 'Approved Payment Plan' : 'Your Choices'}</h2><dl>` + items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') +
       `</dl>${fees}<p>${adm ? 'Prepared by CRIA on' : 'Estimate generated on'} ${esc(longDate(new Date()))}. ${adm ? 'CRIA confirms calendar dates.' : 'For planning only; CRIA confirms the final schedule.'}</p>`;
@@ -821,12 +878,13 @@ button.mcopy.wide{justify-self:start}
   function buildEmail() {
     const p = plan, st = startMonth(), nm = $('lName').value.trim(), first = nm.split(/\s+/)[0] || 'there';
     const due = p.months.filter(r => r.t + r.s), last = due.at(-1);
-    const sup = p.criaSup ? (p.dur ? `CRIA Supervision, ${p.dur} months` : 'CRIA Supervision') : 'External approved supervisor (not included in these fees)';
+    const sup = (p.criaSup ? (p.dur ? `CRIA Supervision, ${p.dur} months` : 'CRIA Supervision') : 'External approved supervisor (not included in these fees)') +
+      (p.sdPct === 100 ? ` (free, ${p.sdWhy})` : p.sdPct ? ` (includes a ${p.sdPct}% ${p.sdWhy} discount)` : '');
     const lines = [
       `Payment plan: ${p.pay.title}`,
       `Supervision: ${sup}`,
       `${p.criaSup ? 'Total course fees' : 'Total coursework fee'}: ${m(p.total)}` + (p.pct ? ` (includes a ${p.pct}% ${p.why} discount on the coursework fee)` : ''),
-      `First payment: ${m(due[0].t + due[0].s)}, due at enrolment`,
+      `First payment: ${m(due[0].t + due[0].s)}, due at enrolment` + (p.regC ? ` (the remaining ${m(p.regC.bal)} of the registration fee is due in ${calMonth(st, p.regC.month, true)})` : ''),
       due.length > 2 ? `Payments run from ${calMonth(st, due[1].i, true)} to ${calMonth(st, last.i, true)} (${due.length} payments in total)` : due.length === 2 ? `Second and final payment: ${m(last.t + last.s)} in ${calMonth(st, last.i, true)}` : 'This is a single payment'
     ];
     if (validTo()) lines.push(`This offer is valid until ${validTo()}`);
@@ -867,6 +925,7 @@ CRIA Accounts Team`;
   document.addEventListener('change', e => { if (!e.target.closest('#mailBox')) $('mailBox').hidden = true; });
   document.addEventListener('click', e => { if (e.target.closest('#presets button')) $('mailBox').hidden = true; });
   $('disc').addEventListener('input', () => { $('mailBox').hidden = true; });
+  $('rcNow').addEventListener('input', () => { $('mailBox').hidden = true; calc(); });
   $('mailBox').addEventListener('click', async e => {
     const b = e.target.closest('button.mcopy'); if (!b) return;
     const el = $(b.dataset.copy), ok = await copyText(el.value, el);
@@ -907,7 +966,7 @@ CRIA Accounts Team`;
     const cells = parseRow(text), got = [], miss = [];
     if (cells.length < 3) { showPaste(['That doesn’t look like a whole row. Select the row number in the Sheet, copy, and paste again.'], [], true); return; }
     // A new learner: clear the last one's discount so it isn't carried over by mistake.
-    $('disc').value = ''; $('validTo').value = ''; $('discWhy').selectedIndex = 0; $('supName').value = ''; setEmployee(''); syncPresets();
+    $('disc').value = ''; $('validTo').value = ''; $('rcNow').value = ''; $('sdisc').value = ''; $('sdWhy').selectedIndex = 0; $('discWhy').selectedIndex = 0; $('supName').value = ''; setEmployee(''); syncPresets();
     const used = new Set();
     // Skip the form's Timestamp cell so it isn't mistaken for anything else.
     const ts = cells.find(x => dateRe.test(x));
@@ -948,6 +1007,7 @@ CRIA Accounts Team`;
       setEmployee('yes'); got.push('CRIA employee');
       $('discWhy').value = 'CRIA Employee'; syncPresets();
       notes.push('CRIA employee: type the agreed CRIA Employee discount (30–60%) under Coursework Discount.');
+      if (applyFreeSup()) notes.push('ABAT supervision has been set to free for this CRIA employee (Supervision Discount).');
     } else if (find(v => /^no$/i.test(v))) { setEmployee('no'); got.push('CRIA employee'); }
     calc();
     // Check against the total the learner saw (before any discount).
@@ -977,6 +1037,11 @@ CRIA Accounts Team`;
       notes.map(n => `<p class="pnote">${esc(n)}</p>`).join('');
   }
   // Two ways to add the learner: paste their Sheet row, or type the details (e.g. a CRIA employee with no request).
+  // ABAT supervision is free for CRIA employees: filled in for Accounts, who can still change it.
+  const applyFreeSup = () => {
+    if (!isAdmin() || employee !== 'yes' || course().id !== 'ABAT' || $('sup').value !== 'cria' || $('sdisc').value !== '') return false;
+    $('sdisc').value = '100'; $('sdWhy').value = 'CRIA Employee'; calc(); return true;
+  };
   const setEmployee = v => {
     employee = v;
     $('empYes').setAttribute('aria-checked', String(v === 'yes'));
@@ -992,6 +1057,7 @@ CRIA Accounts Team`;
       if (employee === 'yes') $('discWhy').value = 'CRIA Employee';
       else if ($('discWhy').value === 'CRIA Employee') $('discWhy').selectedIndex = 0;
     }
+    if (employee === 'yes') applyFreeSup();
     syncPresets();
   }));
   const setMode = manual => {
@@ -1003,7 +1069,7 @@ CRIA Accounts Team`;
   };
   // Clear for Next Learner: empties everything that belonged to the last learner.
   $('clearL').addEventListener('click', () => {
-    ['paste', 'lName', 'lEmail', 'lPhone', 'supName', 'disc', 'validTo', 'sMonth', 'sYear'].forEach(id => { $(id).value = ''; });
+    ['paste', 'lName', 'lEmail', 'lPhone', 'supName', 'disc', 'validTo', 'sMonth', 'sYear', 'rcNow', 'sdisc'].forEach(id => { $(id).value = ''; }); $('sdWhy').selectedIndex = 0; $('rcMonth').value = '1';
     $('pasteMsg').hidden = true; $('pasteMsg').innerHTML = '';
     $('discWhy').selectedIndex = 0; setEmployee(''); clearTicks(); startOk();
     $('mailBox').hidden = true; $('ok').hidden = true; $('err').textContent = '';
@@ -1034,6 +1100,11 @@ CRIA Accounts Team`;
     const r = RANGE[why];
     $('discHint').textContent = r && v && (v < r[0] || v > r[1]) ? `Usual range for ${why}: ${r[0]}–${r[1]}%` : r && !v && employee === 'yes' ? `Type the agreed ${why} discount (${r[0]}–${r[1]}%)` : 'Between 5% and 60%';
   };
+  $('supPresets').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $('sdisc').value = b.dataset.pct; $('sdWhy').value = b.dataset.why; $('mailBox').hidden = true; calc();
+  });
+  $('sdisc').addEventListener('input', () => { $('mailBox').hidden = true; calc(); });
   $('presets').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     $('disc').value = b.dataset.pct; $('discWhy').value = b.dataset.why;
