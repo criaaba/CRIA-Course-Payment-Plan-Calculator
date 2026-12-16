@@ -523,7 +523,7 @@ button.mcopy.wide{justify-self:start}
     <section class="howpay" id="howPay" hidden>
       <h3>How to Pay</h3>
       <ul>
-        <li>Pay each amount on or before its due month in the schedule above.</li>
+        <li><b>Please pay the instalment by the 10th of each month</b>, following the schedule above.</li>
         <li>Pay by bank transfer (NEFT / RTGS / IMPS) or UPI, only to CRIA's official account. The CRIA accounts team will share the account details. CRIA will never ask you to pay into a personal account.</li>
         <li>In the payment reference, write your full name and course (for example "Asha Rao – QBA").</li>
         <li>After paying, email your receipt or a screenshot of the payment to the CRIA accounts team.</li>
@@ -924,7 +924,7 @@ button.mcopy.wide{justify-self:start}
     const due = p.months.filter(r => r.t + r.s);
     const when = r => r.i === 0 ? 'Registration Fee<small>At enrolment</small>' : stC ? `${calMonth(stC, r.i, true)}<small>Month ${r.i}</small>` : `Month ${r.i}`;
     $('cal').innerHTML = `<h2>Monthly Payment Calendar <span class="selfck">(Self-Check)</span></h2>
-      <p class="calnote">You can print this page and keep it for your reference and as a payment tracker. Tick each payment as you make it and note the date.</p>
+      <p class="calnote"><b>Please pay the instalment by the 10th of each month.</b> You can print this page and keep it for your reference and as a payment tracker. Tick each payment as you make it and note the date.</p>
       <p class="calsub">${esc([adm ? nm : '', p.c.id, p.pay.title].filter(Boolean).join(' · '))}</p>
       <table><thead><tr><th class="tick">Paid</th><th>Month</th><th class="n">Theory</th>${p.criaSup ? '<th class="n">Supervision</th>' : ''}<th class="n">Amount Due</th><th class="dp">Date Paid</th></tr></thead><tbody>` +
       due.map(r => `<tr${r.mark ? ' class="mk"' : ''}><td class="tick"><span class="box"></span></td><td>${when(r)}${r.mark ? `<small class="mark">${esc(r.mark)}</small>` : ''}</td><td class="n">${r.t ? m(r.t) : '—'}</td>${p.criaSup ? `<td class="n">${r.s ? m(r.s) : '—'}</td>` : ''}<td class="n"><b>${m(r.t + r.s)}</b></td><td class="dp"></td></tr>`).join('') +
