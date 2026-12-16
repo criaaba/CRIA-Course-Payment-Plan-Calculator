@@ -39,6 +39,10 @@ main{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:24px;pad
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
 form{display:grid;gap:18px}
 .step{border-top:1px solid var(--line);padding-top:18px}
+.advpay{border:1px solid var(--line);border-radius:12px;background:var(--mist);padding:14px 16px}
+.advamt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:10px;margin-bottom:8px}
+.advamt span{font-weight:700}.advamt b{font-size:26px;font-weight:800;color:var(--purple)}
+.advpay ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}.advpay li+li{margin-top:4px}
 .step:first-child,.admin[hidden]:first-child+.step{border-top:0;padding-top:0}
 .step>p{margin:0 0 12px;color:var(--mute);font-size:15px}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -293,7 +297,7 @@ button.mcopy.wide{justify-self:start}
     <h2 id="howT">How to Register</h2>
     <ol>
       <li><span class="n">1</span><span>Explore Your Options<small>Course, supervision and payment plan</small></span></li>
-      <li><span class="n">2</span><span>Press “Register Now”<small>The registration form opens with your choices and payments already filled in</small></span></li>
+      <li><span class="n">2</span><span>Press “Submit Payment Plan Request &amp; Register Now”<small>The registration form opens with your choices and payments already filled in</small></span></li>
       <li><span class="n">3</span><span>Pay the Registration Fee &amp; Submit<small>Add your details, pay the registration fee, upload the screenshot and press Submit</small></span></li>
     </ol>
   </div>
@@ -388,10 +392,22 @@ button.mcopy.wide{justify-self:start}
       </div>
     </section>
 
+    <section class="step" id="learnPay">
+      <h2>4. Registration Fee (Advance Payment)</h2>
+      <div class="advpay">
+        <div class="advamt"><span>To register, pay</span><b id="regAmt"></b></div>
+        <ul>
+          <li>This advance payment is <b>part of your coursework fee</b>, not an extra charge. It is the “Registration Fee” line in your plan.</li>
+          <li>Press the button below. The registration form shows CRIA’s bank and UPI details.</li>
+          <li>Pay <span id="regAmt2"></span>, take a screenshot of the payment and upload it in the form.</li>
+        </ul>
+      </div>
+    </section>
+
     <p class="err" id="err" role="alert"></p>
     <p class="ok" id="ok" hidden></p>
-    <button type="submit" id="go">Register Now</button>
-    <p class="hint" id="goHint" style="margin:0">The registration form opens in a new tab with your choices and payment summary already filled in. Add your details, pay the registration fee, upload the payment screenshot and press Submit. Our accounts team will then email you your payment plan as a PDF.</p>
+    <button type="submit" id="go">Submit Payment Plan Request &amp; Register Now</button>
+    <p class="hint" id="goHint" style="margin:0">The registration form opens in a new tab with your payment plan already filled in. Add your details, pay the registration fee, upload the payment screenshot and press Submit. Our accounts team will then email you your payment plan as a PDF.</p>
   </form>
 
   <section class="card" aria-live="polite">
@@ -585,7 +601,8 @@ button.mcopy.wide{justify-self:start}
     const adm = isAdmin();
     $('adminBox').hidden = $('regBox').hidden = $('supBox').hidden = $('adminTop').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
     document.documentElement.classList.toggle('acc', adm);
-    $('howLearner').hidden = adm;
+    $('howLearner').hidden = $('learnPay').hidden = adm;
+    $('regAmt').textContent = $('regAmt2').textContent = m(c.registration);
     document.body.classList.toggle('adm', adm);
     const st = startMonth();
     $('fine').textContent = (st
