@@ -1092,8 +1092,8 @@ button.mcopy.wide{justify-self:start}
     const lines = [
       `Plan: ${p.pay.title} · ${sup}`,
       `Total: ${m(p.total)}` + (p.pct ? ` (incl. ${p.pct}% ${p.why} discount)` : ''),
-      p.rcv ? (p.total > p.rcv.amt ? `Balance to pay: ${m(p.total - p.rcv.amt)}` : 'Balance to pay: nil, paid in full')
-        : `First payment: ${m(due[0].t + due[0].s)}, due now`,
+      ...(p.rcv ? [] : [`First payment: ${m(due[0].t + due[0].s)}, due now`]),
+      p.rcv ? (p.total > p.rcv.amt ? `Balance to pay: ${m(p.total - p.rcv.amt)}` : 'Balance to pay: nil, paid in full') : `Balance to pay: ${m(p.total)}`,
       ...(p.regC ? [`Registration fee balance: ${m(p.regC.bal)}, due ${p.regC.inTxt}`] : []),
       due.length > 2 ? `Payments: ${calMonth(st, due[1].i, true)} – ${calMonth(st, last.i, true)} (${due.length} in total), by the 10th of each month`
         : due.length === 2 ? `Final payment: ${m(last.t + last.s)} by 10 ${calMonth(st, last.i, true)}` : done ? '' : 'Payments: one payment only',
@@ -1111,7 +1111,9 @@ Your payment plan for ${p.c.id} is approved and attached as a PDF. Page 2 is a c
 At a glance:
 ${lines.filter(Boolean).map(l => '• ' + l).join('\n')}
 
-${done ? 'You have nothing more to pay.' : 'To pay, follow How to Pay in the PDF (CRIA\'s official account only), then reply to this email with your receipt.'}
+${done ? 'You have nothing more to pay.' : `To pay, follow How to Pay in the PDF (CRIA's official account only).
+
+After each payment, please reply on this same email thread with your receipt, so all your payments stay in one place.`}
 
 Questions? Just reply to this email.
 
@@ -1119,6 +1121,17 @@ Warm regards,
 CRIA Accounts Team`;
     return {subject, body};
   }
+  // The message is copied as rich text too, so Gmail shows the key lines in bold.
+  const BOLD = [/^• Balance to pay:.*$/gm, /^After each payment, please reply on this same email thread.*$/gm];
+  const copyRich = async (text, el) => {
+    try {
+      let html = esc(text);
+      BOLD.forEach(re => { html = html.replace(new RegExp(re.source, 'gm'), x => `<b>${x}</b>`); });
+      html = `<div style="font-family:Arial,sans-serif;font-size:14px">${html.replace(/\n/g, '<br>')}</div>`;
+      await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type: 'text/html'}), 'text/plain': new Blob([text], {type: 'text/plain'})})]);
+      return true;
+    } catch (e) { return copyText(text, el); }
+  };
   const copyText = async (text, el) => {
     try { await navigator.clipboard.writeText(text); return true; }
     catch (e) { try { el.focus(); el.select(); return document.execCommand('copy'); } catch (e2) { return false; } }
@@ -1130,7 +1143,7 @@ CRIA Accounts Team`;
     $('mailTo').value = $('lEmail').value.trim();
     $('mailSubj').value = subject; $('mailBody').value = body;
     $('mailBox').hidden = false;
-    const ok = await copyText(body, $('mailBody'));
+    const ok = await copyRich(body, $('mailBody'));
     $('mailOk').textContent = ok ? '✓ Message copied. Paste it into a new email and attach the PDF.' : 'Select the message below and copy it (Ctrl+C / ⌘C).';
     $('mailBox').scrollIntoView({behavior: 'smooth', block: 'start'});
   });
@@ -1147,7 +1160,7 @@ CRIA Accounts Team`;
     calc(); });
   $('mailBox').addEventListener('click', async e => {
     const b = e.target.closest('button.mcopy'); if (!b) return;
-    const el = $(b.dataset.copy), ok = await copyText(el.value, el);
+    const el = $(b.dataset.copy), ok = await (b.dataset.copy === 'mailBody' ? copyRich : copyText)(el.value, el);
     const label = b.textContent; b.textContent = ok ? 'Copied ✓' : 'Press Ctrl+C';
     setTimeout(() => { b.textContent = label; }, 1500);
   });
@@ -1420,7 +1433,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-17-5';
+  const BUILD = '2026-12-17-6';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
