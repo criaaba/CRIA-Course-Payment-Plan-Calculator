@@ -226,6 +226,18 @@ button.dl svg{width:18px;height:18px}
 button.mcopy{width:auto;min-height:44px;padding:8px 16px;background:var(--purple);color:#fff;border:0;border-radius:8px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
 button.mcopy.wide{justify-self:start}
 @media print{.dlrow,.mailbox,#dlNote{display:none!important}}
+/* Update notice (Accounts view): a newer version of the page is live. */
+.upd{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:14px 18px;background:#C62828;color:#fff;font-size:16px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:updPulse 1.6s ease-in-out infinite}
+.upd[hidden]{display:none}
+.upd b{font-weight:900}
+.upd .upic{font-size:26px;font-weight:900}
+.upd button{width:auto;flex:none;margin:0;background:#fff;color:#C62828;border:0;border-radius:10px;padding:10px 20px;font:inherit;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.upd button:hover{background:#FFEBEE}
+.upd.flash{animation:updFlash .25s 4 alternate}
+@keyframes updPulse{0%,100%{background:#C62828}50%{background:#E53935}}
+@keyframes updFlash{from{transform:scale(1)}to{transform:scale(1.02)}}
+.keptmsg{margin:10px 0 0;padding:10px 14px;border-radius:10px;background:light-dark(#E6F4EC,#1C3326);border:2px solid #2E9E5B;color:light-dark(#1E7A44,#8FD9AE);font-weight:800}
+@media print{.upd,.keptmsg{display:none!important}}
 .psum{display:none}
 .cal{display:none}
 .ha,.hp,.adm .hl{display:none}.adm .ha{display:inline}
@@ -322,6 +334,7 @@ button.mcopy.wide{justify-self:start}
 </style>
 </head>
 <body>
+<div class="upd" id="updBar" role="alert" hidden><span class="upic" aria-hidden="true">⟳</span><span class="updt"><b>This page has been updated.</b> Refresh before making the next plan. Your work on this learner is kept.</span><button type="button" id="updGo">Refresh Now</button></div>
 <div class="adminbar" id="adminBar" hidden>CRIA Accounts View · Internal use only · Do not share this link with learners</div>
 <div class="top">
 <header>
@@ -1021,6 +1034,13 @@ button.mcopy.wide{justify-self:start}
       return true;
     }
   };
+  const needUpd = () => {
+    if (!updReady) return false;
+    $('dlNote').classList.add('bad'); $('dlNote').textContent = 'The page has been updated. Click Refresh Now in the red bar at the top first. Your work is kept.';
+    const u = $('updBar'); u.classList.remove('flash'); void u.offsetWidth; u.classList.add('flash');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    return true;
+  };
   const needRcvDate = () => {
     if (!plan.rcv || plan.rcv.date) return false;
     $('dlNote').classList.add('bad'); $('dlNote').textContent = 'Enter the date the payment reached the bank (step 5) first.';
@@ -1028,7 +1048,7 @@ button.mcopy.wide{justify-self:start}
     return true;
   };
   $('dl').addEventListener('click', () => {
-    if (needStart() || needRcvDate()) return;
+    if (needUpd() || needStart() || needRcvDate()) return;
     startOk();
     try { window.print(); } catch (e) {}
     if (window.self !== window.top) $('dlNote').textContent = 'If no window opened, open the calculator in its own browser tab and try again.';
@@ -1073,7 +1093,7 @@ CRIA Accounts Team`;
     catch (e) { try { el.focus(); el.select(); return document.execCommand('copy'); } catch (e2) { return false; } }
   };
   $('mailBtn').addEventListener('click', async () => {
-    if (needStart() || needRcvDate()) return;
+    if (needUpd() || needStart() || needRcvDate()) return;
     startOk();
     const {subject, body} = buildEmail();
     $('mailTo').value = $('lEmail').value.trim();
@@ -1130,7 +1150,9 @@ CRIA Accounts Team`;
   const pickOpt = (sel, text) => { const o = [...$(sel).options].find(o => norm(o.text) === norm(text)); if (o) { $(sel).value = o.value; return true; } return false; };
   const dateRe = /^(\d{1,4})[\/.-](\d{1,2})[\/.-](\d{1,4})/;
   let formDate = '';
+  let lastRow = '';
   function fillFromRow(text) {
+    lastRow = text;
     const cells = parseRow(text), got = [], miss = [];
     if (cells.length < 3) { showPaste(['That doesn’t look like a whole row. Select the row number in the Sheet, copy, and paste again.'], [], true); return; }
     // A new learner: clear the last one's discount so it isn't carried over by mistake.
@@ -1307,7 +1329,7 @@ CRIA Accounts Team`;
   };
   // Clear for Next Learner: empties everything that belonged to the last learner.
   $('clearL').addEventListener('click', () => {
-    ['paste', 'lName', 'lEmail', 'lPhone', 'supName', 'disc', 'validTo', 'sMonth', 'sYear', 'rcNow', 'sdisc', 'rcvAmt', 'rcvDate'].forEach(id => { $(id).value = ''; }); $('rcvOk').checked = false; formDate = ''; $('owMonth').value = '1'; $('sdWhy').selectedIndex = 0; $('rcMonth').value = '1';
+    ['paste', 'lName', 'lEmail', 'lPhone', 'supName', 'disc', 'validTo', 'sMonth', 'sYear', 'rcNow', 'sdisc', 'rcvAmt', 'rcvDate'].forEach(id => { $(id).value = ''; }); $('rcvOk').checked = false; formDate = ''; lastRow = ''; $('owMonth').value = '1'; $('sdWhy').selectedIndex = 0; $('rcMonth').value = '1';
     $('pasteMsg').hidden = true; $('pasteMsg').innerHTML = ''; $('paste').classList.remove('pasted'); ['adminBox', 'supBox', 'regBox'].forEach(id => { $(id).open = false; }); showFee(null);
     $('discWhy').selectedIndex = 0; setEmployee(''); clearTicks(); startOk();
     $('mailBox').hidden = true; $('ok').hidden = true; $('err').textContent = '';
@@ -1355,6 +1377,56 @@ CRIA Accounts Team`;
   ['input', 'change'].forEach(ev => { $('disc').addEventListener(ev, syncPresets); $('discWhy').addEventListener(ev, syncPresets); });
   ['lName', 'lEmail', 'discWhy', 'sdWhy'].forEach(id => $(id).addEventListener(id.endsWith('Why') ? 'change' : 'input', calc));
   onCourse();
+
+  // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
+  // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
+  // Change BUILD on every update to the page, or the notice won't know there is a new version.
+  const BUILD = '2026-12-17-2';
+  var updReady = false;
+  const checkUpdate = async () => {
+    if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
+    try {
+      const r = await fetch(location.pathname + '?v=' + Date.now(), {cache: 'no-store'});
+      if (!r.ok) return;
+      const v = ((await r.text()).match(/const BUILD\s=\s'([^']+)'/) || [])[1];
+      if (v && v !== BUILD) { updReady = true; $('updBar').hidden = false; }
+    } catch (e) {}
+  };
+  setTimeout(checkUpdate, 3000); setInterval(checkUpdate, 3 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+  window.addEventListener('focus', checkUpdate);
+  const KEEP = ['course', 'sup', 'supStart', 'dur', 'pay', 'emp', 'supName', 'lName', 'lEmail', 'lPhone', 'sMonth', 'sYear', 'disc', 'discWhy', 'validTo', 'sdisc', 'sdWhy', 'rcNow', 'rcMonth', 'rcvAmt', 'rcvDate'];
+  $('updGo').addEventListener('click', () => {
+    try {
+      sessionStorage.setItem('criaKeep', JSON.stringify({row: lastRow, manual: $('modeManual').getAttribute('aria-checked') === 'true',
+        v: Object.fromEntries(KEEP.map(id => [id, $(id).value])), rcvOk: $('rcvOk').checked, owMonth: $('owMonth').value,
+        open: ['adminBox', 'supBox', 'regBox'].filter(id => $(id).open), expanded}));
+    } catch (e) {}
+    location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+  });
+  // After a refresh: tidy the address and put the learner's work back.
+  if (/[?&]v=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
+  {
+    let k = null;
+    try { k = JSON.parse(sessionStorage.getItem('criaKeep') || 'null'); sessionStorage.removeItem('criaKeep'); } catch (e) {}
+    if (k && isAdmin()) {
+      if (k.manual) setMode(true);
+      else if (k.row) { $('paste').value = k.row.replace(/\t/g, '  ·  ').replace(/\s*\n\s*/g, ' '); fillFromRow(k.row); }
+      for (const id of KEEP) {
+        const el = $(id), val = k.v[id] ?? '';
+        if (el.value === val) continue;
+        el.value = val; el.dispatchEvent(new Event('change', {bubbles: true})); el.dispatchEvent(new Event('input', {bubbles: true}));
+      }
+      if (k.expanded && !expanded) $('expand').click();
+      $('rcvOk').checked = !!k.rcvOk; $('rcvOk').dispatchEvent(new Event('change', {bubbles: true}));
+      if (k.owMonth) { calc(); $('owMonth').value = k.owMonth; }
+      (k.open || []).forEach(id => { $(id).open = true; });
+      calc(); syncPresets();
+      const msg = document.createElement('p'); msg.className = 'keptmsg'; msg.setAttribute('role', 'status');
+      msg.textContent = '✓ Page refreshed to the latest version. Your work on this learner was kept. Please check it before sending.';
+      $('adminTop').appendChild(msg); setTimeout(() => msg.remove(), 12000);
+    }
+  }
 }
 </script>
 </body>
