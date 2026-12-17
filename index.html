@@ -1142,19 +1142,13 @@ CRIA Accounts Team`;
     const cand = cells.map((v, i) => i).filter(i => i !== ti && regAmt(cells[i]) > 0 && regAmt(cells[i]) <= Math.max(due0, reg));
     const pi = cand.filter(i => !/₹/.test(cells[i])).pop() ?? cand.pop();
     const shot = cells.find(v => /drive\.google\.com/i.test(v));
-    const what = full ? 'Full Coursework Fee' : 'Registration Fee';
-    let paidNote = null;
+    const paidNote = {paid: null};
     if (ts) { const d = ts.match(dateRe); if (d && d[3].length === 4) $('rcvDate').value = `${d[3]}-${d[2].padStart(2, '0')}-${d[1].padStart(2, '0')}`; else if (d && d[1].length === 4) $('rcvDate').value = `${d[1]}-${d[2].padStart(2, '0')}-${d[3].padStart(2, '0')}`; }
     if (pi !== undefined) {
-      const paid = regAmt(cells[pi]); $('rcvAmt').value = String(paid);
-      if (paid >= due0) paidNote = {cls: 'paid', head: `✓ ${what} Paid: ${m(paid)}`, text: full ? 'Full Payment at Registration: the whole coursework fee is paid. Check the screenshot matches.' : 'Check the screenshot matches before sending the plan.'};
-      else if (paid < reg && !full) {
-        $('rcNow').value = String(paid); $('regBox').open = true;
-        paidNote = {cls: 'part', head: `⚠ Registration Fee Part Paid: ${m(paid)} of ${m(reg)}`, text: `The ${m(reg - paid)} balance is set up in step 4 (Registration Fee Concession). Choose the month it is due.`};
-      } else paidNote = {cls: 'part', head: `⚠ Paid ${m(paid)} of ${m(due0)} Due at Registration`, text: full
-        ? 'This learner chose Full Payment at Registration but paid less. Check with the learner, or change the payment plan in step 2.'
-        : 'Check the payment screenshot and agree the balance with the learner.'};
-    } else paidNote = {cls: 'part', head: `⚠ ${what}: Amount Not Found in the Row`, text: 'Check the payment screenshot before sending the plan.'};
+      const paid = regAmt(cells[pi]); $('rcvAmt').value = String(paid); paidNote.paid = paid;
+      // Less than the registration fee on a monthly plan: set up the balance as a concession, ready for Accounts.
+      if (paid < reg && paid < due0 && !full) { $('rcNow').value = String(paid); $('regBox').open = true; }
+    }
     feeState = paidNote;
     if (shot) paidNote.link = shot.split(/[\s,]+/)[0];
     calc();
@@ -1188,17 +1182,31 @@ CRIA Accounts Team`;
   }
   // Registration fee result of the last paste, shown as its own badge in step 1.
   let feeState = null;
-  function showFee(f) {
-    feeState = f; const el = $('feeBadge');
-    el.hidden = !f; if (!f) { el.innerHTML = ''; calc(); return; }
-    el.className = 'fee ' + f.cls;
-    el.innerHTML = `<b>${esc(f.head)}</b><span>${esc(f.text)}</span>` +
-      (f.link && /^https:\/\//.test(f.link) ? `<a href="${esc(f.link)}" target="_blank" rel="noopener">View Payment Screenshot ↗</a>` : '<span class="nolink">No screenshot link in the row</span>');
-    calc();
+  function showFee(f) { feeState = f; calc(); }
+  // Checked against what is due now, so a discount added in step 4 (e.g. Early Bird on Full Payment) updates it.
+  function feeNote(p) {
+    const f = feeState; if (!f) return null;
+    const what = p.full ? 'Full Coursework Fee' : 'Registration Fee', reg = p.c.registration, paid = f.paid, due0 = p.due0;
+    const disc = p.pct && p.full ? `${p.pct}% ${p.why} discount` : '';
+    if (paid === null) return {cls: 'part', head: `⚠ ${what}: Amount Not Found in the Row`, text: 'Check the payment screenshot before sending the plan.'};
+    if (p.regC && paid === p.regC.now) return {cls: 'part', head: `⚠ Registration Fee Part Paid: ${m(paid)} of ${m(reg)}`, text: `The ${m(p.regC.bal)} balance is set up in step 4 (Registration Fee Concession). Choose the month it is due.`};
+    if (paid === due0) return {cls: 'paid', head: `✓ ${what} Paid: ${m(paid)}`, text: (disc ? `Matches the amount due after the ${disc}. ` : p.full ? 'Full Payment at Registration: the whole coursework fee is paid. ' : '') + 'Check the screenshot matches before sending the plan.'};
+    if (paid > due0) return {cls: 'part', head: `⚠ Paid ${m(paid)}: ${m(paid - due0)} More Than the ${m(due0)} Due`, text: 'Check the screenshot. If a discount was agreed, check it in step 4.'};
+    return {cls: 'part', head: `⚠ Paid ${m(paid)} of ${m(due0)} Due: ${m(due0 - paid)} Short`, text: p.full
+      ? (p.pct ? `This already includes the ${p.pct}% discount. Check the screenshot and the amount with the learner.` : 'If a discount was agreed (e.g. Early Bird), add it in step 4 and this will update. Otherwise check with the learner, or change the payment plan in step 2.')
+      : 'Check the payment screenshot and agree the balance with the learner, or set up a Registration Fee Concession in step 4.'};
+  }
+  function renderFee(p) {
+    const n = feeNote(p), el = $('feeBadge');
+    el.hidden = !n || $('modeManual').getAttribute('aria-checked') === 'true'; if (!n) { el.innerHTML = ''; return null; }
+    el.className = 'fee ' + n.cls;
+    el.innerHTML = `<b>${esc(n.head)}</b><span>${esc(n.text)}</span>` +
+      (feeState.link && /^https:\/\//.test(feeState.link) ? `<a href="${esc(feeState.link)}" target="_blank" rel="noopener">View Payment Screenshot ↗</a>` : '<span class="nolink">No screenshot link in the row</span>');
+    return n;
   }
   // Step 4 summaries and the step 5 checklist, kept up to date on every change.
   function accountsSummary(p) {
-    const st = startMonth();
+    const st = startMonth(), fn = renderFee(p);
     $('adjDisc').textContent = p.pct ? `${p.pct}% · ${$('discWhy').value || 'choose a reason'}` : 'None';
     $('adjSup').textContent = !p.criaSup ? 'Not needed (external supervisor)' : p.sdPct ? `${p.sdPct === 100 ? 'Free' : p.sdPct + '% off'} · ${$('sdWhy').value || 'choose a reason'}` : 'None';
     $('adjReg').textContent = p.regC ? `${m(p.regC.now)} now · ${m(p.regC.bal)} in ${st ? calMonth(st, p.regC.month) : 'Month ' + p.regC.month}` : 'None (paid in full)';
@@ -1210,8 +1218,10 @@ CRIA Accounts Team`;
       [!!(nm && em), nm && em ? `Learner: ${nm}` : 'Add the learner’s name and email (step 2)'],
       [!!st, st ? `Payments start ${calMonth(st, 1)}` : 'Set the payment cycle start (step 3)'],
       p.regC ? [true, `Registration fee: ${m(p.regC.now)} paid now, ${m(p.regC.bal)} balance in ${st ? calMonth(st, p.regC.month) : 'Month ' + p.regC.month}`]
-        : [feeState ? feeState.cls === 'paid' : null, feeState ? feeState.head.replace(/^[✓⚠]\s*/, '') : 'Registration fee: check the payment in the Sheet'],
+        : [fn ? fn.cls === 'paid' : null, fn ? fn.head.replace(/^[✓⚠]\s*/, '') : 'Registration fee: check the payment in the Sheet'],
     ];
+    const dueNow = p.regC ? p.regC.now : p.due0;
+    if (p.rcv && p.rcv.amt !== dueNow) items.push([false, `Amount received ${m(p.rcv.amt)} is ${m(Math.abs(dueNow - p.rcv.amt))} ${p.rcv.amt < dueNow ? 'less' : 'more'} than the ${m(dueNow)} due at registration. Check the discount (step 4) or the amount.`]);
     items.push(p.rcv ? [true, `Payment received: ${m(p.rcv.amt)}${p.rcv.date ? ' on ' + longDate(p.rcv.date) : ''} (shown on the PDF)`]
       : [null, 'Once the screenshot matches, tick “Mark as received” (step 1)']);
     if (isEmp() && !p.pct) items.push([null, 'CRIA employee: enter the agreed coursework discount, if any (step 4)']);
