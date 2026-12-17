@@ -163,6 +163,13 @@ details.adj[open]{padding-bottom:14px}
 .fee{margin-top:10px;border-radius:10px;padding:12px 14px;border:2px solid;display:grid;gap:3px;font-size:13.5px}
 .fee b{font-size:16px}.fee a{font-weight:800;color:inherit;margin-top:4px}.fee .nolink{color:var(--mute);font-style:italic}
 .fee.paid{border-color:#2E9E5B;background:light-dark(#E6F4EC,#1C3326)}.fee.paid b{color:light-dark(#1E7A44,#8FD9AE)}
+.rcv{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
+.rcv .ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.rcv .ck input{width:20px;height:20px;margin:1px 0 0;accent-color:#2E9E5B;flex:none}
+.rcv .ck small{display:block;color:var(--mute);font-size:12px;font-weight:600;margin-top:2px}
+.rcv .fields{margin-top:10px}
+.rcv.on{border-color:#2E9E5B;background:light-dark(#F2FAF5,#18291F)}
+.ptag{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;background:#E6F4EC;color:#1E7A44;margin-left:8px;vertical-align:middle;white-space:nowrap}
 .fee.part{border-color:#C98A12;background:light-dark(#FFF7E6,#2A2412)}.fee.part b{color:light-dark(#8A5A00,#F0C46A)}
 .admin textarea.pasted{min-height:0;height:42px;overflow:hidden;resize:none;color:var(--mute)}
 .todo{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px;font-size:14px}
@@ -257,6 +264,14 @@ button.mcopy.wide{justify-self:start}
   .fees .tot{border:2px solid #7B4BB0;color:#7B4BB0}
   .fees .tot span{color:#7B4BB0;font-weight:700}
   .fees .tot b{font-size:18px}
+  .fees .rcvd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;border:1.5px solid #2E9E5B;background:#F2FAF5}
+  .fees .rcvd span{display:inline;font-size:10.5px;color:#1E7A44;font-weight:700}
+  .fees .rcvd b{color:#1E7A44;font-size:13px}
+  .fees .rcvd .bal{color:#7B4BB0;font-weight:700;font-size:10.5px}
+  .fees .rcvd .bal b{color:#7B4BB0;font-size:15px}
+  .cal .box.on{background:#2E9E5B;border-color:#2E9E5B;color:#fff;font-size:10px;line-height:11px;font-weight:900}
+  .cal .dp.on{color:#1E7A44;font-weight:700}
+  .ptag{font-size:8.5px;padding:0 6px}
   .rhead{margin:0 0 5px}
   .pill{font-size:10px;padding:2px 10px;background:none;border:1px solid #7B4BB0}
   #sched{font-size:10px}
@@ -352,6 +367,13 @@ button.mcopy.wide{justify-self:start}
       <label class="f" id="pasteWrap" style="margin-top:10px"><span class="hint" style="margin:0 0 4px">In the Google Sheet, click the learner's row number, copy (Ctrl+C / ⌘C) and paste below (Ctrl+V / ⌘V)</span><textarea id="paste" rows="2" placeholder="Paste the row here"></textarea></label>
       <div id="pasteMsg" class="pmsg" hidden></div>
       <div id="feeBadge" class="fee" hidden></div>
+      <div id="rcvBox" class="rcv">
+        <label class="ck"><input type="checkbox" id="rcvOk"><span>I've checked the payment screenshot. <b>Mark as received.</b><small>Ticked: the PDF and email show this payment as received.</small></span></label>
+        <div class="fields">
+          <label class="f">Amount Received<span class="pctwrap rs"><span>₹</span><input id="rcvAmt" type="number" inputmode="numeric" min="0" step="500" placeholder="Amount"></span></label>
+          <label class="f">Date Received<input id="rcvDate" type="date"></label>
+        </div>
+      </div>
     </section>
 
     <section class="step admin" id="adminWho" hidden>
@@ -797,8 +819,12 @@ button.mcopy.wide{justify-self:start}
     const shown = r => !st2 || r.i === 0 ? r.label
       : r.to > r.from ? `${calMonth(st2, r.from)} – ${calMonth(st2, r.to)}<small class="mn">${r.label}</small>`
       : `${calMonth(st2, r.from)}<small class="mn">${r.label}</small>`;
+    // Payment received (Accounts ticked it in step 1): shown on the PDF and in the email.
+    const rcvAmt = Math.round(+$('rcvAmt').value || 0);
+    const rcv = isAdmin() && $('rcvOk').checked && rcvAmt > 0 ? {amt: rcvAmt, date: $('rcvDate').value ? new Date($('rcvDate').value + 'T00:00') : null} : null;
+    $('rcvBox').classList.toggle('on', !!rcv);
     $('sched').tBodies[0].innerHTML = rows.map(r =>
-      `<tr${r.mark ? ' class="mk"' : ''}><td>${shown(r)}${r.mark ? `<small>${esc(r.mark)}</small>` : ''}</td><td class="n${r.t ? '' : ' z'}">${cell(r.t)}</td><td class="n${r.s ? '' : ' z'}">${supCell(r)}</td><td class="n">${m(r.t + r.s)}</td></tr>`).join('');
+      `<tr${r.mark ? ' class="mk"' : ''}><td>${shown(r)}${r.i === 0 && rcv ? `<span class="ptag">${rcv.amt >= r.t + r.s ? '✓ Paid' : `✓ ${m(rcv.amt)} Paid`}</span>` : ''}${r.mark ? `<small>${esc(r.mark)}</small>` : ''}</td><td class="n${r.t ? '' : ' z'}">${cell(r.t)}</td><td class="n${r.s ? '' : ' z'}">${supCell(r)}</td><td class="n">${m(r.t + r.s)}</td></tr>`).join('');
 
     $('total').textContent = m(total);
     const appr = isAdmin();
@@ -825,7 +851,7 @@ button.mcopy.wide{justify-self:start}
     tl += `<div class="scale"><span>Enrolment</span><span>Month ${span}</span></div>`;
     $('tl').innerHTML = tl;
 
-    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, months, supTotal, supOrig: c.sup.fee, sdPct, sdWhy: $('sdWhy').value || 'Approved', regC, pct: pct0, fee, discAmt, why: $('discWhy').value || 'Approved'};
+    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, months, supTotal, supOrig: c.sup.fee, sdPct, sdWhy: $('sdWhy').value || 'Approved', regC, rcv, pct: pct0, fee, discAmt, why: $('discWhy').value || 'Approved'};
     // What the learner pays to register: the registration fee, or the whole coursework fee on Full Payment.
     plan.due0 = months[0] ? months[0].t + months[0].s : c.registration;
     plan.full = $('pay').value === 'full';
@@ -918,7 +944,8 @@ button.mcopy.wide{justify-self:start}
     const fees = adm ? `<div class="fees">
         <div><span>Coursework Fee</span>${p.pct ? `<s>${m(p.c.theoryFee)}</s> ` : ''}<b>${m(p.fee)}</b>${p.pct ? `<em>${p.pct}% discount (${esc(p.why)})</em>` : '<em>Includes the registration fee</em>'}</div>
         <div><span>Supervision Fees</span>${p.sdPct ? `<s>${m(p.supOrig)}</s> ` : ''}<b>${p.criaSup ? (p.sdPct && !p.supTotal ? 'Free' : m(p.supTotal)) : 'Not included'}</b><em>${p.sdPct ? (p.sdPct === 100 ? `Free (${esc(p.sdWhy)})` : `${p.sdPct}% discount (${esc(p.sdWhy)})`) : p.criaSup ? (p.dur ? `Over ${p.dur} months` : 'One-time charge') : 'External supervisor'}</em></div>
-        <div class="tot"><span>${p.criaSup ? 'Total Course Fees' : 'Total Coursework Fee'}</span><b>${m(p.total)}</b></div></div>` : '';
+        <div class="tot"><span>${p.criaSup ? 'Total Course Fees' : 'Total Coursework Fee'}</span><b>${m(p.total)}</b></div>${p.rcv ? `
+        <div class="rcvd"><span>✓ Received${p.rcv.date ? ` on ${esc(longDate(p.rcv.date))}` : ''}: <b>${m(p.rcv.amt)}</b>${p.full && p.rcv.amt >= p.due0 ? ' · Coursework fee paid in full' : ''}</span><span class="bal">${p.total > p.rcv.amt ? `Balance to Pay: <b>${m(p.total - p.rcv.amt)}</b>` : '<b>Paid in Full</b>'}</span></div>` : ''}</div>` : '';
     $('psum').innerHTML = (stamp ? `<p class="stamp">${esc(stamp)}</p>` : '') + `<h2>${adm ? 'Approved Payment Plan' : 'Your Choices'}</h2><dl>` + items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') +
       `</dl>${fees}<p>${adm ? 'Prepared by CRIA on' : 'Estimate generated on'} ${esc(longDate(new Date()))}. ${adm ? 'CRIA confirms calendar dates.' : 'For planning only; CRIA confirms the final schedule.'}</p>`;
     // Monthly Payment Calendar (page 2): one row per payment, to tick off.
@@ -929,7 +956,7 @@ button.mcopy.wide{justify-self:start}
       <p class="calnote"><b>Please pay the instalment by the 10th of each month.</b> You can print this page and keep it for your reference and as a payment tracker. Tick each payment as you make it and note the date.</p>
       <p class="calsub">${esc([adm ? nm : '', p.c.id, p.pay.title].filter(Boolean).join(' · '))}</p>
       <table><thead><tr><th class="tick">Paid</th><th>Month</th><th class="n">Theory</th>${p.criaSup ? '<th class="n">Supervision</th>' : ''}<th class="n">Amount Due</th><th class="dp">Date Paid</th></tr></thead><tbody>` +
-      due.map(r => `<tr${r.mark ? ' class="mk"' : ''}><td class="tick"><span class="box"></span></td><td>${when(r)}${r.mark ? `<small class="mark">${esc(r.mark)}</small>` : ''}</td><td class="n">${r.t ? m(r.t) : '—'}</td>${p.criaSup ? `<td class="n">${r.s ? m(r.s) : '—'}</td>` : ''}<td class="n"><b>${m(r.t + r.s)}</b></td><td class="dp"></td></tr>`).join('') +
+      due.map(r => { const pd = r.i === 0 && p.rcv, all = pd && p.rcv.amt >= r.t + r.s; return `<tr${r.mark ? ' class="mk"' : ''}><td class="tick"><span class="box${all ? ' on' : ''}">${all ? '✓' : ''}</span></td><td>${when(r)}${r.mark ? `<small class="mark">${esc(r.mark)}</small>` : ''}</td><td class="n">${r.t ? m(r.t) : '—'}</td>${p.criaSup ? `<td class="n">${r.s ? m(r.s) : '—'}</td>` : ''}<td class="n"><b>${m(r.t + r.s)}</b></td><td class="dp${pd ? ' on' : ''}">${pd ? (all ? '' : `${m(p.rcv.amt)} paid · `) + (p.rcv.date ? esc(p.rcv.date.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'})) : 'Received') : ''}</td></tr>`; }).join('') +
       `</tbody><tfoot><tr><td></td><td><b>Total</b></td><td class="n">${m(p.fee)}</td>${p.criaSup ? `<td class="n">${m(p.supTotal)}</td>` : ''}<td class="n"><b>${m(p.total)}</b></td><td></td></tr></tfoot></table>
       <p class="calsub">${due.length} payments in total, including the registration fee.</p>`;
     if (oldTitle === null) { wasOpen = excl.open; oldTitle = document.title; }
@@ -973,14 +1000,16 @@ button.mcopy.wide{justify-self:start}
       `Payment plan: ${p.pay.title}`,
       `Supervision: ${sup}`,
       `${p.criaSup ? 'Total course fees' : 'Total coursework fee'}: ${m(p.total)}` + (p.pct ? ` (includes a ${p.pct}% ${p.why} discount on the coursework fee)` : ''),
-      `First payment: ${m(due[0].t + due[0].s)}, due at enrolment` + (p.regC ? ` (the remaining ${m(p.regC.bal)} of the registration fee is due in ${calMonth(st, p.regC.month, true)})` : ''),
+      (p.rcv ? `${p.full ? 'Full coursework fee' : p.regC ? 'First part of the registration fee' : 'Registration fee'}: ${m(p.rcv.amt)} received${p.rcv.date ? ` on ${longDate(p.rcv.date)}` : ''}, thank you. ${p.total > p.rcv.amt ? `Balance to pay: ${m(p.total - p.rcv.amt)}` : 'Nothing more to pay'}` : `First payment: ${m(due[0].t + due[0].s)}, due at enrolment`) + (p.regC ? ` (the remaining ${m(p.regC.bal)} of the registration fee is due in ${calMonth(st, p.regC.month, true)})` : ''),
       due.length > 2 ? `Payments run from ${calMonth(st, due[1].i, true)} to ${calMonth(st, last.i, true)} (${due.length} payments in total)` : due.length === 2 ? `Second and final payment: ${m(last.t + last.s)} in ${calMonth(st, last.i, true)}` : 'This is a single payment'
     ];
     if (validTo()) lines.push(`This offer is valid until ${validTo()}`);
     const subject = `Your Approved CRIA Payment Plan – ${nm ? `${nm} (${p.c.id})` : p.c.id}`;
     const body = `Dear ${first},
 
-Thank you for your payment plan request. We're happy to confirm your approved payment plan for ${p.c.id}. The full plan is attached as a PDF.
+Thank you for your payment plan request. We're happy to confirm your approved payment plan for ${p.c.id}. The full plan is attached as a PDF.${p.rcv ? `
+
+We have received ${p.regC ? `${m(p.rcv.amt)} towards your registration fee` : `your ${p.rcv.amt >= p.due0 ? (p.full ? 'full coursework fee' : 'registration fee') : 'payment'} of ${m(p.rcv.amt)}`}${p.rcv.date ? ` on ${longDate(p.rcv.date)}` : ''}. Thank you!` : ''}
 
 Your plan at a glance:
 ${lines.map(l => '• ' + l).join('\n')}
@@ -1015,6 +1044,12 @@ CRIA Accounts Team`;
   document.addEventListener('click', e => { if (e.target.closest('#presets button')) $('mailBox').hidden = true; });
   $('disc').addEventListener('input', () => { $('mailBox').hidden = true; });
   $('rcNow').addEventListener('input', () => { $('mailBox').hidden = true; calc(); });
+  ['rcvOk', 'rcvAmt', 'rcvDate'].forEach(id => $(id).addEventListener(id === 'rcvOk' ? 'change' : 'input', () => { $('mailBox').hidden = true; calc(); }));
+  // Ticking with no amount typed: fill in what is due at registration and today's date.
+  $('rcvOk').addEventListener('change', () => { if (!$('rcvOk').checked) return;
+    if (!$('rcvAmt').value) $('rcvAmt').value = String(plan.regC ? plan.regC.now : plan.due0);
+    if (!$('rcvDate').value) { const d = new Date(); $('rcvDate').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    calc(); });
   $('mailBox').addEventListener('click', async e => {
     const b = e.target.closest('button.mcopy'); if (!b) return;
     const el = $(b.dataset.copy), ok = await copyText(el.value, el);
@@ -1055,7 +1090,7 @@ CRIA Accounts Team`;
     const cells = parseRow(text), got = [], miss = [];
     if (cells.length < 3) { showPaste(['That doesn’t look like a whole row. Select the row number in the Sheet, copy, and paste again.'], [], true); return; }
     // A new learner: clear the last one's discount so it isn't carried over by mistake.
-    $('disc').value = ''; $('validTo').value = ''; $('rcNow').value = ''; $('sdisc').value = ''; $('sdWhy').selectedIndex = 0; $('discWhy').selectedIndex = 0; $('supName').value = ''; setEmployee(''); syncPresets();
+    $('disc').value = ''; $('validTo').value = ''; $('rcNow').value = ''; $('rcvOk').checked = false; $('rcvAmt').value = ''; $('rcvDate').value = ''; $('sdisc').value = ''; $('sdWhy').selectedIndex = 0; $('discWhy').selectedIndex = 0; $('supName').value = ''; setEmployee(''); syncPresets();
     const used = new Set();
     // Skip the form's Timestamp cell so it isn't mistaken for anything else.
     const ts = cells.find(x => dateRe.test(x));
@@ -1109,8 +1144,9 @@ CRIA Accounts Team`;
     const shot = cells.find(v => /drive\.google\.com/i.test(v));
     const what = full ? 'Full Coursework Fee' : 'Registration Fee';
     let paidNote = null;
+    if (ts) { const d = ts.match(dateRe); if (d && d[3].length === 4) $('rcvDate').value = `${d[3]}-${d[2].padStart(2, '0')}-${d[1].padStart(2, '0')}`; else if (d && d[1].length === 4) $('rcvDate').value = `${d[1]}-${d[2].padStart(2, '0')}-${d[3].padStart(2, '0')}`; }
     if (pi !== undefined) {
-      const paid = regAmt(cells[pi]);
+      const paid = regAmt(cells[pi]); $('rcvAmt').value = String(paid);
       if (paid >= due0) paidNote = {cls: 'paid', head: `✓ ${what} Paid: ${m(paid)}`, text: full ? 'Full Payment at Registration: the whole coursework fee is paid. Check the screenshot matches.' : 'Check the screenshot matches before sending the plan.'};
       else if (paid < reg && !full) {
         $('rcNow').value = String(paid); $('regBox').open = true;
@@ -1176,6 +1212,8 @@ CRIA Accounts Team`;
       p.regC ? [true, `Registration fee: ${m(p.regC.now)} paid now, ${m(p.regC.bal)} balance in ${st ? calMonth(st, p.regC.month) : 'Month ' + p.regC.month}`]
         : [feeState ? feeState.cls === 'paid' : null, feeState ? feeState.head.replace(/^[✓⚠]\s*/, '') : 'Registration fee: check the payment in the Sheet'],
     ];
+    items.push(p.rcv ? [true, `Payment received: ${m(p.rcv.amt)}${p.rcv.date ? ' on ' + longDate(p.rcv.date) : ''} (shown on the PDF)`]
+      : [null, 'Once the screenshot matches, tick “Mark as received” (step 1)']);
     if (isEmp() && !p.pct) items.push([null, 'CRIA employee: enter the agreed coursework discount, if any (step 4)']);
     if (p.pct && !$('discWhy').value) items.push([false, 'Choose a reason for the coursework discount (step 4)']);
     if (p.sdPct && !$('sdWhy').value) items.push([false, 'Choose a reason for the supervision discount (step 4)']);
@@ -1213,7 +1251,7 @@ CRIA Accounts Team`;
   };
   // Clear for Next Learner: empties everything that belonged to the last learner.
   $('clearL').addEventListener('click', () => {
-    ['paste', 'lName', 'lEmail', 'lPhone', 'supName', 'disc', 'validTo', 'sMonth', 'sYear', 'rcNow', 'sdisc'].forEach(id => { $(id).value = ''; }); $('sdWhy').selectedIndex = 0; $('rcMonth').value = '1';
+    ['paste', 'lName', 'lEmail', 'lPhone', 'supName', 'disc', 'validTo', 'sMonth', 'sYear', 'rcNow', 'sdisc', 'rcvAmt', 'rcvDate'].forEach(id => { $(id).value = ''; }); $('rcvOk').checked = false; $('sdWhy').selectedIndex = 0; $('rcMonth').value = '1';
     $('pasteMsg').hidden = true; $('pasteMsg').innerHTML = ''; $('paste').classList.remove('pasted'); ['adminBox', 'supBox', 'regBox'].forEach(id => { $(id).open = false; }); showFee(null);
     $('discWhy').selectedIndex = 0; setEmployee(''); clearTicks(); startOk();
     $('mailBox').hidden = true; $('ok').hidden = true; $('err').textContent = '';
