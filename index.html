@@ -217,15 +217,17 @@ select.fromSheet{background-position:right 34px center!important;padding-right:6
 .was{display:block;font-size:13px;color:var(--mute);font-weight:600;text-decoration:line-through}
 button.dl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
 button.dl svg{width:18px;height:18px}
-.dlrow{display:flex;gap:12px}.dlrow[hidden]{display:none}.dlrow button.dl{flex:1}
+.dlrow{display:flex;gap:12px;flex-wrap:wrap}.dlrow[hidden]{display:none}.dlrow button.dl{flex:1;min-width:150px;white-space:nowrap}
 .mailbox{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:grid;gap:12px}
 .mailbox[hidden]{display:none}
+.regsteps{margin:0;padding-left:20px;font-size:14px;line-height:1.6}
+.regprev{width:100%;border-collapse:collapse;font-size:12.5px}.regprev th,.regprev td{border:1px solid var(--line);padding:5px 7px;text-align:left;white-space:nowrap}.regprev th{background:var(--bg)}.regprev td.n{text-align:right}.regprev tr.pd td{background:#e6f4ea}
 .mailok{margin:0;font-size:14px;font-weight:700;color:#2E9E5B}
 .mailbox .mrow{display:flex;gap:8px}
 .mailbox textarea,.mailbox input{font-weight:400}.mailbox textarea{font-size:14px;line-height:1.5}
 button.mcopy{width:auto;min-height:44px;padding:8px 16px;background:var(--purple);color:#fff;border:0;border-radius:8px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
 button.mcopy.wide{justify-self:start}
-@media print{.dlrow,.mailbox,#dlNote{display:none!important}}
+@media print{.dlrow,.mailbox,#dlNote,#regCopy{display:none!important}}
 /* Update notice (Accounts view): a newer version of the page is live. */
 .upd{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:14px 18px;background:#C62828;color:#fff;font-size:16px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:updPulse 1.6s ease-in-out infinite}
 .upd[hidden]{display:none}
@@ -524,6 +526,7 @@ button.mcopy.wide{justify-self:start}
     <div class="dlrow" id="dlRow">
     <button type="button" class="ghost dl" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download PDF</button>
     <button type="button" class="ghost dl" id="mailBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>Copy Email</button>
+    <button type="button" class="ghost dl" id="regBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>Copy for Register</button>
     </div>
     <p class="hint" id="dlNote" style="margin:8px 0 0;text-align:center">In the window that opens, choose “Save as PDF”.</p>
     <section class="mailbox" id="mailBox" hidden aria-label="Email to the learner">
@@ -533,6 +536,13 @@ button.mcopy.wide{justify-self:start}
       <label class="f">Message<textarea id="mailBody" rows="21"></textarea></label>
       <button type="button" class="mcopy wide" data-copy="mailBody">Copy Message</button>
       <p class="hint">In Gmail: New email → paste To, Subject and Message → attach the PDF → Send. You can edit the subject and message here before copying.</p>
+    </section>
+    <section class="mailbox" id="regCopy" hidden aria-label="Rows for the Fee Register">
+      <p class="mailok" id="regOk" role="status"></p>
+      <ol class="regsteps"><li>Open the <b>CRIA Fee Register</b> (Register tab).</li><li>Click the <b>first empty cell in column A</b> (Learner).</li><li>Press <b>Ctrl+V</b>. The colours and totals update by themselves.</li></ol>
+      <div class="scroll"><table class="regprev" id="regPrev"></table></div>
+      <button type="button" class="mcopy wide" id="regAgain">Copy Again</button>
+      <p class="hint">Made a mistake in this plan before? Delete the learner’s old rows in the Register first, then paste.</p>
     </section>
     </section>
     <p class="hint" id="goHint" style="margin:0"><b>What happens next:</b> Our accounts team will confirm your registration/advance payment, review, approve and email your payment plan as a PDF.</p>
@@ -1151,9 +1161,9 @@ CRIA Accounts Team`;
   document.addEventListener('change', e => { if (!e.target.closest('#mailBox')) $('mailBox').hidden = true; });
   document.addEventListener('click', e => { if (e.target.closest('#presets button')) $('mailBox').hidden = true; });
   $('disc').addEventListener('input', () => { $('mailBox').hidden = true; });
-  $('rcNow').addEventListener('input', () => { $('mailBox').hidden = true; calc(); });
+  $('rcNow').addEventListener('input', () => { $('mailBox').hidden = $('regCopy').hidden = true; calc(); });
   $('extM').addEventListener('change', () => { $('mailBox').hidden = true; calc(); });
-  ['rcvOk', 'rcvAmt', 'rcvDate', 'owMonth'].forEach(id => $(id).addEventListener(id === 'rcvOk' || id === 'owMonth' ? 'change' : 'input', () => { $('mailBox').hidden = true; calc(); }));
+  ['rcvOk', 'rcvAmt', 'rcvDate', 'owMonth'].forEach(id => $(id).addEventListener(id === 'rcvOk' || id === 'owMonth' ? 'change' : 'input', () => { $('mailBox').hidden = $('regCopy').hidden = true; calc(); }));
   // Ticking with no amount typed: fill in what is due at registration and today's date.
   $('rcvOk').addEventListener('change', () => { if (!$('rcvOk').checked) return;
     if (!$('rcvAmt').value) $('rcvAmt').value = String(plan.regC ? plan.regC.now : plan.due0);
@@ -1164,6 +1174,62 @@ CRIA Accounts Team`;
     const label = b.textContent; b.textContent = ok ? 'Copied ✓' : 'Press Ctrl+C';
     setTimeout(() => { b.textContent = label; }, 1500);
   });
+
+  // Copy for Register: one row per payment, ready to paste into the CRIA Fee Register (Register tab, column A).
+  // Columns: Learner, Phone, Course, Month, Pay By, Amount, Date Paid, UTR, Notes. Dates are YYYY-MM-DD and amounts plain numbers, so the Sheet reads them correctly.
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const tidy = x => String(x || '').replace(/[\t\r\n]+/g, ' ').trim();
+  function registerRows() {
+    const p = plan, st = startMonth(), nm = tidy($('lName').value), ph = tidy($('lPhone').value);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const notes = [];
+    if (p.pct) notes.push(`${p.pct}% off coursework (${p.why})`);
+    if (p.criaSup && p.sdPct) notes.push(p.sdPct === 100 ? `Free supervision (${p.sdWhy})` : `${p.sdPct}% off supervision (${p.sdWhy})`);
+    if (p.regC) notes.push(`Registration concession: ${m(p.regC.bal)} paid later (${p.regC.end ? 'by ' : ''}${calMonth(st, p.regC.month)})`);
+    if (p.rcv && p.rcv.owed) notes.push(`${m(p.rcv.owed.amt)} still owed from registration (${p.rcv.owed.end ? 'by ' : ''}${calMonth(st, p.rcv.owed.month)})`);
+    if (p.ext) notes.push(`Extended instalments: ${p.ext.months} months instead of ${p.ext.std} (CRIA employee)`);
+    if (!p.criaSup) notes.push('External supervisor (supervision not included)');
+    const rows = [];
+    p.months.forEach(r => {
+      const amt = r.t + r.s; if (!amt) return;
+      const first = r.i === 0;
+      const payBy = first ? (p.rcv && p.rcv.date ? p.rcv.date : today) : new Date(st.getFullYear(), st.getMonth() + r.i - 1, 10);
+      const paid = first && p.rcv && p.rcv.date ? iso(p.rcv.date) : '';
+      const note = first ? (notes.join(' · ') || 'No discounts') : tidy(r.mark.replace(/^ · /, ''));
+      rows.push([nm, ph, p.c.id, first ? (p.full ? 'Full Payment' : 'Registration') : calMonth(st, r.i), iso(payBy), String(amt), paid, '', note]);
+    });
+    return rows;
+  }
+  const showRegRows = rows => {
+    const head = ['Learner', 'Phone', 'Course', 'Month', 'Pay By', 'Amount', 'Date Paid', 'UTR', 'Notes'];
+    const fmt = (v, k) => k === 5 ? m(+v) : (k === 4 || k === 6) && v ? new Date(v + 'T00:00').toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}) : v;
+    $('regPrev').innerHTML = `<tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>` +
+      rows.map(r => `<tr${r[6] ? ' class="pd"' : ''}>${r.map((v, k) => `<td${k === 5 ? ' class="n"' : ''}>${esc(fmt(v, k))}</td>`).join('')}</tr>`).join('');
+  };
+  let regText = '';
+  const copyReg = async () => {
+    try { await navigator.clipboard.writeText(regText); return true; } catch (e) { return false; }
+  };
+  $('regBtn').addEventListener('click', async () => {
+    if (needUpd() || needStart() || needRcvDate()) return;
+    startOk();
+    if (!$('lName').value.trim()) { $('dlNote').classList.add('bad'); $('dlNote').textContent = 'Add the learner’s name first (step 2).'; $('lName').focus(); return; }
+    const rows = registerRows();
+    regText = rows.map(r => r.join('\t')).join('\n');
+    showRegRows(rows);
+    $('regCopy').hidden = false;
+    const ok = await copyReg();
+    $('regOk').textContent = ok ? `✓ ${rows.length} ${rows.length === 1 ? 'row' : 'rows'} copied for ${$('lName').value.trim()}. Now paste them into the Fee Register:` : 'Could not copy. Click Copy Again.';
+    $('regCopy').scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+  $('regAgain').addEventListener('click', async () => {
+    const ok = await copyReg(), b = $('regAgain'), label = 'Copy Again';
+    b.textContent = ok ? 'Copied ✓' : 'Could not copy'; setTimeout(() => { b.textContent = label; }, 1500);
+  });
+  // The rows go out of date when the plan changes, so close them.
+  document.addEventListener('change', e => { if (!e.target.closest('#regCopy')) $('regCopy').hidden = true; });
+  document.addEventListener('click', e => { if (e.target.closest('#presets button')) $('regCopy').hidden = true; });
+  $('disc').addEventListener('input', () => { $('regCopy').hidden = true; });
 
   $('expand').addEventListener('click', () => {
     expanded = !expanded;
@@ -1348,7 +1414,7 @@ CRIA Accounts Team`;
     if (p.pct && !$('discWhy').value) items.push([false, 'Choose a reason for the coursework discount (step 4)']);
     if (p.sdPct && !$('sdWhy').value) items.push([false, 'Choose a reason for the supervision discount (step 4)']);
     $('todo').innerHTML = items.map(([ok, t]) => `<li class="${ok === true ? 'y' : ok === false ? 'n' : 'q'}">${esc(t)}</li>`).join('') +
-      '<li class="next">Then: <b>Download PDF</b> → <b>Copy Email</b> → send from Gmail, replying in the learner’s email thread.</li>';
+      '<li class="next">Then: <b>Download PDF</b> → <b>Copy Email</b> → send from Gmail, replying in the learner’s email thread → <b>Copy for Register</b> and paste it into the Fee Register.</li>';
   }
   // Two ways to add the learner: paste their Sheet row, or type the details (e.g. a CRIA employee with no request).
   // CRIA supervision is free for CRIA employees (all courses): filled in for Accounts, who can still change it.
@@ -1384,7 +1450,7 @@ CRIA Accounts Team`;
     ['paste', 'lName', 'lEmail', 'lPhone', 'supName', 'disc', 'validTo', 'sMonth', 'sYear', 'rcNow', 'sdisc', 'rcvAmt', 'rcvDate', 'extM'].forEach(id => { $(id).value = ''; }); $('rcvOk').checked = false; formDate = ''; lastRow = ''; $('owMonth').value = '1'; $('sdWhy').selectedIndex = 0; $('rcMonth').value = '1';
     $('pasteMsg').hidden = true; $('pasteMsg').innerHTML = ''; $('paste').classList.remove('pasted'); ['adminBox', 'supBox', 'extBox', 'regBox'].forEach(id => { $(id).open = false; }); showFee(null);
     $('discWhy').selectedIndex = 0; setEmployee(''); clearTicks(); startOk();
-    $('mailBox').hidden = true; $('ok').hidden = true; $('err').textContent = '';
+    $('mailBox').hidden = true; $('regCopy').hidden = true; $('ok').hidden = true; $('err').textContent = '';
     $('course').selectedIndex = 0; $('sup').selectedIndex = 0; $('pay').value = 'monthly'; $('dur').selectedIndex = 0;
     if (expanded) $('expand').click();
     onCourse(); $('supStart').selectedIndex = 0; calc(); syncPresets();
@@ -1433,7 +1499,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-17-6';
+  const BUILD = '2026-12-17-7';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
