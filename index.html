@@ -1085,32 +1085,35 @@ button.mcopy.wide{justify-self:start}
   function buildEmail() {
     const p = plan, st = startMonth(), nm = $('lName').value.trim(), first = nm.split(/\s+/)[0] || 'there';
     const due = p.months.filter(r => r.t + r.s), last = due.at(-1);
-    const sup = (p.criaSup ? (p.dur ? `CRIA Supervision, ${p.dur} months` : 'CRIA Supervision') : 'External approved supervisor (not included in these fees)') +
-      (p.sdPct === 100 ? ` (free, ${p.sdWhy})` : p.sdPct ? ` (includes a ${p.sdPct}% ${p.sdWhy} discount)` : '');
+    const short = d => d.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
+    const sup = (p.criaSup ? (p.dur ? `CRIA Supervision, ${p.dur} months` : 'CRIA Supervision') : 'External supervisor (not included)') +
+      (p.sdPct === 100 ? ' (free)' : p.sdPct ? ` (${p.sdPct}% off)` : '');
+    const done = !!p.rcv && p.rcv.amt >= p.total;
     const lines = [
-      `Payment plan: ${p.pay.title}`,
-      `Supervision: ${sup}`,
-      `${p.criaSup ? 'Total course fees' : 'Total coursework fee'}: ${m(p.total)}` + (p.pct ? ` (includes a ${p.pct}% ${p.why} discount on the coursework fee)` : ''),
-      (p.rcv ? `${p.rcv.owed ? 'First payment' : p.full ? 'Full coursework fee' : p.regC ? 'First part of the registration fee' : 'Registration fee'}: ${m(p.rcv.amt)} received${p.rcv.date ? ` on ${longDate(p.rcv.date)}` : ''}, thank you. ${p.total > p.rcv.amt ? `Balance to pay: ${m(p.total - p.rcv.amt)}` : 'Nothing more to pay'}` : `First payment: ${m(due[0].t + due[0].s)}, due at enrolment`) + (p.regC ? ` (the remaining ${m(p.regC.bal)} of the registration fee is due ${p.regC.inTxt})` : ''),
-      due.length > 2 ? `Payments run from ${calMonth(st, due[1].i, true)} to ${calMonth(st, last.i, true)} (${due.length} payments in total)` : due.length === 2 ? `Second and final payment: ${m(last.t + last.s)} in ${calMonth(st, last.i, true)}` : 'This is a single payment'
+      `Plan: ${p.pay.title} · ${sup}`,
+      `Total: ${m(p.total)}` + (p.pct ? ` (incl. ${p.pct}% ${p.why} discount)` : ''),
+      p.rcv ? (p.total > p.rcv.amt ? `Balance to pay: ${m(p.total - p.rcv.amt)}` : 'Balance to pay: nil, paid in full')
+        : `First payment: ${m(due[0].t + due[0].s)}, due now`,
+      ...(p.regC ? [`Registration fee balance: ${m(p.regC.bal)}, due ${p.regC.inTxt}`] : []),
+      due.length > 2 ? `Payments: ${calMonth(st, due[1].i, true)} – ${calMonth(st, last.i, true)} (${due.length} in total), by the 10th of each month`
+        : due.length === 2 ? `Final payment: ${m(last.t + last.s)} by 10 ${calMonth(st, last.i, true)}` : done ? '' : 'Payments: one payment only',
+      ...(p.ext ? [`Extended period: ${p.ext.months} months (CRIA employee). All dues must be cleared before leaving CRIA`] : []),
+      ...(validTo() ? [`Offer valid until ${validTo()}`] : [])
     ];
-    if (p.ext) lines.push(`Extended instalment period: ${p.ext.months} months, agreed as a CRIA employee. All remaining dues must be cleared before leaving CRIA`);
-    if (validTo()) lines.push(`This offer is valid until ${validTo()}`);
+    const what = p.regC ? `${m(p.rcv?.amt || 0)} towards your registration fee` : p.rcv && p.rcv.amt >= p.due0 ? `your ${p.full ? 'full coursework fee' : 'registration fee'} of ${p.rcv ? m(p.rcv.amt) : ''}` : `your payment of ${p.rcv ? m(p.rcv.amt) : ''}`;
+    const rcvd = p.rcv ? `\n\nWe've received ${what}${p.rcv.date ? ` (${short(p.rcv.date)})` : ''}. Thank you!` +
+      (p.rcv.owed ? ` ${m(p.rcv.owed.amt)} is still due, ${p.rcv.owed.end ? `by the end of the ${p.ext ? 'extended period' : 'course'} (${calMonth(st, p.rcv.owed.month, true)})` : `added to your ${calMonth(st, p.rcv.owed.month, true)} payment`}.` : '') : '';
     const subject = `Your Approved CRIA Payment Plan – ${nm ? `${nm} (${p.c.id})` : p.c.id}`;
     const body = `Dear ${first},
 
-Thank you for your payment plan request. We're happy to confirm your approved payment plan for ${p.c.id}. The full plan is attached as a PDF.${p.rcv ? `
+Your payment plan for ${p.c.id} is approved and attached as a PDF. Page 2 is a calendar you can print and tick off.${rcvd}
 
-We have received ${p.regC ? `${m(p.rcv.amt)} towards your registration fee` : `your ${p.rcv.amt >= p.due0 ? (p.full ? 'full coursework fee' : 'registration fee') : 'payment'} of ${m(p.rcv.amt)}`}${p.rcv.date ? ` on ${longDate(p.rcv.date)}` : ''}. Thank you!${p.rcv.owed ? ` The ${m(p.rcv.owed.amt)} still owed (${m(p.due0)} was due) ${p.rcv.owed.end ? `is due by the end of the course (${calMonth(st, p.rcv.owed.month, true)}). You can pay it any time before then.` : `has been added to your payment for ${calMonth(st, p.rcv.owed.month, true)}.`}` : ''}` : ''}
+At a glance:
+${lines.filter(Boolean).map(l => '• ' + l).join('\n')}
 
-Your plan at a glance:
-${lines.map(l => '• ' + l).join('\n')}
+${done ? 'You have nothing more to pay.' : 'To pay, follow How to Pay in the PDF (CRIA\'s official account only), then reply to this email with your receipt.'}
 
-Page 2 of the PDF is a Monthly Payment Calendar. You can print it and tick off each payment as you make it.
-${due.length > 1 ? '\nPlease pay the instalment by the 10th of each month.\n' : ''}
-To pay, please follow the How to Pay steps in the PDF, and pay only into CRIA's official account. After each payment, reply to this email with your receipt or a screenshot, so your plan and payments stay together in one thread.
-
-If you have any questions, or if anything doesn't look right, just reply to this email.
+Questions? Just reply to this email.
 
 Warm regards,
 CRIA Accounts Team`;
@@ -1417,7 +1420,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-17-4';
+  const BUILD = '2026-12-17-5';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
