@@ -768,7 +768,7 @@ button.mcopy.wide{justify-self:start}
     const reg = Math.min(c.registration, fee);
 
     // Amounts per period: index 0 = registration, 1..N = month N of the course.
-    const th = [], sv = [];
+    const th = [], sv = [], rb = []; // rb: the part of each month that is a spread registration balance (shown in its own column)
     const add = (arr, i, a) => { arr[i] = (arr[i] || 0) + a; };
     const pts = [];
     const marks = []; // milestone text shown under a month, e.g. 'Semester 1 theory balance cleared'
@@ -779,7 +779,7 @@ button.mcopy.wide{justify-self:start}
       // Equal shares; the leftover rupees go to the months with the smallest totals, so no month stands out.
       const base = Math.floor(amt / ms.length), tot = i => (th[i] || 0) + (sv[i] || 0);
       const extra = new Set([...ms].sort((a, b) => tot(a) - tot(b) || a - b).slice(0, amt - base * ms.length));
-      ms.forEach(i => add(onto, i, base + (extra.has(i) ? 1 : 0)));
+      ms.forEach(i => { const a = base + (extra.has(i) ? 1 : 0); add(onto, i, a); add(rb, i, a); });
       const each = extra.size ? `about ${m(base + 1)}` : m(base);
       const n = ms.length, pay = n === 1 ? 'payment' : `${n} coursework payments`;
       return {spread: true, end: false, month: ms[ms.length - 1], n, each,
@@ -910,13 +910,13 @@ button.mcopy.wide{justify-self:start}
     }
     const last = Math.max(th.length, sv.length) - 1;
     const rows = [], months = [];
-    for (let i = 0; i <= Math.max(last, c.theoryMonths); i++) months.push({i, t: th[i] || 0, s: sv[i] || 0, mark: marks[i] || ''});
+    for (let i = 0; i <= Math.max(last, c.theoryMonths); i++) months.push({i, t: th[i] || 0, s: sv[i] || 0, rb: rb[i] || 0, mark: marks[i] || ''});
     for (let i = 0; i <= Math.max(last, c.theoryMonths); i++) {
-      const t = th[i] || 0, s = sv[i] || 0;
+      const t = th[i] || 0, s = sv[i] || 0, b = rb[i] || 0;
       const prev = rows[rows.length - 1];
       // Group consecutive months with the same amounts, e.g. "Months 1–2".
-      if (!expanded && i > 1 && prev.t === t && prev.s === s && !marks[i] && !prev.mark) { prev.to = i; prev.label = `Months ${prev.from}–${i}`; continue; }
-      rows.push({i, from: i, to: i, t, s, mark: marks[i] || '', label: i === 0 ? 'Registration Fee' : `Month ${i}`});
+      if (!expanded && i > 1 && prev.t === t && prev.s === s && prev.rb === b && !marks[i] && !prev.mark) { prev.to = i; prev.label = `Months ${prev.from}–${i}`; continue; }
+      rows.push({i, from: i, to: i, t, s, rb: b, mark: marks[i] || '', label: i === 0 ? 'Registration Fee' : `Month ${i}`});
     }
     // Only offer the button when some months are grouped.
     $('expand').hidden = !expanded && !rows.some(r => r.to > r.from);
@@ -937,8 +937,11 @@ button.mcopy.wide{justify-self:start}
     const noDate = !!rcv && !rcv.date;
     $('rcvDate').classList.toggle('needStart', noDate); $('rcvHint').classList.toggle('bad', noDate);
     $('rcvHint').textContent = (noDate ? 'Enter the date the money reached CRIA’s bank account.' : 'The date the money reached CRIA’s bank account.') + (formDate ? ` Form submitted ${formDate}.` : '');
+    // A spread registration balance gets its own column, so the learner sees what each month includes.
+    const hasRb = rb.some(x => x > 0);
+    $('sched').tHead.innerHTML = `<tr><th>Period</th><th class="n">Theory</th>${hasRb ? '<th class="n">Registration Balance</th>' : ''}<th class="n">Supervision</th><th class="n">Total</th></tr>`;
     $('sched').tBodies[0].innerHTML = rows.map(r =>
-      `<tr${r.mark ? ' class="mk"' : ''}><td>${shown(r)}${r.i === 0 && rcv ? `<span class="ptag">${rcv.amt >= r.t + r.s ? '✓ Paid' : `✓ ${m(rcv.amt)} Paid`}</span>` : ''}${r.mark ? `<small>${esc(r.mark)}</small>` : ''}</td><td class="n${r.t ? '' : ' z'}">${cell(r.t)}</td><td class="n${r.s ? '' : ' z'}">${supCell(r)}</td><td class="n">${m(r.t + r.s)}</td></tr>`).join('');
+      `<tr${r.mark ? ' class="mk"' : ''}><td>${shown(r)}${r.i === 0 && rcv ? `<span class="ptag">${rcv.amt >= r.t + r.s ? '✓ Paid' : `✓ ${m(rcv.amt)} Paid`}</span>` : ''}${r.mark ? `<small>${esc(r.mark)}</small>` : ''}</td><td class="n${r.t - r.rb ? '' : ' z'}">${cell(r.t - r.rb)}</td>${hasRb ? `<td class="n${r.rb ? '' : ' z'}">${r.rb ? m(r.rb) : '—'}</td>` : ''}<td class="n${r.s ? '' : ' z'}">${supCell(r)}</td><td class="n">${m(r.t + r.s)}</td></tr>`).join('');
 
     $('total').textContent = m(total);
     const appr = isAdmin();
@@ -965,7 +968,7 @@ button.mcopy.wide{justify-self:start}
     tl += `<div class="scale"><span>Enrolment</span><span>Month ${span}</span></div>`;
     $('tl').innerHTML = tl;
 
-    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, months, supTotal, supOrig: c.sup.fee, sdPct, sdWhy: $('sdWhy').value || 'Approved', regC, rcv, ext: extM ? {months: extM, std: c.theoryMonths} : null, pct: pct0, fee, discAmt, why: $('discWhy').value || 'Approved'};
+    plan = {c, pay, criaSup, dur, supStartLabel, start, total, rows, months, supTotal, supOrig: c.sup.fee, sdPct, sdWhy: $('sdWhy').value || 'Approved', regC, rcv, rbTot: rb.reduce((a, x) => a + (x || 0), 0), ext: extM ? {months: extM, std: c.theoryMonths} : null, pct: pct0, fee, discAmt, why: $('discWhy').value || 'Approved'};
     // What the learner pays to register: the registration fee, or the whole coursework fee on Full Payment.
     plan.due0 = months[0] ? due0 : c.registration;
     plan.full = $('pay').value === 'full';
@@ -1071,9 +1074,9 @@ button.mcopy.wide{justify-self:start}
     $('cal').innerHTML = `<h2>Monthly Payment Calendar <span class="selfck">(Self-Check)</span></h2>
       <p class="calnote"><b>Please pay the instalment by the 10th of each month.</b> You can print this page and keep it for your reference and as a payment tracker. Tick each payment as you make it and note the date.</p>
       <p class="calsub">${esc([adm ? nm : '', p.c.id, p.pay.title].filter(Boolean).join(' · '))}</p>
-      <table><thead><tr><th class="tick">Paid</th><th>Month</th><th class="n">Theory</th>${p.criaSup ? '<th class="n">Supervision</th>' : ''}<th class="n">Amount Due</th><th class="dp">Date Paid</th></tr></thead><tbody>` +
-      due.map(r => { const pd = r.i === 0 && p.rcv, all = pd && p.rcv.amt >= r.t + r.s; return `<tr${r.mark ? ' class="mk"' : ''}><td class="tick"><span class="box${all ? ' on' : ''}">${all ? '✓' : ''}</span></td><td>${when(r)}${r.mark ? `<small class="mark">${esc(r.mark)}</small>` : ''}</td><td class="n">${r.t ? m(r.t) : '—'}</td>${p.criaSup ? `<td class="n">${r.s ? m(r.s) : '—'}</td>` : ''}<td class="n"><b>${m(r.t + r.s)}</b></td><td class="dp${pd ? ' on' : ''}">${pd ? (all ? '' : `${m(p.rcv.amt)} paid · `) + (p.rcv.date ? esc(p.rcv.date.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'})) : 'Received') : ''}</td></tr>`; }).join('') +
-      `</tbody><tfoot><tr><td></td><td><b>Total</b></td><td class="n">${m(p.fee)}</td>${p.criaSup ? `<td class="n">${m(p.supTotal)}</td>` : ''}<td class="n"><b>${m(p.total)}</b></td><td></td></tr></tfoot></table>
+      <table><thead><tr><th class="tick">Paid</th><th>Month</th><th class="n">Theory</th>${p.rbTot ? '<th class="n">Registration Balance</th>' : ''}${p.criaSup ? '<th class="n">Supervision</th>' : ''}<th class="n">Amount Due</th><th class="dp">Date Paid</th></tr></thead><tbody>` +
+      due.map(r => { const pd = r.i === 0 && p.rcv, all = pd && p.rcv.amt >= r.t + r.s; return `<tr${r.mark ? ' class="mk"' : ''}><td class="tick"><span class="box${all ? ' on' : ''}">${all ? '✓' : ''}</span></td><td>${when(r)}${r.mark ? `<small class="mark">${esc(r.mark)}</small>` : ''}</td><td class="n">${r.t - r.rb ? m(r.t - r.rb) : '—'}</td>${p.rbTot ? `<td class="n">${r.rb ? m(r.rb) : '—'}</td>` : ''}${p.criaSup ? `<td class="n">${r.s ? m(r.s) : '—'}</td>` : ''}<td class="n"><b>${m(r.t + r.s)}</b></td><td class="dp${pd ? ' on' : ''}">${pd ? (all ? '' : `${m(p.rcv.amt)} paid · `) + (p.rcv.date ? esc(p.rcv.date.toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'})) : 'Received') : ''}</td></tr>`; }).join('') +
+      `</tbody><tfoot><tr><td></td><td><b>Total</b></td><td class="n">${m(p.fee - p.rbTot)}</td>${p.rbTot ? `<td class="n">${m(p.rbTot)}</td>` : ''}${p.criaSup ? `<td class="n">${m(p.supTotal)}</td>` : ''}<td class="n"><b>${m(p.total)}</b></td><td></td></tr></tfoot></table>
       <p class="calsub">${due.length} payments in total, including the registration fee.</p>`;
     if (oldTitle === null) { wasOpen = excl.open; oldTitle = document.title; }
     excl.open = true;
@@ -1527,7 +1530,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-19-1';
+  const BUILD = '2026-12-19-2';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
