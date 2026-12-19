@@ -478,7 +478,7 @@ button.mcopy.wide{justify-self:start}
 
     <details class="adj" id="regBox">
       <summary><span>Registration Fee Concession</span><em id="adjReg">None</em></summary>
-      <p class="hint" style="margin:0">Only when Accounts has agreed the learner pays the registration fee in two parts. The total stays the same: the balance moves to a later month.</p>
+      <p class="hint" style="margin:0">Only when Accounts has agreed the learner pays the registration fee in two parts. The total stays the same: the balance moves to a later month, or is spread equally over the coursework payments.</p>
       <div class="fields">
         <label class="f">Paid at Enrolment<span class="pctwrap rs"><span>₹</span><input id="rcNow" type="number" inputmode="numeric" min="0" step="500" placeholder="Full amount"></span><span class="hint" id="rcHint">Leave blank if the full registration fee is paid</span></label>
         <label class="f">Balance Due In<select id="rcMonth"></select></label>
@@ -718,8 +718,9 @@ button.mcopy.wide{justify-self:start}
     const keep = sel.value || '1';
     const L = c.payMonths || c.theoryMonths;
     sel.innerHTML = Array.from({length: L}, (_, k) => k + 1).map(i => `<option value="${i}">${st ? `${calMonth(st, i, true)} (Month ${i})` : `Month ${i}`}</option>`).join('') +
-      `<option value="end">By End of ${L > c.theoryMonths ? 'Extended Period' : 'Course'}${st ? ` (${calMonth(st, L, true)})` : ''}</option>`;
-    sel.value = keep === 'end' ? 'end' : String(Math.min(+keep || 1, L));
+      `<option value="end">By End of ${L > c.theoryMonths ? 'Extended Period' : 'Course'}${st ? ` (${calMonth(st, L, true)})` : ''}</option>` +
+      `<option value="spread">Spread Equally</option>`;
+    sel.value = keep === 'end' || keep === 'spread' ? keep : String(Math.min(+keep || 1, L));
   };
   const longDate = d => d.toLocaleDateString('en-IN', {day: 'numeric', month: 'long', year: 'numeric'});
   const validTo = () => { const v = $('validTo').value; if (!isAdmin() || !v) return ''; const [y, mo, d] = v.split('-').map(Number); return longDate(new Date(y, mo - 1, d)); };
@@ -771,6 +772,19 @@ button.mcopy.wide{justify-self:start}
     const add = (arr, i, a) => { arr[i] = (arr[i] || 0) + a; };
     const pts = [];
     const marks = []; // milestone text shown under a month, e.g. 'Semester 1 theory balance cleared'
+    // Spread an amount equally over the months that already have a coursework payment (all months on a monthly plan).
+    const spreadOver = (amt, onto) => {
+      let ms = []; for (let i = 1; i <= (c.payMonths || c.theoryMonths); i++) if (th[i] > 0) ms.push(i);
+      if (!ms.length) ms = [c.payMonths || c.theoryMonths];
+      // Equal shares; the leftover rupees go to the months with the smallest totals, so no month stands out.
+      const base = Math.floor(amt / ms.length), tot = i => (th[i] || 0) + (sv[i] || 0);
+      const extra = new Set([...ms].sort((a, b) => tot(a) - tot(b) || a - b).slice(0, amt - base * ms.length));
+      ms.forEach(i => add(onto, i, base + (extra.has(i) ? 1 : 0)));
+      const each = extra.size ? `about ${m(base + 1)}` : m(base);
+      const n = ms.length, pay = n === 1 ? 'payment' : `${n} coursework payments`;
+      return {spread: true, end: false, month: ms[ms.length - 1], n, each,
+        inTxt: n === 1 ? `in your coursework payment` : `spread over your ${pay} (${each} each)`, dueTxt: n === 1 ? 'added to your coursework payment' : `spread over your ${pay} (${each} each)`};
+    };
 
     // Extended instalments (Accounts, CRIA employees): the coursework payments are spread over more months.
     {
@@ -824,17 +838,24 @@ button.mcopy.wide{justify-self:start}
       monthOpts($('rcMonth'), c, stR);
       const raw = $('rcNow').value.trim(), now = Math.round(+raw);
       if (adm && raw !== '' && now >= 0 && now < reg) {
-        const at = dueAt($('rcMonth').value, c, stR), mo = at.month, bal = reg - now;
-        add(th, 0, -bal); add(th, mo, bal);
-        marks[mo] = (marks[mo] ? marks[mo] + ' · ' : '') + 'Includes Registration Fee Balance' + at.mark;
-        regC = {now, bal, month: mo, end: at.end, inTxt: at.inTxt};
+        const bal = reg - now;
+        add(th, 0, -bal);
+        if ($('rcMonth').value === 'spread') {
+          const sp = spreadOver(bal, th);
+          regC = {now, bal, month: sp.month, end: false, spread: true, inTxt: sp.inTxt};
+        } else {
+          const at = dueAt($('rcMonth').value, c, stR), mo = at.month;
+          add(th, mo, bal);
+          marks[mo] = (marks[mo] ? marks[mo] + ' · ' : '') + 'Includes Registration Fee Balance' + at.mark;
+          regC = {now, bal, month: mo, end: at.end, inTxt: at.inTxt};
+        }
         const ri = pts.findIndex(x => x[0] === 'Registration Fee');
-        const line = `${m(now)} at enrolment · balance ${m(bal)} ${at.end ? at.inTxt : `in month ${mo}${stR ? ` (${calMonth(stR, mo)})` : ''}`} · included in theory`;
+        const line = `${m(now)} at enrolment · balance ${m(bal)} ${regC.end || regC.spread ? regC.inTxt : `in month ${regC.month}${stR ? ` (${calMonth(stR, regC.month)})` : ''}`} · included in theory`;
         if (ri >= 0) pts[ri] = ['Registration Fee', line]; else pts.push(['Registration Fee', line]);
       }
       $('rcHint').textContent = adm && raw !== '' && !(now >= 0 && now < reg)
         ? `Enter less than the registration fee (${m(reg)}), or leave blank`
-        : regC ? `Balance: ${m(regC.bal)}, ${regC.end ? 'due by the end of the course' : `added to month ${regC.month}`}` : 'Leave blank if the full registration fee is paid';
+        : regC ? `Balance: ${m(regC.bal)}, ${regC.spread ? regC.inTxt : regC.end ? 'due by the end of the course' : `added to month ${regC.month}`}` : 'Leave blank if the full registration fee is paid';
       $('rcHint').classList.toggle('bad', adm && raw !== '' && !regC);
     }
 
@@ -873,12 +894,19 @@ button.mcopy.wide{justify-self:start}
       const stO = startMonth();
       monthOpts($('owMonth'), c, stO);
       if (rcv && rcv.amt < due0) {
-        const at = dueAt($('owMonth').value, c, stO), short = due0 - rcv.amt, mo = at.month, fromT = Math.min(short, th[0] || 0);
-        add(th, 0, -fromT); add(th, mo, fromT); add(sv, 0, -(short - fromT)); add(sv, mo, short - fromT);
-        marks[mo] = (marks[mo] ? marks[mo] + ' · ' : '') + `Includes ${m(short)} Still Owed From Registration` + at.mark;
-        rcv.owed = {amt: short, month: mo, end: at.end, inTxt: at.inTxt, dueTxt: at.dueTxt};
+        const short = due0 - rcv.amt, fromT = Math.min(short, th[0] || 0);
+        add(th, 0, -fromT); add(sv, 0, -(short - fromT));
+        if ($('owMonth').value === 'spread') {
+          const sp = spreadOver(short, th);
+          rcv.owed = {amt: short, month: sp.month, end: false, spread: true, inTxt: sp.inTxt, dueTxt: sp.dueTxt};
+        } else {
+          const at = dueAt($('owMonth').value, c, stO), mo = at.month;
+          add(th, mo, fromT); add(sv, mo, short - fromT);
+          marks[mo] = (marks[mo] ? marks[mo] + ' · ' : '') + `Includes ${m(short)} Still Owed From Registration` + at.mark;
+          rcv.owed = {amt: short, month: mo, end: at.end, inTxt: at.inTxt, dueTxt: at.dueTxt};
+        }
       }
-      $('owWrap').hidden = !rcv || !rcv.owed; $('owAmt').textContent = rcv && rcv.owed ? `${m(rcv.owed.amt)} still owed. ${rcv.owed.end ? 'The PDF says it is due by the end of the course (shown in the last month).' : 'It is added to this month in the PDF.'}` : '';
+      $('owWrap').hidden = !rcv || !rcv.owed; $('owAmt').textContent = rcv && rcv.owed ? `${m(rcv.owed.amt)} still owed. ${rcv.owed.spread ? `The PDF shows it ${rcv.owed.dueTxt}.` : rcv.owed.end ? 'The PDF says it is due by the end of the course (shown in the last month).' : 'It is added to this month in the PDF.'}` : '';
     }
     const last = Math.max(th.length, sv.length) - 1;
     const rows = [], months = [];
@@ -1104,7 +1132,7 @@ button.mcopy.wide{justify-self:start}
       `Total: ${m(p.total)}` + (p.pct ? ` (incl. ${p.pct}% ${p.why} discount)` : ''),
       ...(p.rcv ? [] : [`First payment: ${m(due[0].t + due[0].s)}, due now`]),
       p.rcv ? (p.total > p.rcv.amt ? `Balance to pay: ${m(p.total - p.rcv.amt)}` : 'Balance to pay: nil, paid in full') : `Balance to pay: ${m(p.total)}`,
-      ...(p.regC ? [`Registration fee balance: ${m(p.regC.bal)}, due ${p.regC.inTxt}`] : []),
+      ...(p.regC ? [`Registration fee balance: ${m(p.regC.bal)}, ${p.regC.spread ? '' : 'due '}${p.regC.inTxt}`] : []),
       due.length > 2 ? `Payments: ${calMonth(st, due[1].i, true)} – ${calMonth(st, last.i, true)} (${due.length} in total), by the 10th of each month`
         : due.length === 2 ? `Final payment: ${m(last.t + last.s)} by 10 ${calMonth(st, last.i, true)}` : done ? '' : 'Payments: one payment only',
       ...(p.ext ? [`Extended period: ${p.ext.months} months (CRIA employee). All dues must be cleared before leaving CRIA`] : []),
@@ -1112,7 +1140,7 @@ button.mcopy.wide{justify-self:start}
     ];
     const what = p.regC ? `${m(p.rcv?.amt || 0)} towards your registration fee` : p.rcv && p.rcv.amt >= p.due0 ? `your ${p.full ? 'full coursework fee' : 'registration fee'} of ${p.rcv ? m(p.rcv.amt) : ''}` : `your payment of ${p.rcv ? m(p.rcv.amt) : ''}`;
     const rcvd = p.rcv ? `\n\nWe've received ${what}${p.rcv.date ? ` (${short(p.rcv.date)})` : ''}. Thank you!` +
-      (p.rcv.owed ? ` ${m(p.rcv.owed.amt)} is still due, ${p.rcv.owed.end ? `by the end of the ${p.ext ? 'extended period' : 'course'} (${calMonth(st, p.rcv.owed.month, true)})` : `added to your ${calMonth(st, p.rcv.owed.month, true)} payment`}.` : '') : '';
+      (p.rcv.owed ? ` ${m(p.rcv.owed.amt)} is still due, ${p.rcv.owed.spread ? p.rcv.owed.dueTxt : p.rcv.owed.end ? `by the end of the ${p.ext ? 'extended period' : 'course'} (${calMonth(st, p.rcv.owed.month, true)})` : `added to your ${calMonth(st, p.rcv.owed.month, true)} payment`}.` : '') : '';
     const subject = `Your Approved CRIA Payment Plan – ${nm ? `${nm} (${p.c.id})` : p.c.id}`;
     const body = `Dear ${first},
 
@@ -1185,8 +1213,8 @@ CRIA Accounts Team`;
     const notes = [];
     if (p.pct) notes.push(`${p.pct}% off coursework (${p.why})`);
     if (p.criaSup && p.sdPct) notes.push(p.sdPct === 100 ? `Free supervision (${p.sdWhy})` : `${p.sdPct}% off supervision (${p.sdWhy})`);
-    if (p.regC) notes.push(`Registration concession: ${m(p.regC.bal)} paid later (${p.regC.end ? 'by ' : ''}${calMonth(st, p.regC.month)})`);
-    if (p.rcv && p.rcv.owed) notes.push(`${m(p.rcv.owed.amt)} still owed from registration (${p.rcv.owed.end ? 'by ' : ''}${calMonth(st, p.rcv.owed.month)})`);
+    if (p.regC) notes.push(p.regC.spread ? `Registration concession: ${m(p.regC.bal)} ${p.regC.inTxt.replace('your ', '')}` : `Registration concession: ${m(p.regC.bal)} paid later (${p.regC.end ? 'by ' : ''}${calMonth(st, p.regC.month)})`);
+    if (p.rcv && p.rcv.owed) notes.push(p.rcv.owed.spread ? `${m(p.rcv.owed.amt)} still owed from registration, ${p.rcv.owed.dueTxt.replace('your ', '')}` : `${m(p.rcv.owed.amt)} still owed from registration (${p.rcv.owed.end ? 'by ' : ''}${calMonth(st, p.rcv.owed.month)})`);
     if (p.ext) notes.push(`Extended instalments: ${p.ext.months} months instead of ${p.ext.std} (CRIA employee)`);
     if (!p.criaSup) notes.push('External supervisor (supervision not included)');
     const rows = [];
@@ -1370,7 +1398,7 @@ CRIA Accounts Team`;
     const what = p.full ? 'Full Coursework Fee' : 'Registration Fee', reg = p.c.registration, paid = f.paid, due0 = p.due0;
     const disc = p.pct && p.full ? `${p.pct}% ${p.why} discount` : '';
     if (paid === null) return {cls: 'part', head: `⚠ ${what}: Amount Not Found in the Row`, text: 'Check the payment screenshot before sending the plan.'};
-    if (p.regC && paid === p.regC.now) return {cls: 'part', head: `⚠ Registration Fee Part Paid: ${m(paid)} of ${m(reg)}`, text: `The ${m(p.regC.bal)} balance is set up in step 4 (Registration Fee Concession). Choose the month it is due.`};
+    if (p.regC && paid === p.regC.now) return {cls: 'part', head: `⚠ Registration Fee Part Paid: ${m(paid)} of ${m(reg)}`, text: `The ${m(p.regC.bal)} balance is set up in step 4 (Registration Fee Concession). Choose the month it is due, or spread it over the coursework payments.`};
     if (paid === due0) return {cls: 'paid', head: `✓ ${what} Paid: ${m(paid)}`, text: (disc ? `Matches the amount due after the ${disc}. ` : p.full ? 'Full Payment at Registration: the whole coursework fee is paid. ' : '') + 'Check the screenshot matches before sending the plan.'};
     if (paid > due0) return {cls: 'part', head: `⚠ Paid ${m(paid)}: ${m(paid - due0)} More Than the ${m(due0)} Due`, text: 'Check the screenshot. If a discount was agreed, check it in step 4.'};
     return {cls: 'part', head: `⚠ Paid ${m(paid)} of ${m(due0)} Due: ${m(due0 - paid)} Short`, text: p.full
@@ -1390,7 +1418,7 @@ CRIA Accounts Team`;
     const st = startMonth(), fn = renderFee(p);
     $('adjDisc').textContent = p.pct ? `${p.pct}% · ${$('discWhy').value || 'choose a reason'}` : 'None';
     $('adjSup').textContent = !p.criaSup ? 'Not needed (external supervisor)' : p.sdPct ? `${p.sdPct === 100 ? 'Free' : p.sdPct + '% off'} · ${$('sdWhy').value || 'choose a reason'}` : 'None';
-    $('adjReg').textContent = p.regC ? `${m(p.regC.now)} now · ${m(p.regC.bal)} ${p.regC.end ? p.regC.inTxt : `in ${st ? calMonth(st, p.regC.month) : 'Month ' + p.regC.month}`}` : 'None (paid in full)';
+    $('adjReg').textContent = p.regC ? `${m(p.regC.now)} now · ${m(p.regC.bal)} ${p.regC.end || p.regC.spread ? p.regC.inTxt : `in ${st ? calMonth(st, p.regC.month) : 'Month ' + p.regC.month}`}` : 'None (paid in full)';
     if (p.pct) $('adminBox').open = true;
     if (p.sdPct) $('supBox').open = true;
     if (p.regC) $('regBox').open = true;
@@ -1400,11 +1428,11 @@ CRIA Accounts Team`;
     const items = [
       [!!(nm && em), nm && em ? `Learner: ${nm}` : 'Add the learner’s name and email (step 2)'],
       [!!st, st ? `Payments start ${calMonth(st, 1)}` : 'Set the payment cycle start (step 3)'],
-      p.regC ? [true, `Registration fee: ${m(p.regC.now)} paid now, ${m(p.regC.bal)} balance ${p.regC.end ? p.regC.inTxt : `in ${st ? calMonth(st, p.regC.month) : 'Month ' + p.regC.month}`}`]
+      p.regC ? [true, `Registration fee: ${m(p.regC.now)} paid now, ${m(p.regC.bal)} balance ${p.regC.end || p.regC.spread ? p.regC.inTxt : `in ${st ? calMonth(st, p.regC.month) : 'Month ' + p.regC.month}`}`]
         : [fn ? fn.cls === 'paid' : null, fn ? fn.head.replace(/^[✓⚠]\s*/, '') : 'Registration fee: check the payment in the Sheet'],
     ];
     const dueNow = p.regC ? p.regC.now : p.due0;
-    if (p.rcv && p.rcv.owed) items.push([null, `${m(p.rcv.owed.amt)} still owed (received ${m(p.rcv.amt)} of ${m(dueNow)}): ${p.rcv.owed.end ? p.rcv.owed.dueTxt : `added to ${st ? calMonth(st, p.rcv.owed.month) : 'Month ' + p.rcv.owed.month}`} in the PDF (step 5)`]);
+    if (p.rcv && p.rcv.owed) items.push([null, `${m(p.rcv.owed.amt)} still owed (received ${m(p.rcv.amt)} of ${m(dueNow)}): ${p.rcv.owed.end || p.rcv.owed.spread ? p.rcv.owed.dueTxt : `added to ${st ? calMonth(st, p.rcv.owed.month) : 'Month ' + p.rcv.owed.month}`} in the PDF (step 5)`]);
     else if (p.rcv && p.rcv.amt > dueNow) items.push([false, `Amount received ${m(p.rcv.amt)} is ${m(p.rcv.amt - dueNow)} more than the ${m(dueNow)} due. Check the discount (step 4) or the amount.`]);
     if (p.rcv && !p.rcv.date) items.push([false, 'Enter the date the payment reached the bank (step 5)']);
     items.push(p.rcv ? [!!p.rcv.date, `Payment received: ${m(p.rcv.amt)}${p.rcv.date ? ' on ' + longDate(p.rcv.date) : ''} (shown on the PDF)`]
@@ -1499,7 +1527,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-17-7';
+  const BUILD = '2026-12-19-1';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
