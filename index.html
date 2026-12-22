@@ -148,7 +148,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
 .adm .step.admin{padding-top:22px}.adm #adminBatch{padding-top:0}
 .adm .fields{gap:12px 14px}
 .adm details.adj>summary{font-size:14.5px}
-@media(max-width:560px){.adm .step.admin>:not(h2):not(.ahead),.adm .step.sh{margin-left:0!important}}
+@media(max-width:560px){.adm .step.admin>:not(h2):not(.ahead),.adm .step.sh{margin-left:0!important}.bsel{width:100%!important;max-width:100%!important}body .step select.bsel{font-size:14px!important;padding:10px!important}}
 .adm .step.sh{border-top:0;padding-top:6px}.adm .step.sh h2{font-size:15px;color:var(--ink);margin-bottom:6px}
 #howStaff ol{grid-template-columns:repeat(7,minmax(0,1fr));gap:20px}#howStaff li{font-size:14px;padding:10px 12px;flex-direction:column;align-items:flex-start;gap:6px}#howStaff li small{font-size:12.5px}
 @media(max-width:980px){#howStaff ol{grid-template-columns:1fr;gap:22px}#howStaff li{flex-direction:row;align-items:center;gap:12px}#howStaff li+li::before{content:"↓";left:50%;top:-20px;transform:translateX(-50%)}}
@@ -244,7 +244,7 @@ button.mcopy.wide{justify-self:start}
 .cal{display:none}
 .ha,.hp,.adm .hl{display:none}.adm .ha{display:inline}
 @media print{.hl,.ha{display:none!important}.hp{display:inline!important}}
-.bsel{width:100%;font-size:18px!important;font-weight:800;color:var(--purple);background:var(--lilac)!important;border:2px solid var(--purple)!important;border-radius:12px;padding:12px 14px!important;min-height:52px}
+.bsel{width:calc(100% - 38px);max-width:calc(100% - 38px);font-size:18px!important;font-weight:800;color:var(--purple);background:var(--lilac)!important;border:2px solid var(--purple)!important;border-radius:12px;padding:12px 14px!important;min-height:52px}
 .bpend main>section.card,.bpend #adminStart,.bpend #adjBox,.bpend #adminPay,.bpend #adminSend{display:none!important}
 .bpend #courseNote{color:var(--red);font-weight:700}
 .bpend #batchNote{color:var(--red);font-size:14px}
@@ -1654,7 +1654,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-5';
+  const BUILD = '2026-12-22-6';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
