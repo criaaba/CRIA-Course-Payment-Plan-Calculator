@@ -1356,7 +1356,7 @@ CRIA Accounts Team`;
   });
 
   // Copy for Register: one row per payment, ready to paste into the CRIA Fee Register (Register tab, column A).
-  // Columns: Learner, Batch, Phone, Course, Month, Pay By, Amount, Date Paid, UTR, Notes. Dates are YYYY-MM-DD and amounts plain numbers, so the Sheet reads them correctly.
+  // Columns: Learner, Batch, Phone, Course, Month, Pay By, Amount, Date Paid, UTR, Notes, Plan, Discount (₹, on the first row only). Dates are YYYY-MM-DD and amounts plain numbers, so the Sheet reads them correctly.
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const tidy = x => String(x || '').replace(/[\t\r\n]+/g, ' ').trim();
   function registerRows() {
@@ -1371,22 +1371,23 @@ CRIA Accounts Team`;
     if (p.rcv && p.rcv.owed) notes.push(p.rcv.owed.spread ? `${m(p.rcv.owed.amt)} still owed from registration, ${p.rcv.owed.dueTxt.replace('your ', '')}` : `${m(p.rcv.owed.amt)} still owed from registration (${p.rcv.owed.end ? 'by ' : ''}${calMonth(st, p.rcv.owed.month)})`);
     if (p.ext) notes.push(`Extended instalments: ${p.ext.months} months instead of ${p.ext.std} (CRIA employee)`);
     if (!p.criaSup) notes.push('External supervisor (supervision not included)');
-    const rows = [];
+    const rows = [], planTxt = p.criaSup ? 'Coursework + Supervision' : 'Coursework only';
+    const disc = (p.discAmt || 0) + (p.criaSup && p.sdPct ? p.supOrig - p.supTotal : 0);
     p.months.forEach(r => {
       const amt = r.t + r.s; if (!amt) return;
       const first = r.i === 0;
       const payBy = first ? (p.rcv && p.rcv.date ? p.rcv.date : today) : new Date(st.getFullYear(), st.getMonth() + r.i - 1, 10);
       const paid = first && p.rcv && p.rcv.date ? iso(p.rcv.date) : '';
       const note = first ? (notes.join(' · ') || 'No discounts') : tidy(r.mark.replace(/^ · /, ''));
-      rows.push([nm, B.name, ph, p.c.id, first ? (p.full ? 'Full Payment' : 'Registration') : calMonth(st, r.i), iso(payBy), String(amt), paid, '', note]);
+      rows.push([nm, B.name, ph, p.c.id, first ? (p.full ? 'Full Payment' : 'Registration') : calMonth(st, r.i), iso(payBy), String(amt), paid, '', note, planTxt, first ? String(disc) : '']);
     });
     return rows;
   }
   const showRegRows = (rows, tbl = 'regPrev') => {
-    const head = ['Learner', 'Batch', 'Phone', 'Course', 'Month', 'Pay By', 'Amount', 'Date Paid', 'UTR', 'Notes'];
-    const fmt = (v, k) => k === 6 ? m(+v) : (k === 5 || k === 7) && v ? new Date(v + 'T00:00').toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}) : v;
+    const head = ['Learner', 'Batch', 'Phone', 'Course', 'Month', 'Pay By', 'Amount', 'Date Paid', 'UTR', 'Notes', 'Plan', 'Discount'];
+    const fmt = (v, k) => k === 6 || (k === 11 && v !== '') ? m(+v) : (k === 5 || k === 7) && v ? new Date(v + 'T00:00').toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}) : v;
     $(tbl).innerHTML = `<tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>` +
-      rows.map(r => `<tr${r[7] ? ' class="pd"' : ''}>${r.map((v, k) => `<td${k === 6 ? ' class="n"' : ''}>${esc(fmt(v, k))}</td>`).join('')}</tr>`).join('');
+      rows.map(r => `<tr${r[7] ? ' class="pd"' : ''}>${r.map((v, k) => `<td${k === 6 || k === 11 ? ' class="n"' : ''}>${esc(fmt(v, k))}</td>`).join('')}</tr>`).join('');
   };
   let regText = '';
   const copyReg = async () => {
@@ -1426,7 +1427,8 @@ CRIA Accounts Team`;
     const L = B.legacy, f0 = iso(new Date(L.first[0], L.first[1] - 1, 1));
     const info = `Batch 5 · ${p.n} months · Supervision: ${p.sup.id === 'none' ? 'not in the plan' : p.sup.id === 'group' ? 'group only' : 'included'}` +
       (p.d ? ` · ${p.d.pct}% off ${p.d.on === 'total' ? 'the whole total' : 'coursework'} (${p.d.why})` : ' · No discount') + ` · Total fee ${m(p.total)}`;
-    const out = rows.map((r, i) => [nm, B.name, ph, $('course').value, p.rows[i].label, i ? p.rows[i].payBy : (b5Form() || f0), String(amts[i]), '', '', i ? '' : tidy(info)]);
+    const planTxt = p.sup.id === 'none' ? 'Coursework only' : p.sup.id === 'group' ? 'Coursework + Group Supervision' : 'Coursework + Supervision';
+    const out = rows.map((r, i) => [nm, B.name, ph, $('course').value, p.rows[i].label, i ? p.rows[i].payBy : (b5Form() || f0), String(amts[i]), '', '', i ? '' : tidy(info), planTxt, i ? '' : String(p.off || 0)]);
     b5Text = out.map(r => r.join('\t')).join('\n');
     showRegRows(out, 'b5Prev');
     $('b5Copy').hidden = false; note('');
@@ -1860,7 +1862,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-15';
+  const BUILD = '2026-12-22-16';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
