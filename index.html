@@ -1788,7 +1788,7 @@ CRIA Accounts Team`;
   function b5PrintFill() {
     const p = b5Calc(); if (!p) return;
     const amts = b5Amts(), sum = amts.reduce((a, b) => a + b, 0), nm = $('lName').value.trim(), em = $('lEmail').value.trim(), ph = $('lPhone').value.trim();
-    const supTxt = p.free ? 'Free (CRIA employee)' : p.sup.id === 'none' ? 'Not in the plan' : p.sup.id === 'group' ? 'Group only' : p.c.sup.length > 1 ? 'Full' : 'Included';
+    const supTxt = p.sup.id === 'none' && !p.free ? 'Coursework only' : 'Coursework + CRIA Supervision' + (p.free ? ' (free, CRIA employee)' : p.sup.id === 'group' ? ' (group only)' : p.c.sup.length > 1 ? ' (full)' : '');
     const items = [['Full Name', nm || '—'], ['Email ID', em || '—'], ['Cell Number', ph || '—'], ['Payment Cycle Starts', p.rows[1] ? p.rows[1].name : '—'],
       ['Course', $('course').value], ['Payment Plan', `Monthly Instalments, ${p.n} Months`], ['Supervision', supTxt], ['Discount', p.d ? `${p.d.pct}% ${p.d.why}` : 'None']];
     const stamp = ['Internal reference – Batch 5 (existing learner)', p.d ? `Discount applied: ${p.d.pct}% (${p.d.why}) on ${p.d.on === 'total' ? 'the whole total' : 'coursework only'}` : '',
@@ -1861,7 +1861,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-18';
+  const BUILD = '2026-12-22-19';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
