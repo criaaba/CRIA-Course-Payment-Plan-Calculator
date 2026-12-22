@@ -232,6 +232,7 @@ select.fromSheet{background-position:right 34px center!important;padding-right:6
 .was{display:block;font-size:13px;color:var(--mute);font-weight:600;text-decoration:line-through}
 button.dl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px}
 button.dl svg{width:18px;height:18px}
+#b5Pdf{color:#B42318;border-color:#B42318;min-height:56px;flex-basis:100%;white-space:normal}#b5Pdf .iuo{display:flex;flex-direction:column;line-height:1.25;text-align:center}#b5Pdf .iuo small{font-size:12px;font-weight:600}
 .dlrow{display:flex;gap:12px;flex-wrap:wrap}.dlrow[hidden]{display:none}.dlrow button.dl{flex:1;min-width:150px;white-space:nowrap}
 .mailbox{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:grid;gap:12px}
 .mailbox[hidden]{display:none}
@@ -470,7 +471,7 @@ button.mcopy.wide{justify-self:start}
       <div class="scroll"><table class="b5t"><thead><tr><th>Payment</th><th>Amount (₹)</th><th class="pc">Paid<br><label class="pall"><input type="checkbox" id="b5All" aria-label="Tick all as paid"> All</label></th></tr></thead><tbody id="b5Rows"></tbody></table></div>
       <p class="hint" id="b5Check" style="margin:8px 0 0"></p>
       <div class="dlrow b5row">
-        <button type="button" class="ghost dl" id="b5Pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download PDF</button>
+        <button type="button" class="ghost dl" id="b5Pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg><span class="iuo">Download PDF: Internal Use Only<small>Do not share with the learner</small></span></button>
         <button type="button" class="ghost dl" id="b5Btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Copy for Register</button>
       </div>
       <p class="hint" id="b5Note" style="margin:8px 0 0"></p>
@@ -1850,7 +1851,7 @@ CRIA Accounts Team`;
     const supTxt = p.sup.id === 'none' && !p.free ? 'Coursework only' : 'Coursework + CRIA Supervision' + (p.free ? ' (free, CRIA employee)' : p.sup.id === 'group' ? ' (group only)' : p.c.sup.length > 1 ? ' (full)' : '');
     const items = [['Full Name', nm || '—'], ['Email ID', em || '—'], ['Cell Number', ph || '—'], ['Payment Cycle Starts', p.rows[1] ? p.rows[1].name : '—'],
       ['Course', $('course').value], ['Payment Plan', `Monthly Instalments, ${p.n} Months`], ['Supervision', supTxt], ['Discount', p.d ? `${p.d.pct}% ${p.d.why}` : 'None']];
-    const stamp = [`Internal reference – ${B.name} (existing learner)`, p.d ? `Discount applied: ${p.d.pct}% (${p.d.why}) on ${p.d.on === 'total' ? 'the whole total' : 'coursework only'}` : '',
+    const stamp = [`INTERNAL USE ONLY – do not share with the learner · ${B.name} (existing learner)`, p.d ? `Discount applied: ${p.d.pct}% (${p.d.why}) on ${p.d.on === 'total' ? 'the whole total' : 'coursework only'}` : '',
       sum !== p.total ? `Amounts adjusted to match records (total ${m(sum)})` : ''].filter(Boolean).join(' · ');
     const pdRows = b5Read().map(r => r.paid), nPd = pdRows.filter(Boolean).length, pdAmt = amts.reduce((a, x, i) => a + (pdRows[i] ? x : 0), 0), asOf = longDate(new Date());
     const cwOff = p.d && p.d.on === 'coursework' ? p.off : 0, totOff = p.d && p.d.on === 'total' ? p.off : 0;
@@ -1924,7 +1925,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-27';
+  const BUILD = '2026-12-22-28';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
