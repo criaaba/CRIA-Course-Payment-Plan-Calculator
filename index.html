@@ -209,6 +209,7 @@ button.clearbtn svg{width:16px;height:16px}
 .b5t td small{display:block;font-size:12px;color:var(--mute);font-weight:400}.b5t input{min-height:38px!important;padding:6px 8px!important;font-size:14px!important;width:100%;min-width:0}.b5t input.amt{width:96px;text-align:right}.b5t input[type=date]{width:150px}.b5t input:not(.amt):not([type=date]){width:120px}.b5t tr.pd td:first-child{color:light-dark(#137333,#7BD88F);font-weight:700}
 .b5sum{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#F3ECFA,#2A2036);font-size:14.5px;line-height:1.6}
 #b5Check.bad,#b5Note.bad{color:var(--red);font-weight:700}
+button#b5Btn{width:calc(100% - 38px);max-width:calc(100% - 38px)}@media(max-width:560px){button#b5Btn{width:100%;max-width:100%}}
 .b5 main>section.card,.b5 #adminStart,.b5 #adjBox,.b5 #adminPay,.b5 #adminSend,.b5 .step.sh:has(#sup),.b5 .step.sh:has(#pay),.b5 #empWrap,.b5 #howStaff{display:none!important}
 .late{margin:10px 0 0;padding:10px 12px;border-radius:10px;border:2px solid #E0A800;background:light-dark(#FFF6D6,#3A3216);color:var(--ink);font-size:15px}.late b{color:light-dark(#8A5A00,#FFD66B)}
 #startHint.bad,#dlNote.bad,#rcHint.bad{color:var(--red);font-weight:700}
@@ -1819,7 +1820,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-12';
+  const BUILD = '2026-12-22-13';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
