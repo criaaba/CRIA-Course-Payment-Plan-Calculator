@@ -148,7 +148,7 @@ button.ghost:hover{background:var(--lilac);filter:none}
 .adm .step.admin{padding-top:22px}.adm #adminBatch{padding-top:0}
 .adm .fields{gap:12px 14px}
 .adm details.adj>summary{font-size:14.5px}
-@media(max-width:560px){.adm .step.admin>:not(h2):not(.ahead),.adm .step.sh{margin-left:0!important}.bsel{width:100%}}
+@media(max-width:560px){.adm .step.admin>:not(h2):not(.ahead),.adm .step.sh{margin-left:0!important}}
 .adm .step.sh{border-top:0;padding-top:6px}.adm .step.sh h2{font-size:15px;color:var(--ink);margin-bottom:6px}
 #howStaff ol{grid-template-columns:repeat(7,minmax(0,1fr));gap:20px}#howStaff li{font-size:14px;padding:10px 12px;flex-direction:column;align-items:flex-start;gap:6px}#howStaff li small{font-size:12.5px}
 @media(max-width:980px){#howStaff ol{grid-template-columns:1fr;gap:22px}#howStaff li{flex-direction:row;align-items:center;gap:12px}#howStaff li+li::before{content:"↓";left:50%;top:-20px;transform:translateX(-50%)}}
@@ -244,8 +244,10 @@ button.mcopy.wide{justify-self:start}
 .cal{display:none}
 .ha,.hp,.adm .hl{display:none}.adm .ha{display:inline}
 @media print{.hl,.ha{display:none!important}.hp{display:inline!important}}
-.bsel{width:calc(100% - 38px);font-size:18px!important;font-weight:800;color:var(--purple);background:var(--lilac)!important;border:2px solid var(--purple)!important;border-radius:12px;padding:12px 14px!important;min-height:52px}
-.bpend #f>:not(#adminBatch),.bpend main>section.card,.bpend #howStaff{display:none!important}
+.bpair{display:grid;grid-template-columns:1fr;gap:10px}
+.bsel{width:100%;font-size:18px!important;font-weight:800;color:var(--purple);background:var(--lilac)!important;border:2px solid var(--purple)!important;border-radius:12px;padding:12px 14px!important;min-height:52px}
+.bpend main>section.card,.bpend #adminStart,.bpend #adjBox,.bpend #adminPay,.bpend #adminSend{display:none!important}
+.bpend #courseNote{color:var(--red);font-weight:700}
 .bpend #batchNote{color:var(--red);font-size:14px}
 .bpill{display:inline-block;vertical-align:middle;background:#7B4BB0;color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:800;margin-left:8px;letter-spacing:.01em}
 .stamp{border:2px solid #7B4BB0;color:#7B4BB0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;margin:0 0 10px}
@@ -383,7 +385,10 @@ button.mcopy.wide{justify-self:start}
   <form id="f" class="card" novalidate>
     <section class="step admin" id="adminBatch" hidden>
       <h2><span class="sn">1</span>Choose the Batch</h2>
-      <select id="batch" class="bsel" aria-label="Batch"></select>
+      <div class="bpair">
+        <label class="f">ABAT Batch<select id="batchABAT" class="bsel"></select></label>
+        <label class="f">QASP-S / QBA Batch<select id="batchQQ" class="bsel"></select></label>
+      </div>
       <p class="hint" id="batchNote" style="margin:8px 0 0"></p>
     </section>
 
@@ -619,10 +624,13 @@ button.mcopy.wide{justify-self:start}
 {
   /* ================= SETTINGS: edit these ================= */
 
-  // BATCHES: each batch has its own courses, fees, discounts and rules.
-  // Never change a batch once it has learners: for new fees or rules, add a NEW batch at the end of the list
-  // (copy the last one, then change its id, name and numbers). Exactly one batch has current: true:
-  // the learner page shows that batch's fees. Accounts can choose any batch in step 1.
+  // TRACKS: ABAT runs on its own; QASP-S and QBA run together. Each track has its own batches, which can start at different times.
+  // BATCHES: each batch belongs to one track and has its own courses, fees, discounts and rules.
+  // Never change a batch once it has learners: for new fees or rules, add a NEW batch to the list
+  // (copy that track's last batch, then change its id, name and numbers). In each track exactly one batch has current: true:
+  // the learner page shows those fees. Accounts can choose any batch of each track in step 1.
+  // The name is shown on the PDF, in the email and in the Fee Register, next to the course.
+  // pending: true = the batch's fees are not added yet; Accounts can choose it, but the page makes no plan for it.
 
   // All amounts in rupees. The registration fee is PART of the theory fee (not added to it)
   // and counts towards semester 1.
@@ -631,13 +639,13 @@ button.mcopy.wide{justify-self:start}
   // sup.type: 'once' = one supervision charge paid when supervision starts,
   //           'monthly' = a fixed supervision total (fee) spread evenly over the chosen
   //           practical timeline (rounded down each month, last month adjusted).
+  const TRACKS = [{id: 'ABAT', label: 'ABAT'}, {id: 'QQ', label: 'QASP-S / QBA'}];
   const BATCHES = [
-    // Batch 5: its fees and rules are not added yet (pending: true). Accounts can choose it, but the page makes no plan for it.
-    {id: 'B5', name: 'Batch 5 – May 2026', pending: true,
-      // Month 1 of the payment cycle for each course: ABAT began March 2026, QASP-S and QBA began May 2026.
-      startMonth: {'ABAT': [2026, 3], 'QASP-S': [2026, 5], 'QBA': [2026, 5]}},
+    // Batch 5: fees and rules not added yet. Month 1 of the payment cycle: ABAT March 2026, QASP-S and QBA May 2026.
+    {id: 'A5', track: 'ABAT', name: 'Batch 5 – March 2026', pending: true, startMonth: [2026, 3]},
+    {id: 'Q5', track: 'QQ', name: 'Batch 5 – May 2026', pending: true, startMonth: [2026, 5]},
     {
-      id: 'B6', name: 'Batch 6 – December 2026', current: true,
+      id: 'A6', track: 'ABAT', name: 'Batch 6 – December 2026', current: true,
       // Month 1 of the payment cycle, filled in for Accounts in step 4: [2027, 1] = January 2027 for every course,
       // or one per course, e.g. {'ABAT': [2026, 3], 'QBA': [2026, 5]}. null = Accounts chooses.
       startMonth: null,
@@ -655,7 +663,21 @@ button.mcopy.wide{justify-self:start}
           sup: {type: 'once', fee: 3000},
           supStarts: [[0, 'Alongside Theory'], [1, '1 Month After Theory Starts'], [3, 'After the 3-Month Theory Course']],
           review: 'ABAT uses a working supervision charge of ₹3,000 in total. The calculator does not promise a practical completion date. CRIA confirms the final schedule.'
-        },
+        }
+      ]
+    },
+    {
+      id: 'Q6', track: 'QQ', name: 'Batch 6 – December 2026', current: true,
+      // Month 1 of the payment cycle, filled in for Accounts in step 4: [2027, 1] = January 2027 for every course,
+      // or one per course, e.g. {'ABAT': [2026, 3], 'QBA': [2026, 5]}. null = Accounts chooses.
+      startMonth: null,
+      // Coursework discount guide buttons. range = the usual range when the % is agreed case by case.
+      discounts: [{pct: 5, why: 'Early Bird'}, {pct: 10, why: 'Pair Discount'}, {pct: 15, why: 'Group Discount (3 or More)', label: 'Group (3+)'}, {pct: 30, why: 'CRIA Employee', range: [30, 60]}],
+      maxDiscount: 60,           // highest coursework discount, %
+      freeSupForEmployees: true, // CRIA supervision is free for CRIA employees
+      extraMonths: 6,            // extended instalments (CRIA employees): up to this many extra months; 0 = not offered
+      regConcession: true,       // the registration fee may be paid in two parts
+      courses: [
         {
           id: 'QASP-S', semesters: [3, 4, 5], theoryFee: 215000, registration: 25000, sample: false,
           note: 'QASP-S and QBA share their first semester.',
@@ -672,11 +694,16 @@ button.mcopy.wide{justify-self:start}
       ]
     }
   ];
-  const CURRENT = BATCHES.find(b => b.current) || BATCHES[BATCHES.length - 1];
-  // A pending batch borrows the current batch's settings only so the page keeps working; nothing can be made for it.
-  BATCHES.filter(b => b.pending).forEach(b => { const {id, name} = b; Object.assign(b, CURRENT, {id, name, current: false, pending: true, startMonth: b.startMonth || null}); });
+  const trackBatches = t => BATCHES.filter(b => b.track === t);
+  const CUR = Object.fromEntries(TRACKS.map(t => [t.id, trackBatches(t.id).find(b => b.current) || trackBatches(t.id).at(-1)]));
+  // A pending batch borrows its track's current settings only so the page keeps working; nothing can be made for it.
+  BATCHES.filter(b => b.pending).forEach(b => { const {id, name, track} = b; Object.assign(b, CUR[track], {id, name, track, current: false, pending: true, startMonth: b.startMonth || null}); });
   BATCHES.forEach(b => b.courses.forEach(c => { c.theoryMonths = c.semesters.reduce((a, b) => a + b, 0); }));
-  let B = CURRENT, COURSES = B.courses;
+  // SEL: the batch used for each track (Accounts' choice; the current batches on the learner page).
+  // COURSES: the courses of those batches. B: the batch of the course being planned.
+  let SEL = {...CUR}, COURSES = TRACKS.flatMap(t => SEL[t.id].courses), B = SEL.QQ;
+  const batchFor = id => Object.values(SEL).find(b => b.courses.some(c => c.id === id)) || SEL.QQ;
+  const trackLabel = b => TRACKS.find(t => t.id === b.track).label;
 
   const PAY_OPTIONS = {
     monthly: {title: 'Monthly Instalments', desc: 'Pay the registration fee now, then the rest of the theory fee in equal monthly amounts.'},
@@ -720,9 +747,10 @@ button.mcopy.wide{justify-self:start}
 
   $('course').innerHTML = COURSES.map(c => `<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('');
   function onCourse() {
+    applyB(batchFor($('course').value));
     fillStart();
     const c = course();
-    $('courseNote').textContent = `Theory: ${m(c.theoryFee)} · ${c.theoryMonths} months. ${c.note || ''}`;
+    $('courseNote').textContent = B.pending && isAdmin() ? `⚠ ${trackLabel(B)} ${B.name}: fees not added yet, so no plan can be made. Choose another ${trackLabel(B)} batch in step 1.` : `Theory: ${m(c.theoryFee)} · ${c.theoryMonths} months. ${c.note || ''}`;
     const pay = $('pay').value || 'monthly';
     $('pay').innerHTML = Object.keys(PAY_OPTIONS).map(k => `<option value="${k}">${esc(payInfo(c, k).title)}</option>`).join('');
     $('pay').value = pay;
@@ -1157,7 +1185,7 @@ button.mcopy.wide{justify-self:start}
   };
   const needUpd = () => {
     if (B.pending && isAdmin()) {
-      $('dlNote').classList.add('bad'); $('dlNote').textContent = `${B.name}'s fees have not been added yet. Choose another batch in step 1.`;
+      $('dlNote').classList.add('bad'); $('dlNote').textContent = `${trackLabel(B)} ${B.name}: fees have not been added yet. Choose another ${trackLabel(B)} batch in step 1.`;
       window.scrollTo({top: 0, behavior: 'smooth'}); return true;
     }
     if (!updReady) return false;
@@ -1327,7 +1355,7 @@ CRIA Accounts Team`;
   });
 
   // Start up.
-  $('f').addEventListener('change', e => { if (e.target.id === 'course') onCourse(); else if (e.target.id !== 'batch') calc(); });
+  $('f').addEventListener('change', e => { if (e.target.id === 'course') onCourse(); else if (!e.target.id.startsWith('batch')) calc(); });
   $('f').addEventListener('input', e => { if (e.target.id === 'disc') calc(); $('err').textContent = ''; });
   window.addEventListener('hashchange', calc);
   // Paste a row copied from the Google Sheet of requests: fills in the name, date and choices.
@@ -1390,7 +1418,7 @@ CRIA Accounts Team`;
     if (em) { $('lEmail').value = em; got.splice(1, 0, 'Email'); } else miss.push('Email');
     const ph = find(v => /^[+\d\s()-]{6,}$/.test(v) && v.replace(/\D/g, '').length >= 7);
     if (ph) { $('lPhone').value = ph; got.splice(2, 0, 'Cell number'); } else { $('lPhone').value = ''; miss.push('Cell number'); }
-    if (other) notes0.push(`${other} is not offered in ${B.name}. Check the batch in step 1.`);
+    if (other) notes0.push(`${other} is not offered in the chosen batch. Check the batches in step 1.`);
     // CRIA employee? Only the Yes answer is matched by its words; a lone "No" counts as not an employee.
     const notes = notes0;
     const emp = find(v => /^yes\W*(less than 6 months|6 months or more|more than 6 months)\W*$/i.test(v));
@@ -1488,7 +1516,7 @@ CRIA Accounts Team`;
     if (p.ext) $('extBox').open = true;
     const nm = $('lName').value.trim(), em = $('lEmail').value.trim();
     const items = [
-      [true, `Batch: ${B.name}`],
+      [true, `Batch: ${B.name} (${trackLabel(B)})`],
       [!!(nm && em), nm && em ? `Learner: ${nm}` : 'Add the learner’s name and email (step 3)'],
       [!!st, st ? `Payments start ${calMonth(st, 1)}` : 'Set the payment cycle start (step 4)'],
       p.regC ? [true, `Registration fee: ${m(p.regC.now)} paid now, ${m(p.regC.bal)} balance ${p.regC.end || p.regC.spread ? p.regC.inTxt : `in ${st ? calMonth(st, p.regC.month) : 'Month ' + p.regC.month}`}`]
@@ -1586,43 +1614,50 @@ CRIA Accounts Team`;
   ['input', 'change'].forEach(ev => { $('disc').addEventListener(ev, syncPresets); $('discWhy').addEventListener(ev, syncPresets); });
   ['lName', 'lEmail', 'discWhy', 'sdWhy'].forEach(id => $(id).addEventListener(id.endsWith('Why') ? 'change' : 'input', calc));
 
-  // Batches: the learner page always uses the current batch; Accounts chooses one in step 1, and it stays chosen
-  // (on this computer) for the next learner.
-  $('batch').innerHTML = BATCHES.map(b => `<option value="${esc(b.id)}">${esc(b.name)}${b === CURRENT ? ' (current)' : ''}</option>`).join('');
-  const savedBatch = () => { try { return localStorage.getItem('criaBatch') || ''; } catch (e) { return ''; } };
-  function useBatch(b) {
-    const changed = b !== B;
-    B = b; COURSES = b.courses;
-    const keep = $('course').value;
-    $('course').innerHTML = COURSES.map(c => `<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('');
-    if (COURSES.some(c => c.id === keep)) $('course').value = keep;
-    // Discount guide buttons and their reasons
+  // Batches: the learner page always uses each track's current batch; Accounts chooses one batch per track in step 1,
+  // and the choice stays (on this computer) for the next learner.
+  TRACKS.forEach(t => {
+    const sel = $('batch' + t.id), key = 'criaBatch_' + t.id;
+    sel.innerHTML = trackBatches(t.id).map(b => `<option value="${esc(b.id)}">${esc(b.name)}${b.current ? ' (current)' : b.pending ? ' (fees not added yet)' : ''}</option>`).join('');
+    let saved = ''; try { saved = localStorage.getItem(key) || ''; } catch (e) {}
+    sel.value = trackBatches(t.id).some(b => b.id === saved) ? saved : CUR[t.id].id;
+    sel.addEventListener('change', () => { try { localStorage.setItem(key, sel.value); } catch (e) {} useBatches(); });
+  });
+  // The batch of the course being planned: its discount guide, limits and notes.
+  function applyB(b) {
+    if (b === B && applyB.done) return;
+    const changed = applyB.done && b !== B; B = b; applyB.done = true;
     RANGE = Object.fromEntries(b.discounts.filter(d => d.range).map(d => [d.why, d.range]));
     $('presets').innerHTML = b.discounts.map(d => `<button type="button" data-pct="${d.pct}" data-why="${esc(d.why)}">${esc(d.label || d.why)}<b>${d.range ? `${d.range[0]}–${d.range[1]}%` : `${d.pct}%`}</b></button>`).join('');
     b.discounts.forEach(d => { if (![...$('discWhy').options].some(o => o.text === d.why)) $('discWhy').add(new Option(d.why, d.why), $('discWhy').options.length - 1); });
     $('disc').max = String(b.maxDiscount);
     $('extBox').hidden = !b.extraMonths; if (!b.extraMonths) $('extM').value = '';
     $('regBox').hidden = !b.regConcession;
-    $('batchNote').innerHTML = b.pending
-      ? `<b>${esc(b.name)}’s fees and rules have not been added yet</b>, so no plan can be made for it. Choose another batch, or send Batch 5’s details to have them added.`
-      : `Fees, discounts and rules below are for <b>${esc(b.name)}</b>.${b === CURRENT ? '' : ' <b>This is not the current batch.</b>'} It stays chosen for the next learner.`;
-    document.body.classList.toggle('bpend', !!b.pending && isAdmin());
     if (changed) { $('mailBox').hidden = true; $('regCopy').hidden = true; }
-    onCourse(); syncPresets();
+    syncPresets(); batchNote();
   }
-  const pickBatch = () => {
-    const id = isAdmin() ? $('batch').value : CURRENT.id;
-    useBatch(BATCHES.find(b => b.id === id) || CURRENT);
-  };
-  $('batch').value = BATCHES.some(b => b.id === savedBatch()) ? savedBatch() : CURRENT.id;
-  $('batch').addEventListener('change', () => { try { localStorage.setItem('criaBatch', $('batch').value); } catch (e) {} pickBatch(); });
-  window.addEventListener('hashchange', pickBatch);
-  useBatch(BATCHES.find(b => b.id === (isAdmin() ? $('batch').value : CURRENT.id)) || CURRENT);
+  function batchNote() {
+    const b = B, t = trackLabel(b);
+    $('batchNote').innerHTML = b.pending
+      ? `<b>${esc(t)} ${esc(b.name)}: fees and rules have not been added yet</b>, so no plan can be made for it. Choose another ${esc(t)} batch, or send its details to have them added.`
+      : `This learner’s course uses <b>${esc(t)} ${esc(b.name)}</b>.${b.current ? '' : ' <b>This is not the current batch.</b>'} Both choices stay for the next learner.`;
+    document.body.classList.toggle('bpend', !!b.pending && isAdmin());
+  }
+  function useBatches() {
+    SEL = Object.fromEntries(TRACKS.map(t => [t.id, isAdmin() ? (BATCHES.find(b => b.id === $('batch' + t.id).value) || CUR[t.id]) : CUR[t.id]]));
+    const keep = $('course').value;
+    COURSES = TRACKS.flatMap(t => SEL[t.id].courses);
+    $('course').innerHTML = COURSES.map(c => `<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('');
+    if (COURSES.some(c => c.id === keep)) $('course').value = keep;
+    onCourse(); batchNote();
+  }
+  window.addEventListener('hashchange', useBatches);
+  useBatches();
 
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-3';
+  const BUILD = '2026-12-22-4';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
@@ -1636,7 +1671,7 @@ CRIA Accounts Team`;
   setTimeout(checkUpdate, 3000); setInterval(checkUpdate, 3 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
   window.addEventListener('focus', checkUpdate);
-  const KEEP = ['batch', 'course', 'sup', 'supStart', 'dur', 'pay', 'emp', 'supName', 'lName', 'lEmail', 'lPhone', 'sMonth', 'sYear', 'disc', 'discWhy', 'validTo', 'sdisc', 'sdWhy', 'extM', 'rcNow', 'rcMonth', 'rcvAmt', 'rcvDate'];
+  const KEEP = ['batchABAT', 'batchQQ', 'course', 'sup', 'supStart', 'dur', 'pay', 'emp', 'supName', 'lName', 'lEmail', 'lPhone', 'sMonth', 'sYear', 'disc', 'discWhy', 'validTo', 'sdisc', 'sdWhy', 'extM', 'rcNow', 'rcMonth', 'rcvAmt', 'rcvDate'];
   $('updGo').addEventListener('click', () => {
     try {
       sessionStorage.setItem('criaKeep', JSON.stringify({row: lastRow, manual: $('modeManual').getAttribute('aria-checked') === 'true',
