@@ -211,9 +211,7 @@ button.clearbtn svg{width:16px;height:16px}
 .b5t .pc{text-align:center;width:60px}.pall{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--mute);cursor:pointer}.pall input{width:16px!important;height:16px;min-height:0!important;padding:0!important;accent-color:#2E9E5B}.b5t input.pdk{width:22px!important;height:22px;min-height:0!important;padding:0!important;accent-color:#2E9E5B;cursor:pointer}
 @media print{.b5sched tr.pd td{background:#F2FAF5;color:#1E7A44}.b5sched td:last-child{font-weight:700;color:#1E7A44}}
 #b5Rates{display:none}@media screen{.b5 main>section.card>:not(#b5Rates){display:none!important}.b5 #b5Rates{display:block}}
-.rt{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 14px}.rt th,.rt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.rt th{background:light-dark(#F1F5FB,#1F2937);font-size:12.5px;color:var(--mute);font-weight:600}.rt td.n,.rt th.n{text-align:right;white-space:nowrap}.rt small{display:block;font-size:12px;color:var(--mute)}.rt tr.on td{background:light-dark(#EEF5FF,#1B2A40)}
-#b5Rates h3{font-size:15px;margin:16px 0 4px}#b5Rates ul{margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.6}
-.lsum{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14.5px;padding:12px 14px;border-radius:12px;background:light-dark(#F3ECFA,#2A2036);margin-top:6px}.lsum b{text-align:right}
+#b5Rates .sch{width:100%;border-collapse:collapse}#b5Rates .sch th{background:var(--bg);padding:12px 10px;text-align:left;font-size:13px;color:var(--mute);font-weight:600}#b5Rates .sch td{padding:12px 10px;border-bottom:1px solid var(--line)}#b5Rates .sch .n{text-align:right;white-space:nowrap}#b5Rates .sch td.n:nth-child(2){font-weight:800}#b5Rates .sch small.mn{display:block;font-size:12px;color:var(--mute);font-weight:600}#b5Rates .sch td.z{color:var(--mute)}#b5Rates .pdok{color:var(--green,#15803d);font-weight:700}
 .b5sum{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#F3ECFA,#2A2036);font-size:14.5px;line-height:1.6}
 #b5Check.bad,#b5Note.bad{color:var(--red);font-weight:700}
 .b5row{margin-top:12px}.b5row button.dl{margin-top:0}
@@ -689,10 +687,6 @@ button.mcopy.wide{justify-self:start}
     // Discounts were agreed case by case and taken off the whole total. CRIA employees could extend to 18 months, and paid for supervision.
     // first (per course) overrides the batch's first instalment month.
     {id: 'Q4', track: 'QQ', name: 'Batch 4', startMonth: [2025, 10], legacy: {first: [2025, 10], payDay: 10,
-      feeTable: [['QBA', 250000, '278 hrs', 152500, '75 hrs: 40 one-to-one × ₹2,500 + 35 group × ₹1,500'],
-                 ['QBA Bridge (4 months)', 100000, '90 hrs', 50000, '25 hrs: 10 one-to-one + 15 group'],
-                 ['QASP-S', 200000, '188 hrs', 105000, '50 hrs: 30 one-to-one × ₹2,500 + 20 group × ₹1,500'],
-                 ['QASP-S Bridge (4 months)', 100000, '90 hrs', 50000, '25 hrs: 10 one-to-one + 15 group']],
       courses: {QBA: {coursework: 250000, advance: 25000, plans: [9, 12, 18],
         sup: [{id: 'none', label: 'Not in the plan', fee: 0},
               {id: 'full', label: 'Full', detail: '40 one-to-one × ₹2,500 + 35 group × ₹1,500', fee: 152500}]},
@@ -701,13 +695,10 @@ button.mcopy.wide{justify-self:start}
       discounts: [{pct: 10, why: 'Discount', on: 'total'}, {pct: 25, why: 'Discount', on: 'total'},
                   {pct: 30, why: 'Combined (20% + 5% + 5%)', on: 'total'}, {pct: 33, why: 'CRIA Employee', on: 'total'}]}},
     {id: 'A5', track: 'ABAT', name: 'Batch 5', startMonth: [2026, 6], legacy: {first: [2026, 6], payDay: 10,
-      feeTable: [['ABAT', 40000, '40 hrs', 16500, '15 hrs: 3 one-to-one × ₹1,500 + 12 group × ₹1,000']],
       courses: {ABAT: {coursework: 40000, advance: 15000, plans: [3],
         sup: [{id: 'full', label: 'Included', detail: '3 one-to-one × ₹1,500 + 12 group × ₹1,000', fee: 16500}]}},
       discounts: [{pct: 5, why: 'Early Bird', on: 'total'}]}},
     {id: 'Q5', track: 'QQ', name: 'Batch 5', startMonth: [2026, 6], legacy: {first: [2026, 6], payDay: 10,
-      feeTable: [['QBA', 250000, '', 152500, '75 hrs: 40 one-to-one × ₹2,500 + 35 group × ₹1,500'],
-                 ['QASP-S', 200000, '', 105000, '50 hrs: 30 one-to-one × ₹2,500 + 20 group × ₹1,500']],
       courses: {QBA: {coursework: 250000, advance: 25000, plans: [9, 12],
         sup: [{id: 'none', label: 'Not in the plan', fee: 0},
               {id: 'group', label: 'Group only', detail: '35 group × ₹1,500', fee: 52500},
@@ -1812,30 +1803,27 @@ CRIA Accounts Team`;
     b5Check();
   }
   // The right-hand panel: the batch's fees and rates, its plans and discounts, and this learner's plan in numbers.
+  // The right-hand panel for Batches 4 and 5, laid out like Batch 6's "Review Your Payments".
   function b5Rates(p) {
-    const L = B.legacy, el = $('b5Rates'); if (!L) { el.innerHTML = ''; return; }
-    const cid = $('course').value, mon = F => monLbl(new Date(F[0], F[1] - 1, 1));
-    const fee = (L.feeTable || []).map(([c, th, thH, sp, spH]) => `<tr${c === cid || c.startsWith(cid + ' (') ? ' class="on"' : ''}><td><b>${esc(c)}</b></td><td class="n">${m(th)}${thH ? `<small>${esc(thH)}</small>` : ''}</td><td class="n">${m(sp)}<small>${esc(spH)}</small></td><td class="n"><b>${m(th + sp)}</b></td></tr>`).join('');
-    const plans = Object.entries(L.courses).map(([id, c]) => `<li><b>${esc(id)}:</b> ${c.plans.join(', ')} months from ${esc(mon(c.first || L.first))}, after a ${m(c.advance)} advance. Paid by the ${L.payDay}th.</li>`).join('');
-    const sups = Object.entries(L.courses).map(([id, c]) => `<li><b>${esc(id)}:</b> ${c.sup.map(o => o.fee ? `${esc(o.label)} ${m(o.fee)}` : esc(o.label)).join(' · ')}</li>`).join('');
-    const disc = L.discounts.map(d => `<li>${d.pct}% ${esc(d.why)}, on ${d.on === 'total' ? 'the whole total' : 'coursework only'}${d.noSup ? ' (supervision free)' : ''}</li>`).join('');
-    let me = '';
-    if (p) {
-      const amts = b5Amts(), rows = b5Read(), sum = amts.reduce((a, b) => a + b, 0), pd = amts.reduce((a, x, i) => a + (rows[i] && rows[i].paid ? x : 0), 0);
-      const nm = tidy($('lName').value);
-      me = `<h3>${nm ? esc(nm) : 'This learner'}</h3><div class="lsum">
-        <span>Coursework</span><b>${m(p.c.coursework)}</b>
-        <span>Supervision${p.sup.detail ? ` <small>(${esc(p.sup.detail)})</small>` : ''}</span><b>${p.sup.fee ? m(p.sup.fee) : p.free ? 'Free' : 'Not in the plan'}</b>
-        ${p.d ? `<span>${p.d.pct}% ${esc(p.d.why)} (${p.d.on === 'total' ? 'whole total' : 'coursework'})</span><b>−${m(p.off)}</b>` : ''}
-        <span><b>Total fee</b></span><b>${m(p.total)}</b>
-        <span>Advance, then ${p.n} months</span><b>${m(p.c.advance)} + ${p.r ? `${m(p.q + 1)} / ${m(p.q)}` : m(p.q)}</b>
-        ${sum !== p.total ? `<span>Amounts typed add up to</span><b>${m(sum)}</b>` : ''}
-        <span>Paid so far (ticked)</span><b>${m(pd)}</b>
-        <span>Still to pay</span><b>${m(sum - pd)}</b></div>`;
+    const el = $('b5Rates'); if (!B.legacy || !p) { el.innerHTML = ''; return; }
+    const amts = b5Amts(), rd = b5Read(), sum = amts.reduce((a, b) => a + b, 0);
+    const pd = amts.reduce((a, x, i) => a + (rd[i] && rd[i].paid ? x : 0), 0);
+    const tick = i => rd[i] && rd[i].paid ? '<span class="pdok">✓ Paid</span>' : '—';
+    let body = `<tr><td>Registration Fee</td><td class="n">${m(amts[0] || 0)}</td><td class="n z">${tick(0)}</td></tr>`;
+    for (let i = 1; i < p.rows.length;) {
+      let k = i; while (k + 1 < p.rows.length && amts[k + 1] === amts[i] && !!(rd[k + 1] && rd[k + 1].paid) === !!(rd[i] && rd[i].paid)) k++;
+      const per = k > i ? `${p.rows[i].label} – ${p.rows[k].label}` : p.rows[i].label, mn = k > i ? `Months ${i}–${k}` : `Month ${i}`;
+      body += `<tr><td>${per}<small class="mn">${mn}</small></td><td class="n">${m(amts[i] || 0)}</td><td class="n z">${tick(i)}</td></tr>`;
+      i = k + 1;
     }
-    el.innerHTML = `<div class="rhead"><h2>${esc(B.name)} Fees &amp; Rates</h2><span class="pill">${esc(cid)}</span></div>
-      <div class="scroll"><table class="rt"><thead><tr><th>Course</th><th class="n">Theory</th><th class="n">Supervision</th><th class="n">Total</th></tr></thead><tbody>${fee}</tbody></table></div>
-      ${me}<h3>Plans</h3><ul>${plans}</ul><h3>Supervision options</h3><ul>${sups}</ul><h3>Discounts used in ${esc(B.name)}</h3><ul>${disc}</ul>`;
+    const supFee = p.sup.fee ? m(p.sup.fee) : p.free ? 'Free' : 'Not in the plan';
+    el.innerHTML = `<div class="rhead"><h2>Review the Payments</h2><span class="pill">${esc($('course').value)}</span></div>
+      <div class="scroll"><table class="sch"><thead><tr><th>Period</th><th class="n">Amount</th><th class="n">Paid</th></tr></thead><tbody>${body}</tbody></table></div>
+      <p class="fine">The payments start in ${esc(p.rows[1] ? p.rows[1].label : '')}, due by the ${B.legacy.payDay}th of each month. Amounts are as in step 4, including any you changed.</p>
+      <div class="totbox"><div class="lbl">Total Course Fees</div><div class="big">${m(sum)}</div>
+        <div class="sub">${p.d ? `${p.d.pct}% ${esc(p.d.why)} applied: ${m(p.full)} − ${m(p.off)}` : 'No discount'}${sum !== p.total ? ` · plan works out to ${m(p.total)}` : ''}</div></div>
+      <div class="split"><div><span>Coursework</span><b>${m(p.c.coursework)}</b></div><div><span>Supervision Fees</span><b>${supFee}</b></div></div>
+      <div class="split"><div><span>Paid so far</span><b>${m(pd)}</b></div><div><span>Still to pay</span><b>${m(sum - pd)}</b></div></div>`;
   }
   function b5Check() {
     const p = b5Calc(), rows = b5Read();
@@ -1932,7 +1920,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-25';
+  const BUILD = '2026-12-22-26';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
