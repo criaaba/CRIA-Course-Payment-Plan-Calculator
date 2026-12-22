@@ -644,7 +644,7 @@ button.mcopy.wide{justify-self:start}
     {id: 'Q5', track: 'QQ', name: 'Batch 5 – May 2026', pending: true, startMonth: [2026, 5]},
     {
       id: 'A6', track: 'ABAT', name: 'Batch 6 – December 2026', current: true,
-      began: [2027, 1],          // when the batch began: a learner starting later is marked "Joined late" (step 4 and register)
+      began: [2027, 1],          // the batch's first instalment month (Month 1): a learner whose first instalment is later is marked "Joined late"
       // Month 1 of the payment cycle, filled in for Accounts in step 4: [2027, 1] = January 2027 for every course,
       // or one per course, e.g. {'ABAT': [2026, 3], 'QBA': [2026, 5]}. null = Accounts chooses.
       startMonth: null,
@@ -667,7 +667,7 @@ button.mcopy.wide{justify-self:start}
     },
     {
       id: 'Q6', track: 'QQ', name: 'Batch 6 – December 2026', current: true,
-      began: [2027, 1],          // when the batch began: a learner starting later is marked "Joined late" (step 4 and register)
+      began: [2027, 1],          // the batch's first instalment month (Month 1): a learner whose first instalment is later is marked "Joined late"
       // Month 1 of the payment cycle, filled in for Accounts in step 4: [2027, 1] = January 2027 for every course,
       // or one per course, e.g. {'ABAT': [2026, 3], 'QBA': [2026, 5]}. null = Accounts chooses.
       startMonth: null,
@@ -796,13 +796,13 @@ button.mcopy.wide{justify-self:start}
     if (!v) return null;
     const b0 = new Date(v[0], v[1] - 1, 1), n = (st.getFullYear() - b0.getFullYear()) * 12 + st.getMonth() - b0.getMonth();
     if (n < 1) return null;
-    const ml = d => `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-    return {n, joined: ml(st), began: ml(b0)};
+    const ml = d => `${MONTHS[d.getMonth()]} ${d.getFullYear()}`, ms = d => `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
+    return {n, joined: ml(st), began: ml(b0), joinedS: ms(st), beganS: ms(b0)};
   };
   const showLate = () => {
     const L = isAdmin() && !B.pending ? lateJoin() : null;
     $('lateBox').hidden = !L;
-    if (L) $('lateBox').innerHTML = `<b>Joined late:</b> this learner starts in <b>${esc(L.joined)}</b>, ${L.n} month${L.n > 1 ? 's' : ''} after ${esc(trackLabel(B))} – ${esc(B.name)} began (${esc(L.began)}). Their payments run from ${esc(L.joined)}, and “Joined late: ${esc(L.joined)}” is added to the register notes. Check the start month is right.`;
+    if (L) $('lateBox').innerHTML = `<b>Joined late:</b> this learner’s first instalment is in <b>${esc(L.joined)}</b>. For ${esc(trackLabel(B))} – ${esc(B.name)} it’s ${esc(L.began)}, so they joined <b>${L.n} month${L.n > 1 ? 's' : ''} late</b>. Their payments run from ${esc(L.joined)}. This is added to the register notes.`;
   };
   const calMonth = (st, i, long) => { const d = new Date(st.getFullYear(), st.getMonth() + i - 1, 1); return long ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`; };
   // A later-month choice: a month number, or 'end' = by the end of the course (its last theory month).
@@ -1316,7 +1316,7 @@ CRIA Accounts Team`;
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const notes = [];
     const late = lateJoin();
-    if (late) notes.push(`Joined late: ${late.joined} (batch began ${late.began})`);
+    if (late) notes.push(`Joined late (${late.n} month${late.n > 1 ? 's' : ''}): 1st instalment ${late.joinedS}, batch ${late.beganS}`);
     if (p.pct) notes.push(`${p.pct}% off coursework (${p.why})`);
     if (p.criaSup && p.sdPct) notes.push(p.sdPct === 100 ? `Free supervision (${p.sdWhy})` : `${p.sdPct}% off supervision (${p.sdWhy})`);
     if (p.regC) notes.push(p.regC.spread ? `Registration concession: ${m(p.regC.bal)} ${p.regC.inTxt.replace('your ', '')}` : `Registration concession: ${m(p.regC.bal)} paid later (${p.regC.end ? 'by ' : ''}${calMonth(st, p.regC.month)})`);
@@ -1676,7 +1676,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-8';
+  const BUILD = '2026-12-22-9';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
