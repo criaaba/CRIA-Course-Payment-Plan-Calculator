@@ -645,9 +645,9 @@ button.mcopy.wide{justify-self:start}
     {
       id: 'A6', track: 'ABAT', name: 'Batch 6 – December 2026', current: true,
       began: [2027, 1],          // the batch's first instalment month (Month 1): a learner whose first instalment is later is marked "Joined late"
-      // Month 1 of the payment cycle, filled in for Accounts in step 4: [2027, 1] = January 2027 for every course,
-      // or one per course, e.g. {'ABAT': [2026, 3], 'QBA': [2026, 5]}. null = Accounts chooses.
-      startMonth: null,
+      // Month 1 of the payment cycle (the first instalment), filled in for Accounts in step 4: [2027, 1] = January 2027.
+      // Learners register and pay the registration fee before this (e.g. Oct–Dec). null = Accounts chooses.
+      startMonth: [2027, 1],
       // Coursework discount guide buttons. range = the usual range when the % is agreed case by case.
       discounts: [{pct: 5, why: 'Early Bird'}, {pct: 10, why: 'Pair Discount'}, {pct: 15, why: 'Group Discount (3 or More)', label: 'Group (3+)'}, {pct: 30, why: 'CRIA Employee', range: [30, 60]}],
       maxDiscount: 60,           // highest coursework discount, %
@@ -668,9 +668,9 @@ button.mcopy.wide{justify-self:start}
     {
       id: 'Q6', track: 'QQ', name: 'Batch 6 – December 2026', current: true,
       began: [2027, 1],          // the batch's first instalment month (Month 1): a learner whose first instalment is later is marked "Joined late"
-      // Month 1 of the payment cycle, filled in for Accounts in step 4: [2027, 1] = January 2027 for every course,
-      // or one per course, e.g. {'ABAT': [2026, 3], 'QBA': [2026, 5]}. null = Accounts chooses.
-      startMonth: null,
+      // Month 1 of the payment cycle (the first instalment), filled in for Accounts in step 4: [2027, 1] = January 2027.
+      // Learners register and pay the registration fee before this (e.g. Oct–Dec). null = Accounts chooses.
+      startMonth: [2027, 1],
       // Coursework discount guide buttons. range = the usual range when the % is agreed case by case.
       discounts: [{pct: 5, why: 'Early Bird'}, {pct: 10, why: 'Pair Discount'}, {pct: 15, why: 'Group Discount (3 or More)', label: 'Group (3+)'}, {pct: 30, why: 'CRIA Employee', range: [30, 60]}],
       maxDiscount: 60,           // highest coursework discount, %
@@ -1676,7 +1676,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-9';
+  const BUILD = '2026-12-22-10';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
