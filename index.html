@@ -212,6 +212,7 @@ button.clearbtn svg{width:16px;height:16px}
 @media print{.b5sched tr.pd td{background:#F2FAF5;color:#1E7A44}.b5sched td:last-child{font-weight:700;color:#1E7A44}}
 #b5Rates{display:none}@media screen{.b5 main>section.card>:not(#b5Rates){display:none!important}.b5 #b5Rates{display:block}}
 #b5Rates .sch{width:100%;border-collapse:collapse}#b5Rates .sch th{background:var(--bg);padding:12px 10px;text-align:left;font-size:13px;color:var(--mute);font-weight:600}#b5Rates .sch td{padding:12px 10px;border-bottom:1px solid var(--line)}#b5Rates .sch .n{text-align:right;white-space:nowrap}#b5Rates .sch td.n:nth-child(2){font-weight:800}#b5Rates .sch small.mn{display:block;font-size:12px;color:var(--mute);font-weight:600}#b5Rates .sch td.z{color:var(--mute)}#b5Rates .pdok{color:var(--green,#15803d);font-weight:700}
+.ob5{display:none}.b5 .ob5{display:revert}.b5 .nb5,.b5 #pasteWrap,.b5 #pasteMsg{display:none!important}
 .b5sum{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#F3ECFA,#2A2036);font-size:14.5px;line-height:1.6}
 #b5Check.bad,#b5Note.bad{color:var(--red);font-weight:700}
 .b5row{margin-top:12px}.b5row button.dl{margin-top:0}
@@ -403,9 +404,10 @@ button.mcopy.wide{justify-self:start}
     </section>
 
     <section class="step admin" id="adminTop" hidden>
-      <div class="ahead"><h2><span class="sn">2</span>Paste the Learner's Row</h2><button type="button" class="clearbtn" id="clearL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Clear for Next Learner</button></div>
-      <p class="clearok" id="clearOk" role="status" hidden>Cleared. Paste the next learner's row.</p>
-      <div class="seg" role="radiogroup" aria-label="How to add the learner's details">
+      <div class="ahead"><h2><span class="sn">2</span><span class="nb5">Paste the Learner's Row</span><span class="ob5">New Learner</span></h2><button type="button" class="clearbtn" id="clearL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Clear for Next Learner</button></div>
+      <p class="clearok" id="clearOk" role="status" hidden>Cleared. Ready for the next learner.</p>
+      <p class="hint ob5" style="margin:0">Type this learner's details in step 3. Earlier batches aren't in the Google Sheet, so there's nothing to paste.</p>
+      <div class="seg nb5" role="radiogroup" aria-label="How to add the learner's details">
         <button type="button" role="radio" id="modeSheet" aria-checked="true">Paste From Google Sheet<small>Learner submitted a request</small></button>
         <button type="button" role="radio" id="modeManual" aria-checked="false">Enter Manually<small>No form submitted</small></button>
       </div>
@@ -414,8 +416,8 @@ button.mcopy.wide{justify-self:start}
     </section>
 
     <section class="step admin" id="adminWho" hidden>
-      <h2><span class="sn">3</span>Check the Learner's Details &amp; Choices</h2>
-      <p class="hint" style="margin:0">Green ticks came from the Sheet. Fix anything without a tick.</p>
+      <h2><span class="sn">3</span><span class="nb5">Check the Learner's Details &amp; Choices</span><span class="ob5">Type the Learner's Details</span></h2>
+      <p class="hint nb5" style="margin:0">Green ticks came from the Sheet. Fix anything without a tick.</p><p class="hint ob5" style="margin:0">Type the learner's name, phone and course.</p>
       <div class="fields">
         <label class="f full">Full Name<input id="lName" type="text" maxlength="100" autocomplete="off"></label>
         <label class="f">Email ID<input id="lEmail" type="email" maxlength="200" autocomplete="off"></label>
@@ -1704,9 +1706,9 @@ CRIA Accounts Team`;
     $('course').selectedIndex = 0; $('sup').selectedIndex = 0; $('pay').value = 'monthly'; $('dur').selectedIndex = 0;
     if (expanded) $('expand').click();
     onCourse(); $('supStart').selectedIndex = 0; calc(); syncPresets();
-    setMode(false);
+    setMode(isB5());
     $('clearOk').hidden = false; setTimeout(() => { $('clearOk').hidden = true; }, 4000);
-    window.scrollTo({top: 0, behavior: 'smooth'}); $('paste').focus({preventScroll: true});
+    window.scrollTo({top: 0, behavior: 'smooth'}); $(isB5() ? 'lName' : 'paste').focus({preventScroll: true});
   });
   $('modeSheet').addEventListener('click', () => setMode(false));
   $('modeManual').addEventListener('click', () => setMode(true));
@@ -1902,7 +1904,9 @@ CRIA Accounts Team`;
       : b.legacy ? `<b>${esc(t)} – ${esc(b.name)}</b> is for existing learners: step 4 makes their rows for the Fee Register from what they signed up for. It stays chosen for the next learner.`
       : `Courses, fees, discounts and rules below are for <b>${esc(t)} – ${esc(b.name)}</b>.${b.current ? '' : ' <b>This is not the current batch.</b>'} It stays chosen for the next learner.`;
     document.body.classList.toggle('bpend', !!b.pending && isAdmin());
+    const wasB5 = document.body.classList.contains('b5');
     document.body.classList.toggle('b5', !!b.legacy && isAdmin());
+    if (!!b.legacy !== wasB5) setMode(!!b.legacy);
     b5Render();
   }
   function useBatches() {
@@ -1920,7 +1924,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-26';
+  const BUILD = '2026-12-22-27';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
