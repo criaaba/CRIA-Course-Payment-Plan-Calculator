@@ -209,7 +209,9 @@ button.clearbtn svg{width:16px;height:16px}
 .b5t td small{display:block;font-size:12px;color:var(--mute);font-weight:400}.b5t input{min-height:38px!important;padding:6px 8px!important;font-size:14px!important;width:100%;min-width:0}.b5t input.amt{width:96px;text-align:right}.b5t tr.pd td:first-child{color:light-dark(#137333,#7BD88F);font-weight:700}
 .b5sum{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#F3ECFA,#2A2036);font-size:14.5px;line-height:1.6}
 #b5Check.bad,#b5Note.bad{color:var(--red);font-weight:700}
-button#b5Btn{width:calc(100% - 38px);max-width:calc(100% - 38px)}@media(max-width:560px){button#b5Btn{width:100%;max-width:100%}}
+.b5row{margin-top:12px}.b5row button.dl{margin-top:0}
+@media print{html body.b5 main>section.card{display:block!important}html body.b5 main>section.card>:not(#psum):not(#cal){display:none!important}html body.b5 .b5sched{display:table!important}}
+.b5sched{display:none;width:100%;border-collapse:collapse;margin:10px 0 0;font-size:10px}.b5sched th{padding:4px 8px;background:#F3F4F6;font-size:9.5px;text-align:left}.b5sched td{padding:3px 8px;border-bottom:1px solid #E5E7EB}.b5sched .n{text-align:right}.b5sched tfoot td{border-top:2px solid #7B4BB0;border-bottom:0;font-weight:800}
 .b5 main>section.card,.b5 #adminStart,.b5 #adjBox,.b5 #adminPay,.b5 #adminSend,.b5 .step.sh:has(#sup),.b5 .step.sh:has(#pay),.b5 #empWrap,.b5 #howStaff{display:none!important}
 .late{margin:10px 0 0;padding:10px 12px;border-radius:10px;border:2px solid #E0A800;background:light-dark(#FFF6D6,#3A3216);color:var(--ink);font-size:15px}.late b{color:light-dark(#8A5A00,#FFD66B)}
 #startHint.bad,#dlNote.bad,#rcHint.bad{color:var(--red);font-weight:700}
@@ -460,7 +462,10 @@ button.mcopy.wide{justify-self:start}
       <div class="b5sum" id="b5Sum"></div>
       <div class="scroll"><table class="b5t"><thead><tr><th>Payment</th><th>Amount (₹)</th></tr></thead><tbody id="b5Rows"></tbody></table></div>
       <p class="hint" id="b5Check" style="margin:8px 0 0"></p>
-      <button type="button" class="ghost dl" id="b5Btn" style="margin-top:12px">Copy for Register</button>
+      <div class="dlrow b5row">
+        <button type="button" class="ghost dl" id="b5Pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download PDF</button>
+        <button type="button" class="ghost dl" id="b5Btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Copy for Register</button>
+      </div>
       <p class="hint" id="b5Note" style="margin:8px 0 0"></p>
       <section class="mailbox" id="b5Copy" hidden aria-label="Batch 5 rows for the Fee Register">
         <p class="mailok" id="b5Ok" role="status"></p>
@@ -1174,6 +1179,7 @@ button.mcopy.wide{justify-self:start}
   let wasOpen = false, oldTitle = null;
   let printExpanded = null;
   window.addEventListener('beforeprint', () => {
+    if (isB5()) { b5PrintFill(); if (oldTitle === null) { wasOpen = excl.open; oldTitle = document.title; } document.title = b5Title(); return; }
     // Page 1 shows the grouped schedule; page 2 is a month-by-month payment calendar.
     if (printExpanded === null) { printExpanded = expanded; expanded = false; calc(); }
     const p = plan;
@@ -1427,6 +1433,14 @@ CRIA Accounts Team`;
     const ok = await b5CopyNow();
     $('b5Ok').textContent = ok ? `✓ ${out.length} rows copied for ${nm}. Now paste them into the Fee Register:` : 'Could not copy. Click Copy Again.';
     $('b5Copy').scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+  $('b5Pdf').addEventListener('click', () => {
+    const note = (t, bad) => { $('b5Note').textContent = t; $('b5Note').classList.toggle('bad', !!bad); };
+    if (updReady) { note('The page has been updated. Click Refresh Now in the red bar at the top first. Your work is kept.', true); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+    if (!b5Calc()) { note('Choose the learner’s course first.', true); return; }
+    if (b5Amts().some(a => !Number.isFinite(a) || a < 0)) { note('Check the amounts: each must be a number.', true); return; }
+    note('In the window that opens, choose “Save as PDF”.');
+    try { window.print(); } catch (e) {}
   });
   $('b5Again').addEventListener('click', async () => {
     const ok = await b5CopyNow(), b = $('b5Again'); b.textContent = ok ? 'Copied ✓' : 'Could not copy'; setTimeout(() => { b.textContent = 'Copy Again'; }, 1500);
@@ -1767,6 +1781,35 @@ CRIA Accounts Team`;
       : `${rows.length} payments, adding up to <b>${m(sum)}</b>.` +
         (diff ? ` The amounts add up to ${m(sum)}, which is ${m(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than the total fee. That is fine only if it matches the learner’s records.` : '');
   }
+  // Batch 5 PDF (internal reference): the same layout as Batch 6 – summary, fees and schedule on page 1, payment calendar on page 2.
+  const b5Amts = () => b5Read().map(r => +String(r.amt).replace(/[₹,\s]/g, '') || 0);
+  const b5Title = () => { const nm = $('lName').value.trim(); return `CRIA Payment Plan - ${nm ? nm + ' - ' : ''}${$('course').value} - ${B.name}`; };
+  function b5PrintFill() {
+    const p = b5Calc(); if (!p) return;
+    const amts = b5Amts(), sum = amts.reduce((a, b) => a + b, 0), nm = $('lName').value.trim(), em = $('lEmail').value.trim(), ph = $('lPhone').value.trim();
+    const supTxt = p.sup.id === 'none' ? 'Not in the plan' : p.sup.id === 'group' ? 'Group only' : p.c.sup.length > 1 ? 'Full' : 'Included';
+    const items = [['Full Name', nm || '—'], ['Email ID', em || '—'], ['Cell Number', ph || '—'], ['Payment Cycle Starts', p.rows[1] ? p.rows[1].name : '—'],
+      ['Course', $('course').value], ['Payment Plan', `Monthly Instalments, ${p.n} Months`], ['Supervision', supTxt], ['Discount', p.d ? `${p.d.pct}% ${p.d.why}` : 'None']];
+    const stamp = ['Internal reference – Batch 5 (existing learner)', p.d ? `Discount applied: ${p.d.pct}% (${p.d.why}) on ${p.d.on === 'total' ? 'the whole total' : 'coursework only'}` : '',
+      sum !== p.total ? `Amounts adjusted to match records (total ${m(sum)})` : ''].filter(Boolean).join(' · ');
+    const cwOff = p.d && p.d.on === 'coursework' ? p.off : 0, totOff = p.d && p.d.on === 'total' ? p.off : 0;
+    const fees = `<div class="fees">
+        <div><span>Coursework Fee</span>${cwOff ? `<s>${m(p.c.coursework)}</s> ` : ''}<b>${m(p.c.coursework - cwOff)}</b><em>${cwOff ? `${p.d.pct}% discount (${esc(p.d.why)})` : `Includes the ${m(p.c.advance)} advance`}</em></div>
+        <div><span>Supervision Fees</span><b>${p.sup.fee ? m(p.sup.fee) : 'Not included'}</b><em>${esc(p.sup.detail || (p.d && p.d.noSup ? 'Waived (CRIA employee)' : 'Not in this plan'))}</em></div>
+        <div class="tot"><span>Total Course Fees</span>${totOff ? `<s>${m(p.full)}</s> ` : ''}<b>${m(sum)}</b>${totOff ? `<em>${p.d.pct}% ${esc(p.d.why)} on the whole total</em>` : ''}</div></div>`;
+    const sched = `<table class="b5sched"><thead><tr><th>Payment</th><th>Pay By</th><th class="n">Amount</th></tr></thead><tbody>` +
+      p.rows.map((r, i) => `<tr><td>${esc(i ? r.name : 'Advance (registration fee)')}</td><td>${i ? esc(longDate(new Date(r.payBy + 'T00:00'))) : 'At registration'}</td><td class="n">${m(amts[i])}</td></tr>`).join('') +
+      `</tbody><tfoot><tr><td>Total</td><td></td><td class="n">${m(sum)}</td></tr></tfoot></table>`;
+    $('psum').innerHTML = `<p class="stamp">${esc(stamp)}</p><h2>Payment Plan <span class="bpill">${esc(B.name)}</span></h2><dl>` +
+      items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') + `</dl>${fees}${sched}<p>Prepared by CRIA on ${esc(longDate(new Date()))} for internal reference. Payments are due by the 10th of each month.</p>`;
+    $('cal').innerHTML = `<h2>Monthly Payment Calendar <span class="selfck">(Tracker)</span></h2>
+      <p class="calnote"><b>Payments are due by the 10th of each month.</b> Tick each payment as it is received and note the date.</p>
+      <p class="calsub">${esc([nm, $('course').value, `${p.n} months`, B.name].filter(Boolean).join(' · '))}</p>
+      <table><thead><tr><th class="tick">Paid</th><th>Month</th><th class="n">Amount Due</th><th class="dp">Date Paid</th></tr></thead><tbody>` +
+      p.rows.map((r, i) => `<tr><td class="tick"><span class="box"></span></td><td>${esc(i ? r.name : 'Advance')}<small>${i ? `Month ${i}` : 'At registration'}</small></td><td class="n">${m(amts[i])}</td><td class="dp"></td></tr>`).join('') +
+      `</tbody><tfoot><tr><td></td><td><b>Total</b></td><td class="n"><b>${m(sum)}</b></td><td></td></tr></tfoot></table>
+      <p class="calsub">${p.rows.length} payments in total, including the advance.</p>`;
+  }
   let b5Text = '';
   const b5CopyNow = async () => { try { await navigator.clipboard.writeText(b5Text); return true; } catch (e) { return false; } };
 
@@ -1817,7 +1860,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-14';
+  const BUILD = '2026-12-22-15';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
