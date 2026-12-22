@@ -205,6 +205,7 @@ button.clearbtn svg{width:16px;height:16px}
 .fromSheet{border:2px solid #2E9E5B!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%232E9E5B'/%3E%3Cpath d='M5.5 10.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-size:18px!important;background-position:right 12px center!important;padding-right:40px!important}
 .needSheet{border:2px solid #C98A12!important}
 .needStart{border:2px solid var(--red)!important}
+.late{margin:10px 0 0;padding:10px 12px;border-radius:10px;border:2px solid #E0A800;background:light-dark(#FFF6D6,#3A3216);color:var(--ink);font-size:15px}.late b{color:light-dark(#8A5A00,#FFD66B)}
 #startHint.bad,#dlNote.bad,#rcHint.bad{color:var(--red);font-weight:700}
 select.fromSheet{background-position:right 34px center!important;padding-right:60px!important}
 .presets{display:grid;grid-template-columns:repeat(4,minmax(86px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px}
@@ -447,6 +448,7 @@ button.mcopy.wide{justify-self:start}
       <p class="hint" style="margin:0 0 8px">The month of the learner's first instalment (Month 1). The schedule, PDF and email then show real months, e.g. Mar 2027.</p>
       <span class="pair"><select id="sMonth" aria-label="Start month" aria-required="true"></select><select id="sYear" aria-label="Start year" aria-required="true"></select></span>
       <span class="hint" id="startHint"></span>
+      <p class="late" id="lateBox" hidden></p>
     </section>
 
     <section class="step admin" id="adjBox" hidden>
@@ -642,6 +644,7 @@ button.mcopy.wide{justify-self:start}
     {id: 'Q5', track: 'QQ', name: 'Batch 5 – May 2026', pending: true, startMonth: [2026, 5]},
     {
       id: 'A6', track: 'ABAT', name: 'Batch 6 – December 2026', current: true,
+      began: [2026, 12],         // when the batch began: a learner starting later is marked "Joined late" (step 4 and register)
       // Month 1 of the payment cycle, filled in for Accounts in step 4: [2027, 1] = January 2027 for every course,
       // or one per course, e.g. {'ABAT': [2026, 3], 'QBA': [2026, 5]}. null = Accounts chooses.
       startMonth: null,
@@ -664,6 +667,7 @@ button.mcopy.wide{justify-self:start}
     },
     {
       id: 'Q6', track: 'QQ', name: 'Batch 6 – December 2026', current: true,
+      began: [2026, 12],         // when the batch began: a learner starting later is marked "Joined late" (step 4 and register)
       // Month 1 of the payment cycle, filled in for Accounts in step 4: [2027, 1] = January 2027 for every course,
       // or one per course, e.g. {'ABAT': [2026, 3], 'QBA': [2026, 5]}. null = Accounts chooses.
       startMonth: null,
@@ -693,7 +697,7 @@ button.mcopy.wide{justify-self:start}
   const trackBatches = t => BATCHES.filter(b => b.track === t);
   const CUR = Object.fromEntries(TRACKS.map(t => [t.id, trackBatches(t.id).find(b => b.current) || trackBatches(t.id).at(-1)]));
   // A pending batch borrows its track's current settings only so the page keeps working; nothing can be made for it.
-  BATCHES.filter(b => b.pending).forEach(b => { const {id, name, track} = b; Object.assign(b, CUR[track], {id, name, track, current: false, pending: true, startMonth: b.startMonth || null}); });
+  BATCHES.filter(b => b.pending).forEach(b => { const {id, name, track} = b; Object.assign(b, CUR[track], {id, name, track, current: false, pending: true, startMonth: b.startMonth || null, began: b.began || null}); });
   BATCHES.forEach(b => b.courses.forEach(c => { c.theoryMonths = c.semesters.reduce((a, b) => a + b, 0); }));
   // SEL: the batch used for each track (Accounts' choice; the current batches on the learner page).
   // COURSES: the courses of those batches. B: the batch of the course being planned.
@@ -785,6 +789,21 @@ button.mcopy.wide{justify-self:start}
     $('sMonth').value = String(mo - 1); $('sYear').value = String(y); autoStart = `${mo - 1}|${y}`;
     $('sMonth').classList.remove('needStart'); $('sYear').classList.remove('needStart');
   };
+  // Joined late: the learner's start month is after the month their batch began (the batch's start month for their course, or began).
+  const lateJoin = () => {
+    const st = startMonth(); if (!st) return null;
+    const sm = B.startMonth, v = (Array.isArray(sm) ? sm : sm && sm[$('course').value]) || B.began;
+    if (!v) return null;
+    const b0 = new Date(v[0], v[1] - 1, 1), n = (st.getFullYear() - b0.getFullYear()) * 12 + st.getMonth() - b0.getMonth();
+    if (n < 1) return null;
+    const ml = d => `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    return {n, joined: ml(st), began: ml(b0)};
+  };
+  const showLate = () => {
+    const L = isAdmin() && !B.pending ? lateJoin() : null;
+    $('lateBox').hidden = !L;
+    if (L) $('lateBox').innerHTML = `<b>Joined late:</b> this learner starts in <b>${esc(L.joined)}</b>, ${L.n} month${L.n > 1 ? 's' : ''} after ${esc(trackLabel(B))} – ${esc(B.name)} began (${esc(L.began)}). Their payments run from ${esc(L.joined)}, and “Joined late: ${esc(L.joined)}” is added to the register notes. Check the start month is right.`;
+  };
   const calMonth = (st, i, long) => { const d = new Date(st.getFullYear(), st.getMonth() + i - 1, 1); return long ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`; };
   // A later-month choice: a month number, or 'end' = by the end of the course (its last theory month).
   const dueAt = (v, c, st) => {
@@ -814,6 +833,7 @@ button.mcopy.wide{justify-self:start}
   function calc() {
     const c = course();
     const adm = isAdmin();
+    showLate();
     $('adminBatch').hidden = $('adminWho').hidden = $('adminStart').hidden = $('adjBox').hidden = $('adminPay').hidden = $('adminSend').hidden = $('adminTop').hidden = $('adminBar').hidden = $('howStaff').hidden = !adm;
     document.documentElement.classList.toggle('acc', adm);
     $('howLearner').hidden = $('learnPay').hidden = adm;
@@ -1295,6 +1315,8 @@ CRIA Accounts Team`;
     const p = plan, st = startMonth(), nm = tidy($('lName').value), ph = tidy($('lPhone').value);
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const notes = [];
+    const late = lateJoin();
+    if (late) notes.push(`Joined late: ${late.joined} (batch began ${late.began})`);
     if (p.pct) notes.push(`${p.pct}% off coursework (${p.why})`);
     if (p.criaSup && p.sdPct) notes.push(p.sdPct === 100 ? `Free supervision (${p.sdWhy})` : `${p.sdPct}% off supervision (${p.sdWhy})`);
     if (p.regC) notes.push(p.regC.spread ? `Registration concession: ${m(p.regC.bal)} ${p.regC.inTxt.replace('your ', '')}` : `Registration concession: ${m(p.regC.bal)} paid later (${p.regC.end ? 'by ' : ''}${calMonth(st, p.regC.month)})`);
@@ -1654,7 +1676,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-6';
+  const BUILD = '2026-12-22-7';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
