@@ -675,7 +675,7 @@ button.mcopy.wide{justify-self:start}
     // Batch 5: existing learners only (no new ones). Accounts enters them in step 4 ("Batch 5 Plan & Payments So Far")
     // to make clean rows for the Fee Register; no PDF or email. All plans are monthly; first instalment June 2026, paid by the 10th.
     // advance: taken off the total first. sup: supervision options (fee added to the coursework).
-    // discounts: on 'total' (coursework + supervision) or 'coursework' only; noSup: supervision waived.
+    // discounts: on 'total' (coursework + supervision) or 'coursework' only; noSup: supervision free (CRIA employees), shown as 'Free (CRIA employee)'.
     // Amounts: (total − advance) ÷ months; leftover rupees go +₹1 into the first months.
     {id: 'A5', track: 'ABAT', name: 'Batch 5', startMonth: [2026, 6], legacy: {first: [2026, 6], payDay: 10,
       courses: {ABAT: {coursework: 40000, advance: 15000, plans: [3],
@@ -1424,7 +1424,7 @@ CRIA Accounts Team`;
     const rows = b5Read(), amts = rows.map(r => +r.amt.replace(/[₹,\s]/g, ''));
     if (amts.some(a => !Number.isFinite(a) || a < 0)) { note('Check the amounts: each must be a number.', true); return; }
     const L = B.legacy, f0 = iso(new Date(L.first[0], L.first[1] - 1, 1));
-    const info = `Batch 5 · ${p.n} months · Supervision: ${p.sup.id === 'none' ? 'not in the plan' : p.sup.id === 'group' ? 'group only' : 'included'}` +
+    const info = `Batch 5 · ${p.n} months · Supervision: ${p.free ? 'free (CRIA employee)' : p.sup.id === 'none' ? 'not in the plan' : p.sup.id === 'group' ? 'group only' : 'included'}` +
       (p.d ? ` · ${p.d.pct}% off ${p.d.on === 'total' ? 'the whole total' : 'coursework'} (${p.d.why})` : ' · No discount') + ` · Total fee ${m(p.total)}`;
     const out = rows.map((r, i) => [nm, B.name, ph, $('course').value, p.rows[i].label, i ? p.rows[i].payBy : (b5Form() || f0), String(amts[i]), '', '', i ? '' : tidy(info)]);
     b5Text = out.map(r => r.join('\t')).join('\n');
@@ -1729,7 +1729,8 @@ CRIA Accounts Team`;
     const L = B.legacy, f0 = new Date(L.first[0], L.first[1] - 1, 1);
     const set = (id, opts) => { const v = $(id).value; $(id).innerHTML = opts.map(([k, t]) => `<option value="${esc(String(k))}">${esc(t)}</option>`).join(''); if (opts.some(o => String(o[0]) === v)) $(id).value = v; };
     set('b5Plan', c.plans.map(n => [n, `${n} months (${monLbl(f0)} – ${monLbl(new Date(f0.getFullYear(), f0.getMonth() + n - 1, 1))})`]));
-    set('b5Sup', c.sup.map(o => [o.id, o.fee ? `${o.label} = ${m(o.fee)}` : o.label]));
+    const emp = L.discounts.some(d => d.noSup && `${d.pct}|${d.why}` === $('b5Disc').value);
+    set('b5Sup', c.sup.map(o => [o.id, o.fee ? `${o.label} = ${m(o.fee)}` : o.id === 'none' && emp ? 'Free (CRIA employee)' : o.label]));
     set('b5Disc', [['', 'None'], ...L.discounts.map(d => [`${d.pct}|${d.why}`, `${d.pct}% ${d.why} (on ${d.on === 'total' ? 'the whole total' : 'coursework'})`])]);
     $('b5Plan').disabled = c.plans.length < 2; $('b5Sup').disabled = c.sup.length < 2;
   }
@@ -1746,7 +1747,7 @@ CRIA Accounts Team`;
       const dt = new Date(L.first[0], L.first[1] - 1 + i, 1);
       rows.push({label: monLbl(dt), name: `${MONTHS[dt.getMonth()]} ${dt.getFullYear()}`, amt: q + (i < r ? 1 : 0), payBy: iso(new Date(dt.getFullYear(), dt.getMonth(), L.payDay))});
     }
-    return {c, n, sup, d, full, off, total, rest, q, r, rows};
+    return {c, n, sup, d, full, off, total, rest, q, r, rows, free: !!(d && d.noSup && sup.id === 'none')};
   }
   const b5Read = () => [...$('b5Rows').querySelectorAll('tr')].map(tr => { const v = [...tr.querySelectorAll('input')].map(i => i.value.trim()); return {amt: v[0]}; });
   function b5Render() {
@@ -1762,12 +1763,12 @@ CRIA Accounts Team`;
       return `<tr><td><b>${esc(i ? r.label : r.name)}</b>${by ? `<small>Pay by ${esc(by)}</small>` : '<small>At registration</small>'}</td>` +
         `<td><input class="amt" inputmode="numeric" aria-label="${esc(r.name)} amount" value="${esc(same && o.amt ? o.amt : String(r.amt))}"></td></tr>`;
     }).join('');
-    const supTxt = p.sup.fee ? ` + supervision ${m(p.sup.fee)}${p.sup.detail ? ` (${p.sup.detail})` : ''} = ${m(p.full)}` : ' (no supervision in the plan)';
+    const supTxt = p.sup.fee ? ` + supervision ${m(p.sup.fee)}${p.sup.detail ? ` (${p.sup.detail})` : ''} = ${m(p.full)}` : p.free ? ' + supervision free (CRIA employee)' : ' (no supervision in the plan)';
     const parts = [`Coursework ${m(p.c.coursework)}${supTxt}`];
     if (p.d) parts.push(`${p.d.pct}% ${p.d.why} on ${p.d.on === 'total' ? 'the whole total' : 'coursework only'}: −${m(p.off)}`);
     parts.push(`<b>Total fee ${m(p.total)}</b>`, `Advance ${m(p.c.advance)}`,
       `Left to pay ${m(p.rest)} over ${p.n} months: <b>${p.r ? `${m(p.q + 1)} × ${p.r}, then ${m(p.q)} × ${p.n - p.r}` : `${m(p.q)} × ${p.n}`}</b>`);
-    $('b5Sum').innerHTML = parts.join(' · ') + (p.d && p.d.noSup && p.sup.fee ? '<br><b>Note:</b> CRIA employees usually had supervision waived. Keep it only if their records show it.' : '');
+    $('b5Sum').innerHTML = parts.join(' · ') + (p.d && p.d.noSup && p.sup.fee ? '<br><b>Note:</b> CRIA employees got supervision free. Choose “Free (CRIA employee)” unless their records show they paid for it.' : '');
     b5Check();
   }
   function b5Check() {
@@ -1787,7 +1788,7 @@ CRIA Accounts Team`;
   function b5PrintFill() {
     const p = b5Calc(); if (!p) return;
     const amts = b5Amts(), sum = amts.reduce((a, b) => a + b, 0), nm = $('lName').value.trim(), em = $('lEmail').value.trim(), ph = $('lPhone').value.trim();
-    const supTxt = p.sup.id === 'none' ? 'Not in the plan' : p.sup.id === 'group' ? 'Group only' : p.c.sup.length > 1 ? 'Full' : 'Included';
+    const supTxt = p.free ? 'Free (CRIA employee)' : p.sup.id === 'none' ? 'Not in the plan' : p.sup.id === 'group' ? 'Group only' : p.c.sup.length > 1 ? 'Full' : 'Included';
     const items = [['Full Name', nm || '—'], ['Email ID', em || '—'], ['Cell Number', ph || '—'], ['Payment Cycle Starts', p.rows[1] ? p.rows[1].name : '—'],
       ['Course', $('course').value], ['Payment Plan', `Monthly Instalments, ${p.n} Months`], ['Supervision', supTxt], ['Discount', p.d ? `${p.d.pct}% ${p.d.why}` : 'None']];
     const stamp = ['Internal reference – Batch 5 (existing learner)', p.d ? `Discount applied: ${p.d.pct}% (${p.d.why}) on ${p.d.on === 'total' ? 'the whole total' : 'coursework only'}` : '',
@@ -1795,7 +1796,7 @@ CRIA Accounts Team`;
     const cwOff = p.d && p.d.on === 'coursework' ? p.off : 0, totOff = p.d && p.d.on === 'total' ? p.off : 0;
     const fees = `<div class="fees">
         <div><span>Coursework Fee</span>${cwOff ? `<s>${m(p.c.coursework)}</s> ` : ''}<b>${m(p.c.coursework - cwOff)}</b><em>${cwOff ? `${p.d.pct}% discount (${esc(p.d.why)})` : `Includes the ${m(p.c.advance)} advance`}</em></div>
-        <div><span>Supervision Fees</span><b>${p.sup.fee ? m(p.sup.fee) : 'Not included'}</b><em>${esc(p.sup.detail || (p.d && p.d.noSup ? 'Waived (CRIA employee)' : 'Not in this plan'))}</em></div>
+        <div><span>Supervision Fees</span><b>${p.sup.fee ? m(p.sup.fee) : p.free ? 'Free' : 'Not included'}</b><em>${esc(p.sup.detail || (p.free ? 'Free for CRIA employees' : 'Not in this plan'))}</em></div>
         <div class="tot"><span>Total Course Fees</span>${totOff ? `<s>${m(p.full)}</s> ` : ''}<b>${m(sum)}</b>${totOff ? `<em>${p.d.pct}% ${esc(p.d.why)} on the whole total</em>` : ''}</div></div>`;
     const sched = `<table class="b5sched"><thead><tr><th>Payment</th><th>Pay By</th><th class="n">Amount</th></tr></thead><tbody>` +
       p.rows.map((r, i) => `<tr><td>${esc(i ? r.name : 'Advance (registration fee)')}</td><td>${i ? esc(longDate(new Date(r.payBy + 'T00:00'))) : 'At registration'}</td><td class="n">${m(amts[i])}</td></tr>`).join('') +
@@ -1860,7 +1861,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-17';
+  const BUILD = '2026-12-22-18';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
