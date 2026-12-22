@@ -245,6 +245,8 @@ button.mcopy.wide{justify-self:start}
 .ha,.hp,.adm .hl{display:none}.adm .ha{display:inline}
 @media print{.hl,.ha{display:none!important}.hp{display:inline!important}}
 .bsel{width:calc(100% - 38px);font-size:18px!important;font-weight:800;color:var(--purple);background:var(--lilac)!important;border:2px solid var(--purple)!important;border-radius:12px;padding:12px 14px!important;min-height:52px}
+.bpend #f>:not(#adminBatch),.bpend main>section.card,.bpend #howStaff{display:none!important}
+.bpend #batchNote{color:var(--red);font-size:14px}
 .bpill{display:inline-block;vertical-align:middle;background:#7B4BB0;color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:800;margin-left:8px;letter-spacing:.01em}
 .stamp{border:2px solid #7B4BB0;color:#7B4BB0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;margin:0 0 10px}
 @media print{
@@ -630,9 +632,14 @@ button.mcopy.wide{justify-self:start}
   //           'monthly' = a fixed supervision total (fee) spread evenly over the chosen
   //           practical timeline (rounded down each month, last month adjusted).
   const BATCHES = [
+    // Batch 5: its fees and rules are not added yet (pending: true). Accounts can choose it, but the page makes no plan for it.
+    {id: 'B5', name: 'Batch 5 – May 2026', pending: true,
+      // Month 1 of the payment cycle for each course: ABAT began March 2026, QASP-S and QBA began May 2026.
+      startMonth: {'ABAT': [2026, 3], 'QASP-S': [2026, 5], 'QBA': [2026, 5]}},
     {
       id: 'B6', name: 'Batch 6 – December 2026', current: true,
-      // Month 1 of the payment cycle, e.g. [2027, 1] = January 2027 (filled in for Accounts in step 4). null = Accounts chooses.
+      // Month 1 of the payment cycle, filled in for Accounts in step 4: [2027, 1] = January 2027 for every course,
+      // or one per course, e.g. {'ABAT': [2026, 3], 'QBA': [2026, 5]}. null = Accounts chooses.
       startMonth: null,
       // Coursework discount guide buttons. range = the usual range when the % is agreed case by case.
       discounts: [{pct: 5, why: 'Early Bird'}, {pct: 10, why: 'Pair Discount'}, {pct: 15, why: 'Group Discount (3 or More)', label: 'Group (3+)'}, {pct: 30, why: 'CRIA Employee', range: [30, 60]}],
@@ -665,8 +672,10 @@ button.mcopy.wide{justify-self:start}
       ]
     }
   ];
-  BATCHES.forEach(b => b.courses.forEach(c => { c.theoryMonths = c.semesters.reduce((a, b) => a + b, 0); }));
   const CURRENT = BATCHES.find(b => b.current) || BATCHES[BATCHES.length - 1];
+  // A pending batch borrows the current batch's settings only so the page keeps working; nothing can be made for it.
+  BATCHES.filter(b => b.pending).forEach(b => { const {id, name} = b; Object.assign(b, CURRENT, {id, name, current: false, pending: true, startMonth: b.startMonth || null}); });
+  BATCHES.forEach(b => b.courses.forEach(c => { c.theoryMonths = c.semesters.reduce((a, b) => a + b, 0); }));
   let B = CURRENT, COURSES = B.courses;
 
   const PAY_OPTIONS = {
@@ -711,6 +720,7 @@ button.mcopy.wide{justify-self:start}
 
   $('course').innerHTML = COURSES.map(c => `<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('');
   function onCourse() {
+    fillStart();
     const c = course();
     $('courseNote').textContent = `Theory: ${m(c.theoryFee)} · ${c.theoryMonths} months. ${c.note || ''}`;
     const pay = $('pay').value || 'monthly';
@@ -737,6 +747,20 @@ button.mcopy.wide{justify-self:start}
     $('sYear').innerHTML = '<option value="">Year</option>' + [0, 1, 2, 3].map(k => `<option>${y0 - 1 + k}</option>`).join('');
   }
   const startMonth = () => isAdmin() && $('sMonth').value !== '' && $('sYear').value ? new Date(+$('sYear').value, +$('sMonth').value, 1) : null;
+  // The batch's start month, filled in for Accounts (per course if the batch sets one per course).
+  // Left alone once Accounts has chosen a different month themselves.
+  let autoStart = '';
+  const fillStart = () => {
+    if (!isAdmin()) return;
+    const sm = B.startMonth, v = Array.isArray(sm) ? sm : sm && sm[$('course').value];
+    const cur = `${$('sMonth').value}|${$('sYear').value}`;
+    if (cur !== '|' && cur !== autoStart) return;
+    if (!v) { if (autoStart && cur === autoStart) { $('sMonth').value = ''; $('sYear').value = ''; } autoStart = ''; return; }
+    const [y, mo] = v;
+    if (![...$('sYear').options].some(o => o.value === String(y))) $('sYear').add(new Option(String(y)));
+    $('sMonth').value = String(mo - 1); $('sYear').value = String(y); autoStart = `${mo - 1}|${y}`;
+    $('sMonth').classList.remove('needStart'); $('sYear').classList.remove('needStart');
+  };
   const calMonth = (st, i, long) => { const d = new Date(st.getFullYear(), st.getMonth() + i - 1, 1); return long ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : `${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`; };
   // A later-month choice: a month number, or 'end' = by the end of the course (its last theory month).
   const dueAt = (v, c, st) => {
@@ -1132,6 +1156,10 @@ button.mcopy.wide{justify-self:start}
     }
   };
   const needUpd = () => {
+    if (B.pending && isAdmin()) {
+      $('dlNote').classList.add('bad'); $('dlNote').textContent = `${B.name}'s fees have not been added yet. Choose another batch in step 1.`;
+      window.scrollTo({top: 0, behavior: 'smooth'}); return true;
+    }
     if (!updReady) return false;
     $('dlNote').classList.add('bad'); $('dlNote').textContent = 'The page has been updated. Click Refresh Now in the red bar at the top first. Your work is kept.';
     const u = $('updBar'); u.classList.remove('flash'); void u.offsetWidth; u.classList.add('flash');
@@ -1575,12 +1603,10 @@ CRIA Accounts Team`;
     $('disc').max = String(b.maxDiscount);
     $('extBox').hidden = !b.extraMonths; if (!b.extraMonths) $('extM').value = '';
     $('regBox').hidden = !b.regConcession;
-    $('batchNote').innerHTML = `Fees, discounts and rules below are for <b>${esc(b.name)}</b>.${b === CURRENT ? '' : ' <b>This is not the current batch.</b>'} It stays chosen for the next learner.`;
-    if (b.startMonth && isAdmin() && $('sMonth').value === '' && !$('sYear').value) {
-      const [y, mo] = b.startMonth; $('sMonth').value = String(mo - 1);
-      if (![...$('sYear').options].some(o => o.value === String(y))) $('sYear').add(new Option(String(y)));
-      $('sYear').value = String(y);
-    }
+    $('batchNote').innerHTML = b.pending
+      ? `<b>${esc(b.name)}’s fees and rules have not been added yet</b>, so no plan can be made for it. Choose another batch, or send Batch 5’s details to have them added.`
+      : `Fees, discounts and rules below are for <b>${esc(b.name)}</b>.${b === CURRENT ? '' : ' <b>This is not the current batch.</b>'} It stays chosen for the next learner.`;
+    document.body.classList.toggle('bpend', !!b.pending && isAdmin());
     if (changed) { $('mailBox').hidden = true; $('regCopy').hidden = true; }
     onCourse(); syncPresets();
   }
@@ -1596,7 +1622,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-1';
+  const BUILD = '2026-12-22-3';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
