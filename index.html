@@ -644,7 +644,7 @@ button.mcopy.wide{justify-self:start}
     {id: 'Q5', track: 'QQ', name: 'Batch 5 – May 2026', pending: true, startMonth: [2026, 5]},
     {
       id: 'A6', track: 'ABAT', name: 'Batch 6 – December 2026', current: true,
-      began: [2026, 12],         // when the batch began: a learner starting later is marked "Joined late" (step 4 and register)
+      began: [2027, 1],          // when the batch began: a learner starting later is marked "Joined late" (step 4 and register)
       // Month 1 of the payment cycle, filled in for Accounts in step 4: [2027, 1] = January 2027 for every course,
       // or one per course, e.g. {'ABAT': [2026, 3], 'QBA': [2026, 5]}. null = Accounts chooses.
       startMonth: null,
@@ -667,7 +667,7 @@ button.mcopy.wide{justify-self:start}
     },
     {
       id: 'Q6', track: 'QQ', name: 'Batch 6 – December 2026', current: true,
-      began: [2026, 12],         // when the batch began: a learner starting later is marked "Joined late" (step 4 and register)
+      began: [2027, 1],          // when the batch began: a learner starting later is marked "Joined late" (step 4 and register)
       // Month 1 of the payment cycle, filled in for Accounts in step 4: [2027, 1] = January 2027 for every course,
       // or one per course, e.g. {'ABAT': [2026, 3], 'QBA': [2026, 5]}. null = Accounts chooses.
       startMonth: null,
@@ -1676,7 +1676,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-7';
+  const BUILD = '2026-12-22-8';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
