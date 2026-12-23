@@ -213,7 +213,7 @@ button.clearbtn svg{width:16px;height:16px}
 #b5Rates{display:none}@media screen{.b5 main>section.card>:not(#b5Rates){display:none!important}.b5 #b5Rates{display:block}}
 #b5Rates .sch{width:100%;border-collapse:collapse}#b5Rates .sch th{background:var(--bg);padding:12px 10px;text-align:left;font-size:13px;color:var(--mute);font-weight:600}#b5Rates .sch td{padding:12px 10px;border-bottom:1px solid var(--line)}#b5Rates .sch .n{text-align:right;white-space:nowrap}#b5Rates .sch td.n:nth-child(2){font-weight:800}#b5Rates .sch small.mn{display:block;font-size:12px;color:var(--mute);font-weight:600}#b5Rates .sch td.z{color:var(--mute)}#b5Rates .pdok{color:var(--green,#15803d);font-weight:700}
 .ob5{display:none}.b5 .ob5{display:revert}.b5 .nb5,.b5 #pasteWrap,.b5 #pasteMsg{display:none!important}
-.leftf{margin-top:12px}.leftf select{margin-top:4px}#b5Rows tr.gone td{opacity:.45;text-decoration:line-through}#b5Rows tr.gone input{pointer-events:none}
+.leftf{margin-top:12px}.refrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.refrow[hidden]{display:none}.leftf select{margin-top:4px}#b5Rows tr.gone td{opacity:.45;text-decoration:line-through}#b5Rows tr.gone input{pointer-events:none}
 .b5sum{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#F3ECFA,#2A2036);font-size:14.5px;line-height:1.6}
 #b5Check.bad,#b5Note.bad{color:var(--red);font-weight:700}
 .b5row{margin-top:12px}.b5row button.dl{margin-top:0}
@@ -470,6 +470,7 @@ button.mcopy.wide{justify-self:start}
       </div>
       <div class="b5sum" id="b5Sum"></div>
       <label class="f leftf">Left the course?<select id="b5Left"></select><span class="hint" style="margin:4px 0 0">Only if the learner stopped the course. Months after this are not due and are left out of the register and the PDF.</span></label>
+      <div class="refrow" id="b5RefWrap" hidden><label class="f">Refund given? <small>(₹, leave empty if none)</small><input id="b5Ref" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label><label class="f">Refund date<input id="b5RefDate" type="date"></label></div>
       <div class="scroll"><table class="b5t"><thead><tr><th>Payment</th><th>Amount (₹)</th><th class="pc">Paid<br><label class="pall"><input type="checkbox" id="b5All" aria-label="Tick all as paid"> All</label></th></tr></thead><tbody id="b5Rows"></tbody></table></div>
       <p class="hint" id="b5Check" style="margin:8px 0 0"></p>
       <div class="dlrow b5row">
@@ -1453,10 +1454,11 @@ CRIA Accounts Team`;
   });
   ['b5Plan', 'b5Sup', 'b5Disc'].forEach(id => $(id).addEventListener('change', b5Render));
   $('b5Left').addEventListener('change', () => { $('b5Copy').hidden = true; b5Check(); });
+  ['b5Ref', 'b5RefDate'].forEach(id => $(id).addEventListener('input', () => { $('b5Copy').hidden = true; b5Check(); }));
   // A different learner's name: put the worked-out amounts back and clear the Paid ticks (the boxes stay in place, so no click is lost).
   $('lName').addEventListener('change', () => {
     const p = isB5() && b5Calc(); if (!p || b5K(p) === b5Key) return;
-    b5Key = b5K(p); $('b5Left').value = '';
+    b5Key = b5K(p); $('b5Left').value = ''; $('b5Ref').value = ''; $('b5RefDate').value = '';
     $('b5Rows').querySelectorAll('tr').forEach((tr, i) => { const r = p.rows[i]; if (r) tr.querySelector('input.amt').value = String(r.amt); tr.querySelector('input.pdk').checked = false; tr.classList.remove('pd'); });
     $('b5Copy').hidden = true; b5Check();
   });
@@ -1478,15 +1480,22 @@ CRIA Accounts Team`;
     const planTxt = p.free ? 'Coursework + Free Supervision' : p.sup.id === 'none' ? 'Coursework only' : p.sup.id === 'group' ? 'Coursework + Group Supervision only' : 'Coursework + CRIA Supervision';
     const oldF = p.sup.id === 'old' ? `old fee ${m(p.full)}` : '';
     const disc = p.d ? `${p.d.pct}% ${p.d.why} (${oldF || (b5OnCw(p) ? 'coursework' : 'full fee')})` : oldF ? `None (${oldF})` : 'None';
-    const leftN = b5LeftTxt(p) ? `LEFT THE COURSE ${b5LeftTxt(p).replace(/^Left the course /, '').replace(/ \(only the advance was due\)/, '')}: no more instalments; what was paid is not refunded` : '';
+    const leftN = b5LeftTxt(p) ? `LEFT THE COURSE ${b5LeftTxt(p).replace(/^Left the course /, '').replace(/ \(only the advance was due\)/, '')}: no more instalments; ${b5Ref() ? `${m(b5Ref())} refunded (see the Refund row)` : 'what was paid is not refunded'}` : '';
     const leftShort = leftN.split(':')[0], last = rows.length - 1;
     const out = rows.map((r, i) => [nm, B.name, ph, em, planTxt, $('course').value, disc, p.rows[i].label, i ? p.rows[i].payBy : (b5Form() || f0), String(amts[i]), '', '', '',
       (!leftN ? (i ? '' : tidy(info)) : i === 0 && last > 0 ? `${leftShort} · ${tidy(info)}` : i === last ? [leftN, i ? '' : tidy(info)].filter(Boolean).join(' · ') : '')]);
+    const ref = b5Ref(), paidSum = amts.reduce((a, b) => a + b, 0);
+    if (ref) {
+      const rd = $('b5RefDate').value;
+      if (!rd) { note('Add the refund date (under "Refund given?").', true); $('b5RefDate').focus(); return; }
+      if (ref > paidSum) { note(`The refund (${m(ref)}) is more than the payments (${m(paidSum)}). Check the amount.`, true); $('b5Ref').focus(); return; }
+      out.push([nm, B.name, ph, em, planTxt, $('course').value, disc, 'Refund', rd, String(-ref), rd, '', '', `REFUND ${m(ref)}: paid ${m(paidSum)}, charged ${m(paidSum - ref)} in all · type the refund's UTR`]);
+    }
     b5Text = out.map(r => r.join('\t')).join('\n');
     showRegRows(out, 'b5Prev');
     $('b5Copy').hidden = false; note('');
     const ok = await b5CopyNow();
-    $('b5Ok').textContent = ok ? `✓ ${out.length} rows copied for ${nm}${p.sup.id === 'old' ? ` · Supervision at the OLD FEE (${m(p.full)} in all)` : ''} · Discount: ${p.d ? `${p.d.pct}% ${p.d.why} on ${p.sup.id === 'old' ? `the old fee of ${m(p.full)}` : b5OnCw(p) ? 'coursework only' : 'the full fee (coursework + supervision)'}` : 'none'}. Now paste them into the Fee Register:` : 'Could not copy. Click Copy Again.';
+    $('b5Ok').textContent = ok ? `✓ ${out.length} rows copied for ${nm}${ref ? ` (including a Refund row of −${m(ref)})` : ''}${p.sup.id === 'old' ? ` · Supervision at the OLD FEE (${m(p.full)} in all)` : ''} · Discount: ${p.d ? `${p.d.pct}% ${p.d.why} on ${p.sup.id === 'old' ? `the old fee of ${m(p.full)}` : b5OnCw(p) ? 'coursework only' : 'the full fee (coursework + supervision)'}` : 'none'}. Now paste them into the Fee Register:` : 'Could not copy. Click Copy Again.';
     $('b5Copy').scrollIntoView({behavior: 'smooth', block: 'start'});
   });
   $('b5Pdf').addEventListener('click', () => {
@@ -1729,7 +1738,7 @@ CRIA Accounts Team`;
     $('pasteMsg').hidden = true; $('pasteMsg').innerHTML = ''; $('paste').classList.remove('pasted'); ['adminBox', 'supBox', 'extBox', 'regBox'].forEach(id => { $(id).open = false; }); showFee(null);
     $('discWhy').selectedIndex = 0; setEmployee(''); clearTicks(); startOk();
     $('mailBox').hidden = true; $('regCopy').hidden = true; $('ok').hidden = true; $('err').textContent = '';
-    $('b5Rows').innerHTML = ''; $('b5Copy').hidden = true; $('b5Note').textContent = ''; $('b5Disc').value = ''; $('b5Plan').selectedIndex = 0; $('b5Sup').selectedIndex = 0; $('b5Left').value = ''; $('leftB6').value = ''; b5Key = '';
+    $('b5Rows').innerHTML = ''; $('b5Copy').hidden = true; $('b5Note').textContent = ''; $('b5Disc').value = ''; $('b5Plan').selectedIndex = 0; $('b5Sup').selectedIndex = 0; $('b5Left').value = ''; $('b5Ref').value = ''; $('b5RefDate').value = ''; $('b5RefWrap').hidden = true; $('leftB6').value = ''; b5Key = '';
     $('course').selectedIndex = 0; $('sup').selectedIndex = 0; $('pay').value = 'monthly'; $('dur').selectedIndex = 0;
     if (expanded) $('expand').click();
     onCourse(); $('supStart').selectedIndex = 0; calc(); syncPresets();
@@ -1857,6 +1866,7 @@ CRIA Accounts Team`;
       <div class="split"><div><span>Paid so far</span><b>${m(pd)}</b></div><div><span>Still to pay</span><b>${m(sum - pd)}</b></div></div>`;
   }
   function b5Check() {
+    $('b5RefWrap').hidden = b5Cut() === Infinity;
     const p = b5Calc(), cut = b5Cut(), rows = b5Read().filter((r, i) => i <= cut);
     b5Gone();
     $('b5All').checked = rows.length > 0 && rows.every(r => r.paid);
@@ -1869,11 +1879,13 @@ CRIA Accounts Team`;
     $('b5Check').innerHTML = bad ? 'Check the amounts: each must be a number.'
       : `${rows.length} payments, adding up to <b>${m(sum)}</b>.` +
         (nPd ? ` Ticked as paid: <b>${nPd} of ${rows.length}</b> (${m(pdAmt)}). Still to pay: <b>${m(sum - pdAmt)}</b>.` : ' Tick the payments already made, so the PDF shows them.') +
-        (left ? ` <b>${esc(left)}</b>: no more instalments after this (the remaining ${m(p.total - sum)} is not charged).` : '') +
+        (left ? ` <b>${esc(left)}</b>: no more instalments after this (the remaining ${m(p.total - sum)} is not charged).` + (b5Ref() ? ` Refund ${m(b5Ref())}: charged ${m(sum - b5Ref())} in all.` : '') : '') +
         (diff ? ` The amounts add up to ${m(sum)}, which is ${m(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than the total fee. That is fine only if it matches the learner’s records.` : '');
   }
   // Batch 5 PDF (internal reference): the same layout as Batch 6 – summary, fees and schedule on page 1, payment calendar on page 2.
   // A discount comes off coursework only when set that way, or when there is no supervision fee (then the whole fee is coursework).
+  // Refund for a learner who left: the amount (0 = none) and its date.
+  const b5Ref = () => b5Cut() === Infinity ? 0 : Math.max(0, Math.round(+$('b5Ref').value || 0));
   const b5OnCw = p => !!p.d && (p.d.on === 'coursework' || !p.sup.fee);
   const b5Amts = () => b5Read().map(r => +String(r.amt).replace(/[₹,\s]/g, '') || 0);
   // Left the course: the last payment index still due (0 = only the advance); Infinity = still on the course.
@@ -1904,7 +1916,7 @@ CRIA Accounts Team`;
         <div class="rcvd"><span>${nPd ? `✓ Paid as of ${esc(asOf)}: <b>${m(pdAmt)}</b> · ${nPd} of ${keep.length} payments` : `As of ${esc(asOf)}: no payments marked as paid`}</span><span class="bal">Still to pay: <b>${m(sum - pdAmt)}</b></span></div></div>`;
     const sched = `<table class="b5sched"><thead><tr><th>Payment</th><th>Pay By</th><th class="n">Amount</th><th>Status</th></tr></thead><tbody>` +
       keep.map((r, i) => `<tr${pdRows[i] ? ' class="pd"' : ''}><td>${esc(i ? r.name : 'Advance (registration fee)')}</td><td>${i ? esc(longDate(new Date(r.payBy + 'T00:00'))) : 'At registration'}</td><td class="n">${m(amts[i])}</td><td>${pdRows[i] ? '✓ Paid' : ''}</td></tr>`).join('') +
-      `</tbody><tfoot><tr><td>Total</td><td></td><td class="n">${m(sum)}</td><td></td></tr></tfoot></table>` + (left ? `<p><b>${esc(left)}.</b> No more instalments after this. What was paid is not refunded.</p>` : '');
+      `</tbody><tfoot><tr><td>Total</td><td></td><td class="n">${m(sum)}</td><td></td></tr></tfoot></table>` + (left ? `<p><b>${esc(left)}.</b> No more instalments after this. ${b5Ref() ? `Refund given: <b>${m(b5Ref())}</b>${$('b5RefDate').value ? ` on ${esc(longDate(new Date($('b5RefDate').value + 'T00:00')))}` : ''}, so ${m(sum - b5Ref())} was charged in all.` : 'What was paid is not refunded.'}</p>` : '');
     $('psum').innerHTML = `<p class="stamp">${esc(stamp)}</p><h2>Payment Plan <span class="bpill">${esc(B.name)}</span></h2><dl>` +
       items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') + `</dl>${fees}${sched}<p>Prepared by CRIA on ${esc(longDate(new Date()))} for internal reference. Payments are due by the 10th of each month.</p>`;
     $('cal').innerHTML = `<h2>Monthly Payment Calendar <span class="selfck">(Tracker)</span></h2>
@@ -1967,7 +1979,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-23-12';
+  const BUILD = '2026-12-23-13';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
