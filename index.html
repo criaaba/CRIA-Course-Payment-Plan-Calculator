@@ -464,7 +464,7 @@ button.mcopy.wide{justify-self:start}
       <p class="hint" style="margin:0 0 8px">For existing learners of earlier batches. Choose what the learner signed up for, and the page works out each payment. Tick <b>Paid</b> for payments already made, so the PDF shows them. Copy the rows into the Fee Register, then type the <b>date paid</b> and <b>UTR</b> there. The PDF is for internal reference; nothing is emailed to these learners.</p>
       <div class="fields">
         <label class="f">Payment Plan<select id="b5Plan"></select></label>
-        <label class="f">CRIA Supervision<select id="b5Sup"></select></label>
+        <label class="f">Takes CRIA Supervision?<select id="b5Sup"></select></label>
         <label class="f full">Discount<select id="b5Disc"></select></label>
       </div>
       <div class="b5sum" id="b5Sum"></div>
@@ -691,21 +691,21 @@ button.mcopy.wide{justify-self:start}
     // first (per course) overrides the batch's first instalment month.
     {id: 'Q4', track: 'QQ', name: 'Batch 4', startMonth: [2025, 10], legacy: {first: [2025, 10], payDay: 10,
       courses: {QBA: {coursework: 250000, advance: 25000, plans: [9, 12, 18],
-        sup: [{id: 'none', label: 'Not in the plan', fee: 0},
-              {id: 'full', label: 'Full', detail: '40 one-to-one × ₹2,500 + 35 group × ₹1,500', fee: 152500}]},
+        sup: [{id: 'none', label: 'No: coursework only', fee: 0},
+              {id: 'full', label: 'Yes: full supervision', detail: '40 one-to-one × ₹2,500 + 35 group × ₹1,500', fee: 152500}]},
         'QBA Bridge': {coursework: 100000, advance: 25000, plans: [6], first: [2026, 1], courseNote: 'Bridge course (4 months)',
-          sup: [{id: 'full', label: 'Included', detail: '10 one-to-one + 15 group (25 hours)', fee: 50000}]}},
+          sup: [{id: 'full', label: 'Yes: included in the Bridge course', detail: '10 one-to-one + 15 group (25 hours)', fee: 50000}]}},
       discounts: [{pct: 10, why: 'Discount', on: 'total'}, {pct: 25, why: 'Discount', on: 'total'},
                   {pct: 30, why: 'Combined (20% + 5% + 5%)', on: 'total'}, {pct: 33, why: 'CRIA Employee', on: 'total'}]}},
     {id: 'A5', track: 'ABAT', name: 'Batch 5', startMonth: [2026, 6], legacy: {first: [2026, 6], payDay: 10,
       courses: {ABAT: {coursework: 40000, advance: 15000, plans: [3],
-        sup: [{id: 'full', label: 'Included', detail: '3 one-to-one × ₹1,500 + 12 group × ₹1,000', fee: 16500}]}},
+        sup: [{id: 'full', label: 'Yes: full supervision', detail: '3 one-to-one × ₹1,500 + 12 group × ₹1,000', fee: 16500}]}},
       discounts: [{pct: 5, why: 'Early Bird', on: 'total'}]}},
     {id: 'Q5', track: 'QQ', name: 'Batch 5', startMonth: [2026, 6], legacy: {first: [2026, 6], payDay: 10,
       courses: {QBA: {coursework: 250000, advance: 25000, plans: [9, 12],
-        sup: [{id: 'none', label: 'Not in the plan', fee: 0},
-              {id: 'group', label: 'Group only', detail: '35 group × ₹1,500', fee: 52500},
-              {id: 'full', label: 'Full', detail: '40 one-to-one × ₹2,500 + 35 group × ₹1,500', fee: 152500}]}},
+        sup: [{id: 'none', label: 'No: coursework only', fee: 0},
+              {id: 'group', label: 'Yes: group only', detail: '35 group × ₹1,500', fee: 52500},
+              {id: 'full', label: 'Yes: full supervision', detail: '40 one-to-one × ₹2,500 + 35 group × ₹1,500', fee: 152500}]}},
       discounts: [{pct: 5, why: 'Early Bird', on: 'total'}, {pct: 15, why: 'Group Discount (3 or More)', on: 'coursework'},
                   {pct: 20, why: 'CRIA Employee', on: 'coursework', noSup: true}]}},
     {
@@ -1762,7 +1762,7 @@ CRIA Accounts Team`;
     const set = (id, opts) => { const v = $(id).value; $(id).innerHTML = opts.map(([k, t]) => `<option value="${esc(String(k))}">${esc(t)}</option>`).join(''); if (opts.some(o => String(o[0]) === v)) $(id).value = v; };
     set('b5Plan', c.plans.map(n => [n, `${n} months (${monLbl(f0)} – ${monLbl(new Date(f0.getFullYear(), f0.getMonth() + n - 1, 1))})`]));
     const emp = L.discounts.some(d => d.noSup && `${d.pct}|${d.why}` === $('b5Disc').value);
-    set('b5Sup', c.sup.map(o => [o.id, o.fee ? `${o.label} = ${m(o.fee)}` : o.id === 'none' && emp ? 'Free (CRIA employee)' : o.label]));
+    set('b5Sup', c.sup.map(o => [o.id, o.fee ? `${o.label} = ${m(o.fee)}` : o.id === 'none' && emp ? 'Yes: free (CRIA employee)' : o.label]));
     set('b5Disc', [['', 'None'], ...L.discounts.map(d => [`${d.pct}|${d.why}`, `${d.pct}% ${d.why} (on ${d.on === 'total' ? 'the whole total' : 'coursework'})`])]);
     $('b5Plan').disabled = c.plans.length < 2; $('b5Sup').disabled = c.sup.length < 2;
   }
@@ -1803,7 +1803,7 @@ CRIA Accounts Team`;
     if (p.d) parts.push(`${p.d.pct}% ${p.d.why} on ${p.d.on === 'total' ? 'the whole total' : 'coursework only'}: −${m(p.off)}`);
     parts.push(`<b>Total fee ${m(p.total)}</b>`, `Advance ${m(p.c.advance)}`,
       `Left to pay ${m(p.rest)} over ${p.n} months: <b>${p.r ? `${m(p.q + 1)} × ${p.r}, then ${m(p.q)} × ${p.n - p.r}` : `${m(p.q)} × ${p.n}`}</b>`);
-    $('b5Sum').innerHTML = parts.join(' · ') + (p.d && p.d.noSup && p.sup.fee ? '<br><b>Note:</b> CRIA employees got supervision free. Choose “Free (CRIA employee)” unless their records show they paid for it.' : '');
+    $('b5Sum').innerHTML = parts.join(' · ') + (p.d && p.d.noSup && p.sup.fee ? '<br><b>Note:</b> CRIA employees got supervision free. Choose “Yes: free (CRIA employee)” unless their records show they paid for it.' : '');
     b5Check();
   }
   // The right-hand panel: the batch's fees and rates, its plans and discounts, and this learner's plan in numbers.
@@ -1820,7 +1820,7 @@ CRIA Accounts Team`;
       body += `<tr><td>${per}<small class="mn">${mn}</small></td><td class="n">${m(amts[i] || 0)}</td><td class="n z">${tick(i)}</td></tr>`;
       i = k + 1;
     }
-    const supFee = p.sup.fee ? m(p.sup.fee) : p.free ? 'Free' : 'Not in the plan';
+    const supFee = p.sup.fee ? m(p.sup.fee) : p.free ? 'Free (CRIA employee)' : 'None';
     el.innerHTML = `<div class="rhead"><h2>Review the Payments</h2><span class="pill">${esc($('course').value)}</span></div>
       <div class="scroll"><table class="sch"><thead><tr><th>Period</th><th class="n">Amount</th><th class="n">Paid</th></tr></thead><tbody>${body}</tbody></table></div>
       <p class="fine">The payments start in ${esc(p.rows[1] ? p.rows[1].label : '')}, due by the ${B.legacy.payDay}th of each month. Amounts are as in step 4, including any you changed.</p>
@@ -1926,7 +1926,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-23-01';
+  const BUILD = '2026-12-23-02';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
