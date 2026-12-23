@@ -1431,7 +1431,8 @@ CRIA Accounts Team`;
       const k = +$('leftB6').value; if (k < rows.length) {
         const kept = rows.slice(0, k + 1), due = kept.reduce((a, r) => a + +r[9], 0);
         const leftN = `LEFT THE COURSE after ${k ? rows[k][7] : 'the ' + rows[0][7].toLowerCase() + ' payment'}: no more instalments; what was paid is not refunded`;
-        kept.forEach(r => { r[13] = [leftN, r[13]].filter(Boolean).join(' · '); }); rows = kept; }
+        const lastK = kept.length - 1;
+        kept.forEach((r, i) => { if (i === lastK) r[13] = [leftN, r[13]].filter(Boolean).join(' · '); else if (i === 0) r[13] = [leftN.split(':')[0], r[13]].filter(Boolean).join(' · '); }); rows = kept; }
     }
     regText = rows.map(r => r.join('\t')).join('\n');
     showRegRows(rows);
@@ -1476,7 +1477,9 @@ CRIA Accounts Team`;
     const planTxt = p.free ? 'Coursework + Free Supervision' : p.sup.id === 'none' ? 'Coursework only' : p.sup.id === 'group' ? 'Coursework + Group Supervision only' : 'Coursework + CRIA Supervision';
     const disc = p.d ? `${p.d.pct}% ${p.d.why} (${b5OnCw(p) ? 'coursework' : 'full fee'})` : 'None';
     const leftN = b5LeftTxt(p) ? `LEFT THE COURSE ${b5LeftTxt(p).replace(/^Left the course /, '').replace(/ \(only the advance was due\)/, '')}: no more instalments; what was paid is not refunded` : '';
-    const out = rows.map((r, i) => [nm, B.name, ph, em, planTxt, $('course').value, disc, p.rows[i].label, i ? p.rows[i].payBy : (b5Form() || f0), String(amts[i]), '', '', '', [leftN, i ? '' : tidy(info)].filter(Boolean).join(' · ')]);
+    const leftShort = leftN.split(':')[0], last = rows.length - 1;
+    const out = rows.map((r, i) => [nm, B.name, ph, em, planTxt, $('course').value, disc, p.rows[i].label, i ? p.rows[i].payBy : (b5Form() || f0), String(amts[i]), '', '', '',
+      (!leftN ? (i ? '' : tidy(info)) : i === 0 && last > 0 ? `${leftShort} · ${tidy(info)}` : i === last ? [leftN, i ? '' : tidy(info)].filter(Boolean).join(' · ') : '')]);
     b5Text = out.map(r => r.join('\t')).join('\n');
     showRegRows(out, 'b5Prev');
     $('b5Copy').hidden = false; note('');
@@ -1962,7 +1965,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-23-09';
+  const BUILD = '2026-12-23-10';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
