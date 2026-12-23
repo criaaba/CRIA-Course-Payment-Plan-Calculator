@@ -1468,6 +1468,7 @@ CRIA Accounts Team`;
     const note = (t, bad) => { $('b5Note').textContent = t; $('b5Note').classList.toggle('bad', !!bad); };
     if (updReady) { note('The page has been updated. Click Refresh Now in the red bar at the top first. Your work is kept.', true); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
     if (!b5Calc()) { note('Choose the learner’s course first.', true); return; }
+    if (!tidy($('lName').value)) { note('Add the learner’s name first (step 3).', true); $('lName').focus(); return; }
     if (b5Amts().some(a => !Number.isFinite(a) || a < 0)) { note('Check the amounts: each must be a number.', true); return; }
     note('In the window that opens, choose “Save as PDF”.');
     try { window.print(); } catch (e) {}
@@ -1925,7 +1926,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-22-28';
+  const BUILD = '2026-12-23-01';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
