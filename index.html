@@ -1430,7 +1430,7 @@ CRIA Accounts Team`;
     if ($('leftB6').value !== '') {
       const k = +$('leftB6').value; if (k < rows.length) {
         const kept = rows.slice(0, k + 1), due = kept.reduce((a, r) => a + +r[9], 0);
-        const leftN = `LEFT THE COURSE: after ${k ? rows[k][7] : 'the ' + rows[0][7].toLowerCase() + ' payment'}, ${m(due)} due in all`;
+        const leftN = `LEFT THE COURSE after ${k ? rows[k][7] : 'the ' + rows[0][7].toLowerCase() + ' payment'}: no more instalments; what was paid is not refunded`;
         kept.forEach(r => { r[13] = [leftN, r[13]].filter(Boolean).join(' · '); }); rows = kept; }
     }
     regText = rows.map(r => r.join('\t')).join('\n');
@@ -1475,7 +1475,7 @@ CRIA Accounts Team`;
       ` · Total fee ${m(p.total)}`;
     const planTxt = p.free ? 'Coursework + Free Supervision' : p.sup.id === 'none' ? 'Coursework only' : p.sup.id === 'group' ? 'Coursework + Group Supervision only' : 'Coursework + CRIA Supervision';
     const disc = p.d ? `${p.d.pct}% ${p.d.why} (${b5OnCw(p) ? 'coursework' : 'full fee'})` : 'None';
-    const leftN = b5LeftTxt(p) ? `LEFT THE COURSE: ${b5LeftTxt(p).replace(/^Left the course /, '')}, ${m(amts.reduce((a, b) => a + b, 0))} due in all` : '';
+    const leftN = b5LeftTxt(p) ? `LEFT THE COURSE ${b5LeftTxt(p).replace(/^Left the course /, '').replace(/ \(only the advance was due\)/, '')}: no more instalments; what was paid is not refunded` : '';
     const out = rows.map((r, i) => [nm, B.name, ph, em, planTxt, $('course').value, disc, p.rows[i].label, i ? p.rows[i].payBy : (b5Form() || f0), String(amts[i]), '', '', '', [leftN, i ? '' : tidy(info)].filter(Boolean).join(' · ')]);
     b5Text = out.map(r => r.join('\t')).join('\n');
     showRegRows(out, 'b5Prev');
@@ -1846,7 +1846,7 @@ CRIA Accounts Team`;
     el.innerHTML = `<div class="rhead"><h2>Review the Payments</h2><span class="pill">${esc($('course').value)}</span></div>
       <div class="scroll"><table class="sch"><thead><tr><th>Period</th><th class="n">Amount</th><th class="n">Paid</th></tr></thead><tbody>${body}</tbody></table></div>
       <p class="fine">The payments start in ${esc(p.rows[1] ? p.rows[1].label : '')}, due by the ${B.legacy.payDay}th of each month. Amounts are as in step 4, including any you changed.</p>
-      <div class="totbox"><div class="lbl">${b5LeftTxt(p) ? 'Total Due (left the course)' : 'Total Course Fees'}</div><div class="big">${m(sum)}</div>
+      <div class="totbox"><div class="lbl">${b5LeftTxt(p) ? 'Total for the months attended' : 'Total Course Fees'}</div><div class="big">${m(sum)}</div>
         <div class="sub">${p.d ? `${p.d.pct}% ${esc(p.d.why)} applied: ${m(p.full)} − ${m(p.off)}` : 'No discount'}${b5LeftTxt(p) ? `<br><b>${esc(b5LeftTxt(p))}</b>` : sum !== p.total ? ` · plan works out to ${m(p.total)}` : ''}</div></div>
       <div class="split"><div><span>Coursework</span><b>${m(p.c.coursework)}</b></div><div><span>Supervision Fees</span><b>${supFee}</b></div></div>
       <div class="split"><div><span>Paid so far</span><b>${m(pd)}</b></div><div><span>Still to pay</span><b>${m(sum - pd)}</b></div></div>`;
@@ -1864,7 +1864,7 @@ CRIA Accounts Team`;
     $('b5Check').innerHTML = bad ? 'Check the amounts: each must be a number.'
       : `${rows.length} payments, adding up to <b>${m(sum)}</b>.` +
         (nPd ? ` Ticked as paid: <b>${nPd} of ${rows.length}</b> (${m(pdAmt)}). Still to pay: <b>${m(sum - pdAmt)}</b>.` : ' Tick the payments already made, so the PDF shows them.') +
-        (left ? ` <b>${esc(left)}</b>: the other ${m(p.total - sum)} is not due.` : '') +
+        (left ? ` <b>${esc(left)}</b>: no more instalments after this (the remaining ${m(p.total - sum)} is not charged).` : '') +
         (diff ? ` The amounts add up to ${m(sum)}, which is ${m(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than the total fee. That is fine only if it matches the learner’s records.` : '');
   }
   // Batch 5 PDF (internal reference): the same layout as Batch 6 – summary, fees and schedule on page 1, payment calendar on page 2.
@@ -1895,11 +1895,11 @@ CRIA Accounts Team`;
     const fees = `<div class="fees">
         <div><span>Coursework Fee</span>${cwOff ? `<s>${m(p.c.coursework)}</s> ` : ''}<b>${m(p.c.coursework - cwOff)}</b><em>${cwOff ? `${p.d.pct}% discount (${esc(p.d.why)})` : `Includes the ${m(p.c.advance)} advance`}</em></div>
         <div><span>Supervision Fees</span><b>${p.sup.fee ? m(p.sup.fee) : p.free ? 'Free' : 'Not included'}</b><em>${esc(p.sup.detail || (p.free ? 'Free for CRIA employees' : 'Not in this plan'))}</em></div>
-        <div class="tot"><span>${left ? 'Total Due (left the course)' : 'Total Course Fees'}</span>${totOff && !left ? `<s>${m(p.full)}</s> ` : ''}<b>${m(sum)}</b>${left ? `<em>${esc(left)} · plan was ${m(p.total)}</em>` : totOff ? `<em>${p.d.pct}% ${esc(p.d.why)} on the whole total</em>` : ''}</div>
+        <div class="tot"><span>${left ? 'Total for the months attended' : 'Total Course Fees'}</span>${totOff && !left ? `<s>${m(p.full)}</s> ` : ''}<b>${m(sum)}</b>${left ? `<em>${esc(left)} · plan was ${m(p.total)}</em>` : totOff ? `<em>${p.d.pct}% ${esc(p.d.why)} on the whole total</em>` : ''}</div>
         <div class="rcvd"><span>${nPd ? `✓ Paid as of ${esc(asOf)}: <b>${m(pdAmt)}</b> · ${nPd} of ${keep.length} payments` : `As of ${esc(asOf)}: no payments marked as paid`}</span><span class="bal">Still to pay: <b>${m(sum - pdAmt)}</b></span></div></div>`;
     const sched = `<table class="b5sched"><thead><tr><th>Payment</th><th>Pay By</th><th class="n">Amount</th><th>Status</th></tr></thead><tbody>` +
       keep.map((r, i) => `<tr${pdRows[i] ? ' class="pd"' : ''}><td>${esc(i ? r.name : 'Advance (registration fee)')}</td><td>${i ? esc(longDate(new Date(r.payBy + 'T00:00'))) : 'At registration'}</td><td class="n">${m(amts[i])}</td><td>${pdRows[i] ? '✓ Paid' : ''}</td></tr>`).join('') +
-      `</tbody><tfoot><tr><td>Total</td><td></td><td class="n">${m(sum)}</td><td></td></tr></tfoot></table>` + (left ? `<p><b>${esc(left)}.</b> No payments are due after this.</p>` : '');
+      `</tbody><tfoot><tr><td>Total</td><td></td><td class="n">${m(sum)}</td><td></td></tr></tfoot></table>` + (left ? `<p><b>${esc(left)}.</b> No more instalments after this. What was paid is not refunded.</p>` : '');
     $('psum').innerHTML = `<p class="stamp">${esc(stamp)}</p><h2>Payment Plan <span class="bpill">${esc(B.name)}</span></h2><dl>` +
       items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('') + `</dl>${fees}${sched}<p>Prepared by CRIA on ${esc(longDate(new Date()))} for internal reference. Payments are due by the 10th of each month.</p>`;
     $('cal').innerHTML = `<h2>Monthly Payment Calendar <span class="selfck">(Tracker)</span></h2>
@@ -1962,7 +1962,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-23-08';
+  const BUILD = '2026-12-23-09';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
