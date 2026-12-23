@@ -1473,7 +1473,7 @@ CRIA Accounts Team`;
     const info = `${B.name}${p.c.courseNote ? ` · ${p.c.courseNote}` : ''} · ${p.n} months · Supervision: ${p.free ? 'free (CRIA employee)' : p.sup.id === 'none' ? 'not in the plan' : p.sup.id === 'group' ? 'group only' : 'included'}` +
       ` · Total fee ${m(p.total)}` + (b5LeftTxt(p) ? ` · ${b5LeftTxt(p)}: ${m(amts.reduce((a, b) => a + b, 0))} due in all` : '');
     const planTxt = p.free ? 'Coursework + Free Supervision' : p.sup.id === 'none' ? 'Coursework only' : p.sup.id === 'group' ? 'Coursework + Group Supervision only' : 'Coursework + CRIA Supervision';
-    const disc = p.d ? `${p.d.pct}% ${p.d.why}${p.d.on === 'coursework' ? ' (coursework)' : ''}` : 'None';
+    const disc = p.d ? `${p.d.pct}% ${p.d.why} (${p.d.on === 'coursework' ? 'coursework' : 'full fee'})` : 'None';
     const out = rows.map((r, i) => [nm, B.name, ph, em, planTxt, $('course').value, disc, p.rows[i].label, i ? p.rows[i].payBy : (b5Form() || f0), String(amts[i]), '', '', '', i ? '' : tidy(info)]);
     b5Text = out.map(r => r.join('\t')).join('\n');
     showRegRows(out, 'b5Prev');
@@ -1958,7 +1958,7 @@ CRIA Accounts Team`;
   // Update notice (Accounts view): checks every few minutes, and when the tab comes back, whether a newer
   // version of this page is live. Download PDF and Copy Email wait until Accounts refreshes; the refresh keeps their work.
   // Change BUILD on every update to the page, or the notice won't know there is a new version.
-  const BUILD = '2026-12-23-05';
+  const BUILD = '2026-12-23-06';
   var updReady = false;
   const checkUpdate = async () => {
     if (!isAdmin() || updReady || !/^https?:$/.test(location.protocol)) return;
